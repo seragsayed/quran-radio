@@ -250,6 +250,10 @@ function currentStation(){
 function isReciter(){ return currentStation().type === "reciter"; }
 function surahNo(){ return S.reciterSurah || 1; }
 function surahFile(n){ return currentStation().base + ("00"+n).slice(-3) + ".mp3"; }
+/* Arabic-Indic digits for every number the user reads in the UI */
+function arNum(n){
+  return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; });
+}
 function surahMeta(n){
   if(surahList) for(var i=0;i<surahList.length;i++) if(surahList[i].number === n) return surahList[i];
   return null;
@@ -261,8 +265,10 @@ function surahName(n){
 function fmtTime(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
   var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = Math.floor(sec%60);
-  if(h > 0) return h + ":" + (m<10?"0":"") + m + ":" + (s<10?"0":"") + s;
-  return m + ":" + (s<10?"0":"") + s;
+  var out;
+  if(h > 0) out = h + ":" + (m<10?"0":"") + m + ":" + (s<10?"0":"") + s;
+  else out = m + ":" + (s<10?"0":"") + s;
+  return arNum(out);
 }
 
 function stationRow(st){
@@ -352,7 +358,7 @@ function renderSurahPicker(){
   surahList.forEach(function(s){
     var o = document.createElement("option");
     o.value = String(s.number);
-    o.textContent = s.number + " — " + s.name;
+    o.textContent = arNum(s.number) + " — " + s.name;
     sel.appendChild(o);
   });
   sel.value = String(surahNo());
@@ -582,13 +588,13 @@ function wirdRender(){
   if(!w.days) w.days = {};
   if(!w.target) w.target = 20;
   var today = todayKey(), n = w.days[today] || 0;
-  $("wirdCount").textContent = n;
-  $("wirdTarget").textContent = w.target;
+  $("wirdCount").textContent = arNum(n);
+  $("wirdTarget").textContent = arNum(w.target);
   var pct = Math.min(100, Math.round(n / w.target * 100));
   $("ring").style.setProperty("--p", pct);
   $("ringLabel").textContent = pct+"%";
   var keys = Object.keys(w.days).filter(function(k){ return w.days[k] > 0; });
-  $("wirdTotal").innerHTML = "إجمالي الأيام: <b>"+keys.length+"</b>";
+  $("wirdTotal").innerHTML = "إجمالي الأيام: <b>"+arNum(keys.length)+"</b>";
   var streak = 0, d = new Date();
   while(true){
     var k = todayKey(d);
@@ -650,7 +656,7 @@ function renderSurahList(){
     row.setAttribute("role","button");
     row.setAttribute("tabindex","0");
     row.setAttribute("aria-label","سورة "+nm);
-    row.innerHTML = '<div class="snum">'+s.number+'</div><div class="t"><b>'+nm+'</b><span>'+s.englishName+'</span></div><div class="c">'+s.numberOfAyahs+' آية</div>';
+    row.innerHTML = '<div class="snum">'+arNum(s.number)+'</div><div class="t"><b>'+nm+'</b><span>'+s.englishName+'</span></div><div class="c">'+arNum(s.numberOfAyahs)+' آية</div>';
     row.addEventListener("click", function(){ openSurah(s.number, 0); });
     frag.appendChild(row);
   });
@@ -672,7 +678,7 @@ function openSurah(n, startAyah){
     });
     curSurah = {number:n, name:meta.name, numberOfAyahs:meta.numberOfAyahs, revelationType:meta.revelationType};
     $("readerTitle").textContent = meta.name;
-    $("readerSub").textContent = meta.numberOfAyahs+" آية · "+meta.revelationType.replace("Meccan","مكية").replace("Medinan","مدنية");
+    $("readerSub").textContent = arNum(meta.numberOfAyahs)+" آية · "+meta.revelationType.replace("Meccan","مكية").replace("Medinan","مدنية");
     renderAyahs();
     userLetGo();
     if(startAyah && startAyah > 0) playAyah(indexOfAyah(startAyah), true);
@@ -899,9 +905,9 @@ function distanceTo(lat1, lon1, lat2, lon2){
 function renderQibla(){
   var c = city();
   qiblaBearing = bearingTo(c.lat, c.lon, KAABA.lat, KAABA.lon);
-  $("qiblaDeg").textContent = Math.round(qiblaBearing)+"°";
+  $("qiblaDeg").textContent = arNum(Math.round(qiblaBearing))+"°";
   $("qiblaFrom").textContent = c.name;
-  $("qiblaDist").textContent = distanceTo(c.lat, c.lon, KAABA.lat, KAABA.lon).toLocaleString("en-US")+" كم";
+  $("qiblaDist").textContent = arNum(Math.round(distanceTo(c.lat, c.lon, KAABA.lat, KAABA.lon)).toLocaleString("en-US").replace(/,/g,","))+" كم";
   $("needle").style.transform = "rotate("+qiblaBearing+"deg)";
   $("qiblaHint").textContent = "من الشمال، لفّ الموبايل ناحية "+Math.round(qiblaBearing)+"°";
 }
@@ -915,7 +921,7 @@ function onOrientation(e){
   if(heading === null || qiblaBearing === null) return;
   var rot = qiblaBearing - heading;
   $("needle").style.transform = "rotate("+rot+"deg)";
-  $("qiblaDeg").textContent = Math.round(((qiblaBearing - heading + 540) % 360) - 180 > 0 ? qiblaBearing : qiblaBearing)+"°";
+  $("qiblaDeg").textContent = arNum(Math.round(qiblaBearing))+"°";
   var off = ((qiblaBearing - heading + 540) % 360) - 180;
   $("qiblaHint").textContent = Math.abs(off) < 5 ? "أنت في اتجاه القبلة ✓" : "لفّ الموبايل " + (off>0 ? "يمين" : "شمال") + " " + Math.abs(Math.round(off)) + "°";
   $("qiblaHint").style.color = Math.abs(off) < 5 ? "#7fd1a8" : "";
@@ -1092,7 +1098,7 @@ function renderReciters(){
     surahList.forEach(function(su){
       var o = document.createElement("option");
       o.value = String(su.number);
-      o.textContent = su.number + " — " + su.name;
+      o.textContent = arNum(su.number) + " — " + su.name;
       sel.appendChild(o);
     });
     sel.value = String(S.reciterSurah || 1);
