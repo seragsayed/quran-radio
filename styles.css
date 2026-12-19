@@ -95,6 +95,7 @@ button,input,select,textarea{font-family:inherit;color:inherit}
 .retry.show{display:inline-block}
 .volrow{display:flex;align-items:center;gap:12px;width:100%}
 .volrow svg{width:20px;height:20px;fill:var(--muted);flex:0 0 auto}
+html.ios .volrow{display:none}
 input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:32px;background:transparent;cursor:pointer;min-width:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to left,var(--gold) var(--p,80%),var(--line2) var(--p,80%))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--knob);border:none;margin-top:-7px;box-shadow:0 2px 8px var(--shadow)}
