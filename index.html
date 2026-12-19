@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=24">
+<link rel="stylesheet" href="./styles.css?v=25">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -104,6 +104,16 @@
 
   <!-- ============ RADIO ============ -->
   <div class="view" id="view-radio">
+    <div class="viewhead">
+      <img src="./img/tile-arch.jpg" alt="" loading="lazy">
+      <div class="vhshade"></div>
+      <div class="vhglyph">◉</div>
+      <div class="vhtxt">
+        <div class="vhkicker">البث المباشر</div>
+        <div class="vhtitle">الإذاعات والتلاوات</div>
+        <div class="vhsub">إذاعة القرآن الكريم من القاهرة والمنيا، وتلاوات كاملة تختار فيها القارئ والسورة.</div>
+      </div>
+    </div>
     <div class="card player">
       <div class="live" id="livePill"><span class="dot"></span><span id="liveText">متوقف</span></div>
       <button class="playbtn" id="playBtn" aria-label="تشغيل البث">
@@ -181,12 +191,23 @@
 
   <!-- ============ QURAN ============ -->
   <div class="view" id="view-quran">
+    <div class="viewhead">
+      <img src="./img/tile-mushaf.jpg" alt="" loading="lazy">
+      <div class="vhshade"></div>
+      <div class="vhglyph">۩</div>
+      <div class="vhtxt">
+        <div class="vhkicker">نص المدينة المنورة</div>
+        <div class="vhtitle">المصحف</div>
+        <div class="vhsub">مئة وأربع عشرة سورة بخط المصحف، تلاوة آية بآية، ويفتح من حيث وقفت.</div>
+      </div>
+    </div>
     <div id="surahListView">
       <div class="card" id="resumeBox" style="display:none">
         <div class="shead"><div class="stitle">أكمل من حيث وقفت</div></div>
         <div class="smeta" id="resumeText" style="margin-bottom:10px">—</div>
         <button class="btn gold" id="resumeBtn">افتح الموضع</button>
       </div>
+      <div class="slead">اختَر سورة، أو ابحث باسمها أو برقمها.</div>
       <div class="searchbox">
         <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
         <input id="surahSearch" placeholder="دوّر على سورة…" aria-label="بحث في السور">
@@ -223,6 +244,16 @@
 
   <!-- ============ ADHKAR ============ -->
   <div class="view" id="view-adhkar">
+    <div class="viewhead">
+      <img src="./img/tile-beads2.jpg" alt="" loading="lazy">
+      <div class="vhshade"></div>
+      <div class="vhglyph">✦</div>
+      <div class="vhtxt">
+        <div class="vhkicker">أذكار الصباح والمساء</div>
+        <div class="vhtitle">الأذكار</div>
+        <div class="vhsub">كل ذكر بعدّاده، يفتكر اللي خلصته لو قفلت التطبيق ورجعت.</div>
+      </div>
+    </div>
     <div class="seg">
       <button class="on" data-period="morning">أذكار الصباح</button>
       <button data-period="evening">أذكار المساء</button>
@@ -238,6 +269,16 @@
 
   <!-- ============ QIBLA ============ -->
   <div class="view" id="view-qibla">
+    <div class="viewhead">
+      <img src="./img/tile-kaaba.jpg" alt="" loading="lazy">
+      <div class="vhshade"></div>
+      <div class="vhglyph">✧</div>
+      <div class="vhtxt">
+        <div class="vhkicker">من موقعك الحالي</div>
+        <div class="vhtitle">القبلة</div>
+        <div class="vhsub">اتجاه القبلة بالدرجات، ومسافتك إلى مكة المكرمة.</div>
+      </div>
+    </div>
     <div class="card">
       <div class="shead"><div class="stitle">اتجاه القبلة</div><div class="smeta" id="qiblaFrom">—</div></div>
       <div class="dial">
@@ -263,6 +304,16 @@
 
   <!-- ============ SETTINGS ============ -->
   <div class="view" id="view-settings">
+    <div class="viewhead">
+      <img src="./img/hero-mosque.jpg" alt="" loading="lazy">
+      <div class="vhshade"></div>
+      <div class="vhglyph">⚙</div>
+      <div class="vhtxt">
+        <div class="vhkicker">اضبط التطبيق على مزاجك</div>
+        <div class="vhtitle">الإعدادات</div>
+        <div class="vhsub">المدينة وطريقة الحساب، التنبيه قبل الأذان، والمظهر.</div>
+      </div>
+    </div>
     <div class="card">
       <div class="shead"><div class="stitle">المظهر</div><div class="smeta" id="themeName">أزرق ليلي</div></div>
       <div class="themes" id="themeRow"></div>
@@ -341,6 +392,6 @@
 
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
-<script src="./app.js?v=24"></script>
+<script src="./app.js?v=25"></script>
 </body>
 </html>
