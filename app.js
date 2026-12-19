@@ -1209,6 +1209,14 @@ function openComp(ep, season){
   $("compTitle").textContent = label + " — " + season.title;
   $("compFrame").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + ep.id +
     '?autoplay=1&playsinline=1&rel=0" title="' + label + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen frameborder="0"></iframe>';
+  var yt = "https://www.youtube.com/watch?v=" + ep.id;
+  var links = $("compLinks");
+  if(links){
+    links.innerHTML =
+      '<a href="' + yt + '" target="_blank" rel="noopener">افتح في يوتيوب</a>' +
+      '<a href="https://www.watchit.com/watch/ar/shows/-%D8%AF%D9%88%D9%84%D8%A9-%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9/shows-252" target="_blank" rel="noopener">افتح في ووتش ات</a>' +
+      '<div class="cnote">الحلقات فيديو مش صوت. على يوتيوب ببريميوم الحلقة بتكمل والموبايل مقفول، وعلى ووتش ات بصفحة البرنامج.</div>';
+  }
   $("compModal").classList.add("show");
 }
 function closeComp(){
