@@ -1,5 +1,5 @@
-/* إذاعة القرآن الكريم — service worker v2 */
-const CACHE = "quran-radio-v2";
+/* إذاعة القرآن الكريم — service worker v3 */
+const CACHE = "quran-radio-v3";
 const SHELL = [
   "./",
   "./index.html",
@@ -36,21 +36,28 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  if (req.mode === "navigate") {
-    e.respondWith(fetch(req).catch(() => caches.match("./index.html")));
-    return;
-  }
-
-  e.respondWith(
-    caches.match(req).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
+  // app shell: network first, cache as offline fallback (so updates land immediately)
+  const isShell = req.mode === "navigate" || /\.(html|css|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
+  if (isShell) {
+    e.respondWith(
+      fetch(req).then((res) => {
         if (res && res.status === 200 && url.origin === location.origin) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
         }
         return res;
-      }).catch(() => hit);
-    })
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  e.respondWith(
+    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res && res.status === 200 && url.origin === location.origin) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy));
+      }
+      return res;
+    }).catch(() => hit))
   );
 });
