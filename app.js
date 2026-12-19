@@ -4,6 +4,11 @@
 var $ = function(id){ return document.getElementById(id); };
 var $$ = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
+/* iOS Safari ignores audio.volume, so the volume slider is meaningless there. */
+var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if(IS_IOS) document.documentElement.classList.add("ios");
+
 /* ---------------- data ---------------- */
 var STATIONS = [
   {id:"cairo",   name:"إذاعة القرآن الكريم من القاهرة", tag:"بث مباشر", type:"live",
@@ -148,6 +153,20 @@ $$(".nav button").forEach(function(b){
 
 /* ---------------- radio ---------------- */
 var audio = $("audio"), radioState = {playing:false, idx:0, urls:[], want:false};
+
+/* volume slider: real on browsers that honour audio.volume, hidden on iOS by CSS */
+(function(){
+  var vol = $("vol");
+  if(!vol) return;
+  var v0 = Math.max(0, Math.min(100, Number(S.vol)));
+  vol.value = String(v0);
+  try{ audio.volume = v0/100; }catch(e){}
+  vol.addEventListener("input", function(){
+    var v = Math.max(0, Math.min(100, Number(vol.value)));
+    try{ audio.volume = v/100; }catch(e){}
+    S.vol = v; save();
+  });
+})();
 
 function currentStation(){
   for(var i=0;i<STATIONS.length;i++) if(STATIONS[i].id===S.station) return STATIONS[i];
