@@ -117,7 +117,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
 .star{width:38px;height:38px;border:none;background:transparent;color:var(--muted2);font-size:18px;cursor:pointer;flex:0 0 auto;line-height:1}
 .star.on{color:var(--gold)}
 .scrubrow{display:flex;align-items:center;gap:8px;width:100%}
-.tlabel{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:32px;text-align:center}
+.tlabel{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:46px;text-align:center;white-space:nowrap}
 #scrub{flex:1;min-width:0}
 #scrub::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:var(--line2)}
 #scrub::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);border:none;margin-top:-6.5px;box-shadow:0 2px 8px var(--shadow)}
