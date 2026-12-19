@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=10">
+<link rel="stylesheet" href="./styles.css?v=11">
 </head>
 <body>
 <div class="wrap">
@@ -26,8 +26,68 @@
     <div class="hijri" id="placeLabel">بني سويف</div>
   </div>
 
+  <!-- ============ HOME ============ -->
+  <div class="view active" id="view-home">
+    <div class="hero" id="prayerHero">
+      <div class="heroShade"></div>
+      <div class="heroTop"><div><div class="htitle">مواقيت الصلاة</div><div class="hplace" id="homePlace">بني سويف</div></div></div>
+      <div class="heroMid">
+        <svg class="arc" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="arctrack" cx="60" cy="60" r="52"></circle>
+          <circle class="arcfill" id="arcFill" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="nextlbl">الصلاة القادمة</div>
+        <div class="nextname" id="homeNextName">—</div>
+        <div class="pill" id="homePill"><span id="homeNextTime">—</span></div>
+        <div class="afterlbl" id="homeAfter">—</div>
+      </div>
+      <div class="pstrip" id="homePrayers"></div>
+    </div>
+
+    <div class="nowcard">
+      <div class="nowlbl">بتسمع دلوقتي</div>
+      <div class="nowrow">
+        <button class="nowbtn" id="homePlayBtn" aria-label="تشغيل أو إيقاف">
+          <svg id="homePlayIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>
+          <svg id="homePauseIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
+        </button>
+        <div class="nowmeta"><b id="homeNowName">—</b><span id="homeNowState">متوقف</span></div>
+      </div>
+    </div>
+
+    <div class="contcard" id="homeResume">
+      <div class="contshade"></div>
+      <div class="conttxt"><b>متابعة القراءة</b><span id="homeResumeSub">—</span></div>
+      <div class="contarrow">↩</div>
+    </div>
+
+    <div class="secttl">استكشف</div>
+    <div class="bento">
+      <div class="tile tall" data-go="adhkar" role="button" aria-label="الأذكار">
+        <img src="./img/tile-beads2.jpg" alt="">
+        <div class="tshade"></div>
+        <div class="tlabel"><span class="tglyph">✦</span><b>الأذكار</b></div>
+      </div>
+      <div class="tile" data-go="qibla" role="button" aria-label="القبلة">
+        <img src="./img/tile-kaaba.jpg" alt="">
+        <div class="tshade"></div>
+        <div class="tlabel"><span class="tglyph">✧</span><b>القبلة</b></div>
+      </div>
+      <div class="tile" data-go="quran" role="button" aria-label="المصحف">
+        <img src="./img/tile-mushaf.jpg" alt="">
+        <div class="tshade"></div>
+        <div class="tlabel"><span class="tglyph">۩</span><b>المصحف</b></div>
+      </div>
+      <div class="tile wide" data-go="radio" role="button" aria-label="الإذاعات والتلاوات">
+        <img src="./img/tile-arch.jpg" alt="">
+        <div class="tshade"></div>
+        <div class="tlabel"><span class="tglyph">◉</span><b>الإذاعات والتلاوات</b></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ============ RADIO ============ -->
-  <div class="view active" id="view-radio">
+  <div class="view" id="view-radio">
     <div class="card player">
       <div class="live" id="livePill"><span class="dot"></span><span id="liveText">متوقف</span></div>
       <button class="playbtn" id="playBtn" aria-label="تشغيل البث">
@@ -219,7 +279,11 @@
 </div>
 
 <nav class="nav">
-  <button data-view="radio" class="on">
+  <button data-view="home" class="on">
+    <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3z"/></svg>
+    <span class="lbl">الرئيسية</span>
+  </button>
+  <button data-view="radio">
     <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 2a7 7 0 110 14 7 7 0 010-14zm0 3a4 4 0 100 8 4 4 0 000-8z"/></svg>
     <span class="lbl">الراديو</span>
   </button>
@@ -260,6 +324,6 @@
 
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
-<script src="./app.js?v=16"></script>
+<script src="./app.js?v=17"></script>
 </body>
 </html>
