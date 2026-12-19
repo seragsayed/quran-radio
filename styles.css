@@ -245,3 +245,9 @@ footer{text-align:center;font-size:11px;color:var(--muted2);line-height:1.9;padd
 /* app feel: no double-tap or pinch zoom, normal scrolling kept */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea,button{touch-action:manipulation}
+
+.compseasonshead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 8px;border-bottom:1px solid var(--line2);cursor:pointer}
+.compseasonshead .nm{font-size:13px;color:var(--text)}
+.compseasonshead .chev{font-size:12px;color:var(--muted);transition:transform .2s}
+.compseasonshead.open .chev{transform:rotate(180deg)}
+.compbody .comprow:last-child{border-bottom:1px solid var(--line2)}
