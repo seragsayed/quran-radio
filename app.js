@@ -145,7 +145,9 @@ function renderStations(){
   list.forEach(function(st){
     var row = document.createElement("div");
     row.className = "srow" + (st.id===S.station ? " now":"");
-    row.innerHTML = '<div class="ic">'+(st.tag==="بث مباشر" ? "◉":"♫")+'</div>'+
+    row.setAttribute("role","button");
+    row.setAttribute("aria-label",st.name);
+    row.innerHTML = '<div class="ic">'+(st.tag==="بث مباشر" ? "◉":"۩")+'</div>'+
       '<div class="meta"><div class="nm">'+st.name+'</div><div class="tag">'+st.tag+'</div></div>';
     var star = document.createElement("button");
     star.className = "star" + (S.favs.indexOf(st.id)>-1 ? " on":"");
@@ -428,6 +430,9 @@ function renderSurahList(){
     if(q && nm.indexOf(q)===-1 && String(s.number).indexOf(q)===-1 && s.englishName.toLowerCase().indexOf(q.toLowerCase())===-1) return;
     var row = document.createElement("div");
     row.className = "sitem";
+    row.setAttribute("role","button");
+    row.setAttribute("tabindex","0");
+    row.setAttribute("aria-label","سورة "+nm);
     row.innerHTML = '<div class="snum">'+s.number+'</div><div class="t"><b>'+nm+'</b><span>'+s.englishName+'</span></div><div class="c">'+s.numberOfAyahs+' آية</div>';
     row.addEventListener("click", function(){ openSurah(s.number, 0); });
     frag.appendChild(row);
@@ -463,7 +468,8 @@ function renderAyahs(){
     html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
   }
   curAyahs.forEach(function(a,i){
-    html += '<div class="ayah" id="ay-'+i+'" data-i="'+i+'"><span>'+a.text+'</span><span class="num">'+a.numberInSurah+'</span></div>';
+    var txt = String(a.text).replace(/^\uFEFF/,'');
+    html += '<div class="ayah" id="ay-'+i+'" data-i="'+i+'">'+txt+' <span class="num">'+a.numberInSurah+'</span> </div>';
   });
   $("qtext").innerHTML = html;
   $$("#qtext .ayah").forEach(function(el){
@@ -592,7 +598,7 @@ function renderAdhkar(){
     var card = document.createElement("div");
     card.className = "dhikr" + (c >= item.n ? " done":"");
     card.innerHTML = '<p>'+item.t+'</p><div class="dfoot"><div class="cnt">'+
-      (c >= item.n ? "تم ✓" : c+" / "+item.n)+'</div><button class="tap">'+
+      (c >= item.n ? "تم ✓" : c+" من "+item.n)+'</div><button class="tap">'+
       (c >= item.n ? "تم" : "اذكر")+'</button></div>';
     card.querySelector(".tap").addEventListener("click", function(){
       var st2 = adhkarToday();
