@@ -66,6 +66,7 @@ var METHODS = [
 ];
 
 var THEMES = [
+  {id:"amber", name:"عنبري", bg:"#0e1822", accent:"#e9a64a", meta:"#0e1822"},
   {id:"navy", name:"أزرق ليلي", bg:"#070d18", accent:"#c9a86a", meta:"#070d18"},
   {id:"ink",  name:"حبري",     bg:"#0a0a0b", accent:"#c07a4a", meta:"#0a0a0b"},
   {id:"wine", name:"عنابي",    bg:"#1a0710", accent:"#d0a95e", meta:"#1a0710"},
@@ -92,7 +93,7 @@ var S = load();
 function defaults(){
   return {
     station:"cairo",
-    theme:"navy",
+    theme:"amber",
     favs:[],
     vol:80,
     sleepEnd:0,
@@ -340,6 +341,7 @@ function setRadioState(s, msg){
   $("liveText").textContent = s==="playing" ? (isReciter() ? "شغال" : "على الهواء") : (s==="loading" ? "جارٍ الاتصال":"متوقف");
   $("status").classList.toggle("err", s==="error");
   if(msg) $("status").textContent = msg;
+  renderHome();
   var mini = $("mini");
   mini.classList.toggle("show", s==="playing" || s==="loading");
   $("miniName").textContent = isReciter() ? (currentStation().name + " — " + surahName(surahNo())) : currentStation().name;
@@ -986,9 +988,9 @@ renderAdhkar();
 renderSettings();
 renderQibla();
 setQuranFont();
-showView("radio");
+showView("home");
 
-setInterval(tickCountdown, 1000);
+setInterval(function(){ tickCountdown(); renderHome(); }, 1000);
 setInterval(function(){ renderPrayerList(); }, 60000);
 setInterval(checkReminders, 30000);
 setInterval(function(){ wirdRender(); renderResume(); }, 60000);
@@ -998,6 +1000,63 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   });
 }
+/* ---------------- home ---------------- */
+function arTime(hhmm){
+  var t = cleanTime(hhmm); if(!t) return "—";
+  var parts = t.split(":"); var h = Number(parts[0]), m = parts[1];
+  var suffix = h >= 12 ? "م" : "ص";
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return toAr(h12) + ":" + toAr(m) + " " + suffix;
+}
+function homePrayerProgress(nowMin, key){
+  var i = 0; for(var k=0;k<PRAYERS.length;k++) if(PRAYERS[k].key===key) i=k;
+  var start = minutesOf(cleanTime(timings[PRAYERS[(i+4)%5].key]));
+  var end = minutesOf(cleanTime(timings[key]));
+  var span = end - start; if(span <= 0) span += 1440;
+  var done = nowMin - start; if(done < 0) done += 1440;
+  var p = span > 0 ? done/span : 0;
+  return Math.max(0, Math.min(1, p));
+}
+function renderHome(){
+  if(!$("homeNextName")) return;
+  if(timings){
+    var now = new Date(), nowMin = now.getHours()*60 + now.getMinutes();
+    var key = nextPrayerKey(nowMin);
+    var name = "—"; for(var i=0;i<PRAYERS.length;i++) if(PRAYERS[i].key===key) name = PRAYERS[i].name;
+    $("homeNextName").textContent = name;
+    $("homeNextTime").textContent = arTime(timings[key]);
+    var end = minutesOf(cleanTime(timings[key]));
+    var left = end - nowMin; if(left < 0) left += 1440;
+    $("homeAfter").textContent = left <= 0 ? "الآن" : ("بعد " + toAr(Math.floor(left)) + " دقيقة");
+    var strip = "";
+    for(var j=0;j<PRAYERS.length;j++){
+      var p = PRAYERS[j];
+      strip += '<div class="pchip'+(p.key===key?" now":"")+'"><div class="pn">'+p.name+'</div><div class="pt">'+arTime(timings[p.key])+'</div></div>';
+    }
+    $("homePrayers").innerHTML = strip;
+    var f = $("arcFill");
+    if(f){ var C = 2*Math.PI*52; f.style.strokeDasharray = C; f.style.strokeDashoffset = String(C * (1 - homePrayerProgress(nowMin, key))); }
+  }
+  var nm = $("homeNowName"), st = $("homeNowState");
+  if(nm) nm.textContent = isReciter() ? (currentStation().name + " — " + surahName(surahNo())) : currentStation().name;
+  if(st) st.textContent = radioState.playing ? (isReciter() ? "شغال" : "على الهواء") : (radioState.want ? "جارٍ الاتصال" : "متوقف");
+  var pi = $("homePlayIcon"), pa = $("homePauseIcon");
+  if(pi && pa){ pi.style.display = radioState.playing ? "none" : "block"; pa.style.display = radioState.playing ? "block" : "none"; }
+  var sub = $("homeResumeSub");
+  if(sub){
+    var sn = surahName(S.quran.surah || 1);
+    sub.textContent = "سورة " + sn + (S.quran.ayah ? " — الآية " + toAr(S.quran.ayah) : "");
+  }
+}
+if($("homePlayBtn")) $("homePlayBtn").addEventListener("click", toggleRadio);
+$$(".bento .tile").forEach(function(t){
+  t.addEventListener("click", function(){ showView(t.getAttribute("data-go")); });
+});
+if($("homeResume")) $("homeResume").addEventListener("click", function(){
+  showView("quran");
+  if(typeof openSurah === "function" && S.quran.surah) { try{ openSurah(S.quran.surah); }catch(e){} }
+});
+
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
