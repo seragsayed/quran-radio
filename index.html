@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إذاعة القرآن الكريم من القاهرة</title>
+<meta name="description" content="بث مباشر لإذاعة القرآن الكريم من القاهرة، مع مواقيت الصلاة ومؤقت نوم وورد يومي.">
+<meta name="theme-color" content="#07100f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="القرآن الكريم">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07100f;
+    --bg2:#0a1716;
+    --card:#0e1d1c;
+    --card2:#122322;
+    --line:rgba(214,178,94,.16);
+    --gold:#d6b25e;
+    --gold-soft:#e7cf98;
+    --text:#efeae0;
+    --muted:#8fa39f;
+    --ok:#7fd1a8;
+    --warn:#e2a86a;
+    --radius:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% -10%, #12302c 0%, rgba(7,16,15,0) 60%),
+      radial-gradient(90% 40% at 50% 110%, #102420 0%, rgba(7,16,15,0) 70%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Cairo","SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+    min-height:100dvh;
+    padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 26px);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+  header{text-align:center;padding:6px 0 2px}
+  .kicker{font-size:12.5px;letter-spacing:.14em;color:var(--gold);opacity:.85}
+  h1{font-size:22px;font-weight:700;margin:8px 0 0;letter-spacing:-.01em}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+  .card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    box-shadow:0 18px 40px -30px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.03);
+  }
+
+  /* ---------- player ---------- */
+  .player{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 18px 20px}
+  .live{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:rgba(0,0,0,.18)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:.2s}
+  .live.on .dot{background:#e2504a;box-shadow:0 0 0 0 rgba(226,80,74,.7);animation:pulse 1.8s infinite}
+  .live.on{color:var(--gold-soft)}
+  @keyframes pulse{70%{box-shadow:0 0 0 9px rgba(226,80,74,0)}100%{box-shadow:0 0 0 0 rgba(226,80,74,0)}}
+
+  .playbtn{
+    width:112px;height:112px;border-radius:50%;border:1px solid rgba(214,178,94,.45);
+    background:radial-gradient(circle at 50% 35%, #1d3a34, #0d1f1d 70%);
+    color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 0 0 10px rgba(214,178,94,.05), 0 22px 40px -22px rgba(0,0,0,.9);
+    transition:transform .16s ease, box-shadow .2s;
+    position:relative;
+  }
+  .playbtn:active{transform:scale(.96)}
+  .playbtn svg{width:44px;height:44px;fill:currentColor}
+  .playbtn.loading svg{opacity:0}
+  .spinner{position:absolute;width:52px;height:52px;border-radius:50%;
+    border:2.5px solid rgba(214,178,94,.2);border-top-color:var(--gold);animation:spin 1s linear infinite;display:none}
+  .playbtn.loading .spinner{display:block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .status{font-size:13px;color:var(--muted);text-align:center;min-height:20px;line-height:1.6}
+  .status.err{color:var(--warn)}
+  .retry{display:none;margin-top:2px;font:inherit;font-size:13px;color:var(--gold-soft);
+    background:transparent;border:1px solid var(--line);border-radius:999px;padding:9px 18px;cursor:pointer}
+  .retry.show{display:inline-block}
+
+  .volrow{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px}
+  .volrow svg{width:20px;height:20px;fill:var(--muted);flex:0 0 auto}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:34px;background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+    background:linear-gradient(to left, var(--gold) var(--p,70%), rgba(255,255,255,.09) var(--p,70%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#f3ead6;border:none;margin-top:-7px;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+  input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:rgba(255,255,255,.09)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:#f3ead6}
+
+  /* ---------- sleep ---------- */
+  .sleeprow{display:flex;gap:8px;width:100%;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .chip{
+    font:inherit;font-size:13px;color:var(--text);background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;transition:.15s;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip.sel{background:rgba(214,178,94,.14);border-color:rgba(214,178,94,.55);color:var(--gold-soft)}
+  .sleepnote{font-size:12.5px;color:var(--gold-soft);min-height:18px;text-align:center}
+
+  /* ---------- section heads ---------- */
+  .shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .stitle{font-size:14px;font-weight:600;color:var(--gold-soft)}
+  .smeta{font-size:11.5px;color:var(--muted)}
+
+  /* ---------- prayer ---------- */
+  .nextprayer{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+  .pname{font-size:26px;font-weight:700;line-height:1.2}
+  .ptime{font-size:15px;color:var(--muted);margin-top:2px}
+  .countdown{font-size:13px;color:var(--gold-soft);background:rgba(214,178,94,.1);
+    border:1px solid rgba(214,178,94,.22);border-radius:14px;padding:8px 12px;text-align:center;line-height:1.5}
+  .countdown b{font-weight:600}
+  .plist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+  .pitem{text-align:center;padding:7px 2px;border-radius:12px}
+  .pitem .n{font-size:11.5px;color:var(--muted)}
+  .pitem .t{font-size:12.5px;margin-top:3px;font-variant-numeric:tabular-nums}
+  .pitem.now{background:rgba(214,178,94,.12)}
+  .pitem.now .n,.pitem.now .t{color:var(--gold-soft)}
+
+  /* ---------- wird ---------- */
+  .wirdtop{display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .wirdnum{font-size:30px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .wirdnum small{font-size:13px;font-weight:400;color:var(--muted);margin-inline-start:6px}
+  .ring{--p:0;width:64px;height:64px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+    background:conic-gradient(var(--gold) calc(var(--p)*1%), rgba(255,255,255,.07) 0);
+    transition:background .3s}
+  .ring i{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;
+    font-style:normal;font-size:12.5px;color:var(--gold-soft)}
+  .wirdbtns{display:flex;gap:8px;margin-top:14px}
+  .wbtn{flex:1;font:inherit;font-size:14px;padding:13px 0;border-radius:14px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text)}
+  .wbtn.primary{background:rgba(214,178,94,.16);border-color:rgba(214,178,94,.5);color:var(--gold-soft);font-weight:600}
+  .wbtn:active{transform:scale(.98)}
+  .wirdfoot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:12px}
+  .wirdfoot b{color:var(--gold-soft);font-weight:600}
+
+  footer{text-align:center;font-size:11.5px;color:#61736f;line-height:1.9;padding:6px 10px 0}
+  .toast{position:fixed;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);
+    background:#162a27;border:1px solid var(--line);color:var(--text);border-radius:14px;
+    padding:12px 16px;font-size:13px;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">بث مباشر</div>
+    <h1>إذاعة القرآن الكريم من القاهرة</h1>
+    <div class="sub" id="hijri">—</div>
+  </header>
+
+  <section class="card player">
+    <div class="live" id="livePill"><span class="dot"></span><span id="liveText">متوقف</span></div>
+
+    <button class="playbtn" id="playBtn" aria-label="تشغيل البث">
+      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
+      <span class="spinner"></span>
+    </button>
+
+    <div class="status" id="status">اضغط للتشغيل</div>
+    <button class="retry" id="retryBtn">إعادة المحاولة</button>
+
+    <div class="volrow">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+      <input type="range" id="vol" min="0" max="100" value="80" aria-label="مستوى الصوت">
+    </div>
+
+    <div class="sleeprow" id="sleepRow">
+      <button class="chip" data-min="15">مؤقت ١٥ د</button>
+      <button class="chip" data-min="30">٣٠ د</button>
+      <button class="chip" data-min="60">٦٠ د</button>
+      <button class="chip" data-min="0">إلغاء</button>
+    </div>
+    <div class="sleepnote" id="sleepNote"></div>
+  </section>
+
+  <section class="card">
+    <div class="shead">
+      <div class="stitle">مواقيت الصلاة</div>
+      <div class="smeta" id="placeLabel">بني سويف</div>
+    </div>
+    <div class="nextprayer">
+      <div>
+        <div class="pname" id="nextName">—</div>
+        <div class="ptime" id="nextTime">—</div>
+      </div>
+      <div class="countdown" id="countdown">—</div>
+    </div>
+    <div class="plist" id="plist"></div>
+  </section>
+
+  <section class="card">
+    <div class="shead">
+      <div class="stitle">ورد اليوم</div>
+      <div class="smeta" id="wirdStreak">—</div>
+    </div>
+    <div class="wirdtop">
+      <div class="wirdnum"><span id="wirdCount">0</span><small>صفحة</small></div>
+      <div class="ring" id="ring"><i id="ringLabel">0%</i></div>
+    </div>
+    <div class="wirdbtns">
+      <button class="wbtn primary" id="wirdPlus">+ صفحة</button>
+      <button class="wbtn" id="wirdMinus">− صفحة</button>
+    </div>
+    <div class="wirdfoot">
+      <div>الهدف: <b id="wirdTarget">20</b> صفحة</div>
+      <div id="wirdTotal">إجمالي الأيام: <b>0</b></div>
+    </div>
+  </section>
+
+  <footer>
+    بث إذاعة القرآن الكريم من القاهرة — صوت فقط، بلا موسيقى.<br>
+    أضف الصفحة إلى الشاشة الرئيسية لتعمل كتطبيق.
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<audio id="audio" preload="none" playsinline></audio>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------------- audio ---------------- */
+  var SOURCES = [
+    { label:"إذاعة القرآن الكريم من القاهرة", url:"https://stream.radiojar.com/8s5u5tpdtwzuv" },
+    { label:"إذاعة القرآن الكريم من القاهرة", url:"https://n0b.radiojar.com/8s5u5tpdtwzuv" },
+    { label:"بث بديل — تلاوات", url:"https://qurango.net/radio/tarateel" }
+  ];
+  var audio = $("audio");
+  var playBtn = $("playBtn"), playIcon = $("playIcon"), pauseIcon = $("pauseIcon");
+  var statusEl = $("status"), livePill = $("livePill"), liveText = $("liveText"), retryBtn = $("retryBtn");
+  var srcIndex = 0, wantPlay = false, triedAll = false;
+
+  audio.volume = 0.8;
+  $("vol").addEventListener("input", function(e){
+    var v = Number(e.target.value);
+    audio.volume = v/100;
+    e.target.style.setProperty("--p", v + "%");
+    try { localStorage.setItem("qr_vol", String(v)); } catch(err){}
+  });
+  (function restoreVol(){
+    try{
+      var v = localStorage.getItem("qr_vol");
+      if(v !== null){ $("vol").value = v; audio.volume = Number(v)/100; $("vol").style.setProperty("--p", v + "%"); }
+      else { $("vol").style.setProperty("--p", "80%"); }
+    }catch(err){ $("vol").style.setProperty("--p","80%"); }
+  })();
+
+  function setState(s, msg){
+    playBtn.classList.toggle("loading", s === "loading");
+    playBtn.classList.toggle("playing", s === "playing");
+    var playing = (s === "playing");
+    playIcon.style.display = playing ? "none" : "block";
+    pauseIcon.style.display = playing ? "block" : "none";
+    livePill.classList.toggle("on", playing);
+    liveText.textContent = playing ? "على الهواء" : (s === "loading" ? "جارٍ الاتصال" : "متوقف");
+    statusEl.classList.toggle("err", s === "error");
+    if(msg) statusEl.textContent = msg;
+  }
+
+  function loadSource(i){
+    srcIndex = i;
+    audio.src = SOURCES[i].url + (SOURCES[i].url.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now();
+    audio.load();
+  }
+
+  function start(){
+    wantPlay = true; triedAll = false; retryBtn.classList.remove("show");
+    setState("loading", "جارٍ الاتصال بالبث…");
+    loadSource(srcIndex);
+    var p = audio.play();
+    if(p && p.catch){ p.catch(function(){ /* handled by error event */ }); }
+  }
+
+  function stop(){
+    wantPlay = false;
+    audio.pause();
+    try { audio.removeAttribute("src"); audio.load(); } catch(err){}
+    setState("idle", "اضغط للتشغيل");
+  }
+
+  playBtn.addEventListener("click", function(){
+    if(audio.paused){ start(); } else { stop(); }
+  });
+  retryBtn.addEventListener("click", function(){ srcIndex = 0; start(); });
+
+  audio.addEventListener("playing", function(){
+    setState("playing", SOURCES[srcIndex].label);
+    retryBtn.classList.remove("show");
+  });
+  audio.addEventListener("waiting", function(){ if(wantPlay) setState("loading", "جارٍ التحميل…"); });
+  audio.addEventListener("pause", function(){ if(wantPlay && !audio.ended) setState("idle", "متوقف"); });
+
+  audio.addEventListener("error", function(){
+    if(!wantPlay) return;
+    if(srcIndex < SOURCES.length - 1){
+      setState("loading", "البث الأول لم يستجب، جرّبنا بديلاً…");
+      loadSource(srcIndex + 1);
+      var p = audio.play(); if(p && p.catch) p.catch(function(){});
+    } else {
+      wantPlay = false;
+      setState("error", "تعذّر الاتصال بالبث. تأكد من الإنترنت ثم أعد المحاولة.");
+      retryBtn.classList.add("show");
+    }
+  });
+  /* ---------------- sleep timer ---------------- */
+  var sleepEnd = 0, sleepTimer = null, sleepMin = 0;
+  function renderSleep(){
+    var chips = document.querySelectorAll("#sleepRow .chip");
+    for(var i=0;i<chips.length;i++){
+      var m = Number(chips[i].getAttribute("data-min"));
+      chips[i].classList.toggle("sel", m === sleepMin);
+    }
+    if(!sleepEnd){ $("sleepNote").textContent = ""; return; }
+    var left = Math.max(0, sleepEnd - Date.now());
+    var mm = Math.floor(left/60000), ss = Math.floor((left%60000)/1000);
+    $("sleepNote").textContent = "يتوقف البث بعد " + mm + ":" + (ss<10?"0":"") + ss;
+  }
+  document.querySelectorAll("#sleepRow .chip").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var m = Number(btn.getAttribute("data-min"));
+      if(sleepTimer){ clearInterval(sleepTimer); sleepTimer = null; }
+      if(m === 0){
+        sleepEnd = 0; sleepMin = 0; renderSleep(); toast("تم إلغاء مؤقت النوم"); return;
+      }
+      sleepMin = m;
+      sleepEnd = Date.now() + m*60000;
+      renderSleep();
+      toast("سيتوقف البث بعد " + m + " دقيقة");
+      sleepTimer = setInterval(function(){
+        if(Date.now() >= sleepEnd){
+          clearInterval(sleepTimer); sleepTimer = null;
+          sleepEnd = 0; sleepMin = 0;
+          if(!audio.paused) stop();
+          renderSleep();
+          toast("توقف البث حسب مؤقت النوم");
+          return;
+        }
+        renderSleep();
+      }, 1000);
+    });
+  });
+
+  /* ---------------- toast ---------------- */
+  var toastEl = $("toast"), toastT = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    if(toastT) clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
+  }
+
+  /* ---------------- prayer times ---------------- */
+  var PRAYERS = [
+    {key:"Fajr", name:"الفجر"}, {key:"Dhuhr", name:"الظهر"}, {key:"Asr", name:"العصر"},
+    {key:"Maghrib", name:"المغرب"}, {key:"Isha", name:"العشاء"}
+  ];
+  var timings = null;
+
+  function todayKey(d){
+    d = d || new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function apiDate(d){
+    d = d || new Date();
+    return String(d.getDate()).padStart(2,"0") + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + d.getFullYear();
+  }
+  function cleanTime(t){ return (t||"").split(" ")[0]; }
+  function minutesOf(hhmm){
+    var p = hhmm.split(":"); return Number(p[0])*60 + Number(p[1]);
+  }
+
+  function loadPrayer(){
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem("qr_prayer") || "null"); } catch(e){}
+    if(cached && cached.date === todayKey()){ applyPrayer(cached.data, "محفوظ"); }
+
+    var lat = 29.0661, lon = 31.0994, label = "بني سويف";
+    function fetchFor(la, lo, place){
+      var url = "https://api.aladhan.com/v1/timings/" + apiDate() + "?latitude=" + la + "&longitude=" + lo + "&method=5&school=0";
+      fetch(url, {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
+        if(!j || !j.data || !j.data.timings) throw new Error("bad payload");
+        var d = j.data;
+        try { localStorage.setItem("qr_prayer", JSON.stringify({date:todayKey(), data:d})); } catch(e){}
+        applyPrayer(d, place);
+      }).catch(function(){
+        if(!timings) $("countdown").textContent = "تعذّر جلب المواقيت";
+      });
+    }
+    fetchFor(lat, lon, label);
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var la = pos.coords.latitude, lo = pos.coords.longitude;
+        if(Math.abs(la-lat) > 0.05 || Math.abs(lo-lon) > 0.05) fetchFor(la, lo, "موقعك الحالي");
+      }, function(){}, {timeout:8000, maximumAge:600000});
+    }
+  }
+
+  function applyPrayer(d, place){
+    timings = d.timings;
+    $("placeLabel").textContent = place || "بني سويف";
+    if(d.date && d.date.hijri){
+      var h = d.date.hijri;
+      var months = {Muharram:"محرم","Safar":"صفر","Rabi al-awwal":"ربيع الأول","Rabi al-thani":"ربيع الآخر",
+        "Jumada al-awwal":"جمادى الأولى","Jumada al-thani":"جمادى الآخرة",Rajab:"رجب",Shaban:"شعبان",
+        Ramadan:"رمضان",Shawwal:"شوال","Dhu al-Qidah":"ذو القعدة","Dhu al-Hijjah":"ذو الحجة"};
+      var mn = months[h.month.en] || h.month.ar || h.month.en;
+      $("hijri").textContent = h.day + " " + mn + " " + h.year + " هـ";
+    }
+    renderPrayerList();
+    tickCountdown();
+  }
+
+  function renderPrayerList(){
+    if(!timings) return;
+    var now = new Date(), nowMin = now.getHours()*60 + now.getMinutes();
+    var nextKey = nextPrayerKey(nowMin);
+    var html = "";
+    for(var i=0;i<PRAYERS.length;i++){
+      var p = PRAYERS[i], t = cleanTime(timings[p.key]);
+      html += '<div class="pitem' + (p.key === nextKey ? " now" : "") + '">' +
+              '<div class="n">' + p.name + '</div><div class="t">' + t + '</div></div>';
+    }
+    $("plist").innerHTML = html;
+  }
+
+  function nextPrayerKey(nowMin){
+    for(var i=0;i<PRAYERS.length;i++){
+      if(minutesOf(cleanTime(timings[PRAYERS[i].key])) > nowMin) return PRAYERS[i].key;
+    }
+    return PRAYERS[0].key;
+  }
+
+  function tickCountdown(){
+    if(!timings){ return; }
+    var now = new Date(), nowMin = now.getHours()*60 + now.getMinutes();
+    var key = nextPrayerKey(nowMin);
+    var obj = PRAYERS.filter(function(p){ return p.key === key; })[0];
+    var tstr = cleanTime(timings[key]);
+    var target = new Date(now); target.setHours(0,0,0,0);
+    target.setMinutes(minutesOf(tstr));
+    if(target <= now) target.setDate(target.getDate()+1);
+    var diff = Math.max(0, target - now);
+    var hh = Math.floor(diff/3600000), mm = Math.floor((diff%3600000)/60000), ss = Math.floor((diff%60000)/1000);
+    $("nextName").textContent = obj.name;
+    $("nextTime").textContent = tstr;
+    $("countdown").innerHTML = "باقي <b>" + hh + ":" + (mm<10?"0":"") + mm + ":" + (ss<10?"0":"") + ss + "</b>";
+  }
+  setInterval(tickCountdown, 1000);
+  loadPrayer();
+
+  /* ---------------- wird ---------------- */
+  var WIRD_TARGET = 20;
+  function wirdLoad(){
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem("qr_wird") || "null"); } catch(e){}
+    if(!s || typeof s !== "object") s = {days:{}, target:WIRD_TARGET};
+    if(!s.days) s.days = {};
+    if(!s.target) s.target = WIRD_TARGET;
+    return s;
+  }
+  function wirdSave(s){
+    try { localStorage.setItem("qr_wird", JSON.stringify(s)); } catch(e){}
+  }
+  function wirdRender(){
+    var s = wirdLoad(), today = todayKey();
+    var n = s.days[today] || 0;
+    $("wirdCount").textContent = n;
+    $("wirdTarget").textContent = s.target;
+    var pct = Math.min(100, Math.round(n / s.target * 100));
+    $("ring").style.setProperty("--p", pct);
+    $("ringLabel").textContent = pct + "%";
+    var keys = Object.keys(s.days).sort();
+    $("wirdTotal").innerHTML = "إجمالي الأيام: <b>" + keys.filter(function(k){ return s.days[k] > 0; }).length + "</b>";
+    // streak
+    var streak = 0, d = new Date();
+    while(true){
+      var k = todayKey(d);
+      if((s.days[k] || 0) >= s.target){ streak++; d.setDate(d.getDate()-1); }
+      else if(k === today){ d.setDate(d.getDate()-1); if((s.days[todayKey(d)]||0) < s.target) break; }
+      else break;
+    }
+    $("wirdStreak").textContent = streak > 0 ? ("متواصل " + streak + " يوم") : "ابدأ وردك";
+  }
+  function wirdAdd(delta){
+    var s = wirdLoad(), today = todayKey();
+    var n = (s.days[today] || 0) + delta;
+    if(n < 0) n = 0;
+    var wasDone = (s.days[today] || 0) >= s.target;
+    s.days[today] = n;
+    wirdSave(s); wirdRender();
+    if(!wasDone && n >= s.target) toast("تم ورد اليوم، تقبّل الله");
+  }
+  $("wirdPlus").addEventListener("click", function(){ wirdAdd(1); });
+  $("wirdMinus").addEventListener("click", function(){ wirdAdd(-1); });
+  wirdRender();
+  setInterval(wirdRender, 60000);
+
+  /* ---------------- PWA ---------------- */
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+  if("mediaSession" in navigator){
+    try{
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title:"إذاعة القرآن الكريم من القاهرة", artist:"بث مباشر", album:"القرآن الكريم"
+      });
+      navigator.mediaSession.setActionHandler("play", function(){ start(); });
+      navigator.mediaSession.setActionHandler("pause", function(){ stop(); });
+    }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
