@@ -301,14 +301,30 @@ function renderStations(){
   ];
   groups.forEach(function(g){
     if(!g.items.length) return;
+    var wrap = document.createElement("div");
+    wrap.className = "stgroup";
     var head = document.createElement("div");
-    head.className = "grouphead";
-    head.textContent = g.title;
-    host.appendChild(head);
+    head.className = "compseasonshead";
+    head.setAttribute("role","button");
+    head.setAttribute("aria-expanded","false");
+    head.setAttribute("aria-label", g.title + " — " + g.items.length + " مصدر");
+    head.innerHTML = '<div class="nm">' + g.title + ' — ' + toAr(g.items.length) + '</div><div class="chev">▾</div>';
+    var body = document.createElement("div");
+    body.className = "compbody";
+    body.style.display = "none";
     g.items.slice().sort(function(a,b){
       var fa = S.favs.indexOf(a.id)>-1 ? 0:1, fb = S.favs.indexOf(b.id)>-1 ? 0:1;
       return fa-fb;
-    }).forEach(function(st){ host.appendChild(stationRow(st)); });
+    }).forEach(function(st){ body.appendChild(stationRow(st)); });
+    head.addEventListener("click", function(){
+      var open = body.style.display !== "none";
+      body.style.display = open ? "none" : "block";
+      head.classList.toggle("open", !open);
+      head.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+    wrap.appendChild(head);
+    wrap.appendChild(body);
+    host.appendChild(wrap);
   });
   $("stationName").textContent = currentStation().name;
   renderPlayerMode();
