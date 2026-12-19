@@ -1017,17 +1017,35 @@ function compRow(season, ep){
   row.addEventListener("click", function(){ openComp(ep, season); });
   return row;
 }
+function compSeason(season){
+  var wrap = document.createElement("div");
+  wrap.className = "compseason";
+  var eps = season.items.filter(function(e){ return !e.fin; }).length;
+  var head = document.createElement("div");
+  head.className = "compseasonshead";
+  head.setAttribute("role","button");
+  head.setAttribute("aria-expanded","false");
+  head.setAttribute("aria-label", season.title + " — " + eps + " حلقة");
+  head.innerHTML = '<div class="nm">' + season.title + ' — ' + toAr(eps) + ' حلقة</div><div class="chev">▾</div>';
+  var body = document.createElement("div");
+  body.className = "compbody";
+  body.style.display = "none";
+  season.items.forEach(function(ep){ body.appendChild(compRow(season, ep)); });
+  head.addEventListener("click", function(){
+    var open = body.style.display !== "none";
+    body.style.display = open ? "none" : "block";
+    head.classList.toggle("open", !open);
+    head.setAttribute("aria-expanded", open ? "false" : "true");
+  });
+  wrap.appendChild(head);
+  wrap.appendChild(body);
+  return wrap;
+}
 function renderComp(){
   var host = $("compList");
   if(!host) return;
   host.innerHTML = "";
-  [COMP.s1, COMP.s2].forEach(function(season){
-    var head = document.createElement("div");
-    head.className = "grouphead";
-    head.textContent = season.title;
-    host.appendChild(head);
-    season.items.forEach(function(ep){ host.appendChild(compRow(season, ep)); });
-  });
+  [COMP.s1, COMP.s2].forEach(function(season){ host.appendChild(compSeason(season)); });
   if($("compMeta")) $("compMeta").textContent = "الموسم الأول ٢٦ حلقة · الثاني ١١";
 }
 function openComp(ep, season){
