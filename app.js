@@ -8,6 +8,8 @@ var $$ = function(sel){ return Array.prototype.slice.call(document.querySelector
 var STATIONS = [
   {id:"cairo",   name:"إذاعة القرآن الكريم من القاهرة", tag:"بث مباشر", type:"live",
    urls:["https://stream.radiojar.com/8s5u5tpdtwzuv","https://n0b.radiojar.com/8s5u5tpdtwzuv"]},
+  {id:"minya",   name:"إذاعة القرآن الكريم — المنيا ٩٧.٥", tag:"بث مباشر", type:"live",
+   urls:["https://stream.radiojar.com/8s5u5tpdtwzuv","https://n0b.radiojar.com/8s5u5tpdtwzuv"]},
   {id:"sharjah", name:"إذاعة القرآن الكريم — الشارقة", tag:"بث مباشر", type:"live",
    urls:["https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio"]},
   {id:"lebanon", name:"إذاعة القرآن الكريم — لبنان ٩٣.٣", tag:"بث مباشر", type:"live",
