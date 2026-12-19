@@ -90,6 +90,8 @@ function defaults(){
     theme:"navy",
     favs:[],
     vol:80,
+    sleepEnd:0,
+    sleepMin:0,
     quran:{surah:1,ayah:0,reciter:"ar.alafasy",fontSize:21},
     reciterSurah:1,
     settings:{city:"benisuef",method:5,minutesBefore:10,notify:{Fajr:true,Dhuhr:true,Asr:false,Maghrib:true,Isha:false}},
@@ -103,7 +105,7 @@ function load(){
   try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
   var d = defaults();
   if(!s || typeof s !== "object") return d;
-  ["station","favs","vol","quran","settings","wird","adhkar","notified","reciterSurah","theme"].forEach(function(k){
+  ["station","favs","vol","quran","settings","wird","adhkar","notified","reciterSurah","theme","sleepEnd","sleepMin"].forEach(function(k){
     if(s[k] === undefined) s[k] = d[k];
   });
   if(!s.quran) s.quran = d.quran;
@@ -167,6 +169,63 @@ var audio = $("audio"), radioState = {playing:false, idx:0, urls:[], want:false}
     S.vol = v; save();
   });
 })();
+
+/* ---------------- sleep timer ---------------- */
+function toAr(n){
+  var d = "٠١٢٣٤٥٦٧٨٩";
+  return String(n).replace(/[0-9]/g, function(c){ return d[Number(c)]; });
+}
+function sleepRemain(){
+  if(!S.sleepEnd) return 0;
+  var r = S.sleepEnd - Date.now();
+  return r > 0 ? r : 0;
+}
+function renderSleep(){
+  var chips = $$("#sleepRow .chip");
+  var rem = sleepRemain();
+  chips.forEach(function(c){
+    var m = Number(c.getAttribute("data-min")) || 0;
+    c.classList.toggle("sel", !!(S.sleepEnd && m > 0 && m === S.sleepMin));
+  });
+  var note = $("sleepNote");
+  if(!note) return;
+  if(rem > 0){
+    var mm = Math.floor(rem/60000), ss = Math.floor((rem%60000)/1000);
+    note.textContent = "المؤقت شغال — فاضل " + toAr(mm) + ":" + (ss<10?"0":"") + toAr(ss);
+  } else {
+    note.textContent = "";
+  }
+}
+function sleepCancel(silent){
+  S.sleepEnd = 0; S.sleepMin = 0; save(); renderSleep();
+  if(!silent) toast("اتلغى المؤقت");
+}
+function sleepFire(){
+  var wasRadio = !audio.paused, wasQuran = !qAudio.paused;
+  S.sleepEnd = 0; S.sleepMin = 0; save(); renderSleep();
+  if(wasRadio) stopRadio();
+  if(wasQuran) stopQuranAudio();
+  toast("خلص المؤقت — الصوت وقف");
+}
+function sleepTick(){
+  if(!S.sleepEnd) return;
+  if(Date.now() >= S.sleepEnd){ sleepFire(); return; }
+  renderSleep();
+}
+$$("#sleepRow .chip").forEach(function(c){
+  c.addEventListener("click", function(){
+    var m = Number(c.getAttribute("data-min")) || 0;
+    if(!m){ sleepCancel(false); return; }
+    S.sleepMin = m;
+    S.sleepEnd = Date.now() + m*60000;
+    save(); renderSleep();
+    toast("هيقف الصوت بعد " + toAr(m) + " دقيقة");
+  });
+});
+setInterval(sleepTick, 1000);
+/* a timer saved before a reload keeps running; an expired one is dropped */
+if(S.sleepEnd && Date.now() >= S.sleepEnd){ S.sleepEnd = 0; S.sleepMin = 0; }
+renderSleep();
 
 function currentStation(){
   for(var i=0;i<STATIONS.length;i++) if(STATIONS[i].id===S.station) return STATIONS[i];
