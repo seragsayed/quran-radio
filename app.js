@@ -1039,7 +1039,7 @@ function renderReciters(){
     card.className = "rcard";
     card.setAttribute("role","button");
     card.setAttribute("aria-label", st.name);
-    card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="">' : '<span>۩</span>') + '</div>' +
+    card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
       '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
       '<div class="rchev">▾</div>';
     var panel = document.createElement("div");
