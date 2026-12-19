@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=17">
+<link rel="stylesheet" href="./styles.css?v=18">
 </head>
 <body>
 <div class="wrap">
@@ -80,12 +80,24 @@
         <div class="tshade"></div>
         <div class="tlabel"><span class="tglyph">۩</span><b>المصحف</b></div>
       </div>
-      <div class="tile wide" data-go="radio" role="button" aria-label="الإذاعات والتلاوات">
+      <div class="tile wide" data-go="reciters" role="button" aria-label="رواد الإذاعة">
         <img src="./img/tile-arch.jpg" alt="">
+        <div class="tshade"></div>
+        <div class="tlabel"><span class="tglyph">✧</span><b>رواد الإذاعة</b></div>
+      </div>
+      <div class="tile wide" data-go="radio" role="button" aria-label="الإذاعات والتلاوات">
+        <img src="./img/tile-mushaf.jpg" alt="">
         <div class="tshade"></div>
         <div class="tlabel"><span class="tglyph">◉</span><b>الإذاعات والتلاوات</b></div>
       </div>
     </div>
+  </div>
+
+  <!-- ============ RECITERS ============ -->
+  <div class="view" id="view-reciters">
+    <div class="secttl">رواد الإذاعة</div>
+    <div class="rnote">نبذة عن كل قارئ وتلاواته — اضغط على الاسم تفتح التفاصيل.</div>
+    <div id="reciterList"></div>
   </div>
 
   <!-- ============ RADIO ============ -->
@@ -326,6 +338,6 @@
 
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
-<script src="./app.js?v=17"></script>
+<script src="./app.js?v=18"></script>
 </body>
 </html>
