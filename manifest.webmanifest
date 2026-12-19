@@ -1,7 +1,7 @@
 {
-  "name": "إذاعة القرآن الكريم من القاهرة",
+  "name": "إذاعة القرآن الكريم",
   "short_name": "القرآن الكريم",
-  "description": "بث مباشر لإذاعة القرآن الكريم من القاهرة، مع مواقيت الصلاة ومؤقت نوم وورد يومي.",
+  "description": "إذاعة القرآن الكريم من القاهرة وبثوث وقرّاء، مصحف بالصوت، أذكار، قبلة ومواقيت الصلاة.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -15,5 +15,9 @@
     { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "المصحف", "url": "./#quran" },
+    { "name": "الأذكار", "url": "./#adhkar" }
   ]
 }
