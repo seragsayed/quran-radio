@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=3">
+<link rel="stylesheet" href="./styles.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -38,6 +38,25 @@
       <div class="station-name" id="stationName">إذاعة القرآن الكريم من القاهرة</div>
       <div class="status" id="status">اضغط للتشغيل</div>
       <button class="retry" id="retryBtn">إعادة المحاولة</button>
+
+      <div id="scrubBlock" style="display:none;width:100%">
+        <div class="scrubrow">
+          <span class="tlabel" id="elapsed">0:00</span>
+          <input type="range" id="scrub" min="0" max="100" value="0" step="1" aria-label="شريط التقدم">
+          <span class="tlabel" id="totalTime">0:00</span>
+        </div>
+        <div class="skiprow">
+          <button class="skipbtn" id="skipBack" aria-label="رجوع 10 ثوان">↺ ١٠ ث</button>
+          <button class="skipbtn" id="surahPrev" aria-label="السورة السابقة">السابقة</button>
+          <button class="skipbtn" id="surahNext" aria-label="السورة التالية">التالية</button>
+          <button class="skipbtn" id="skipFwd" aria-label="تقديم 10 ثوان">١٠ ث ↻</button>
+        </div>
+        <div class="surahrow">
+          <span class="smeta" id="surahLabel">—</span>
+          <select id="surahPick" aria-label="اختر السورة"></select>
+        </div>
+      </div>
+      <div id="liveNote" class="livenote">بث مباشر — مش ممكن التقديم أو الإرجاع.</div>
       <div class="volrow">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
         <input type="range" id="vol" min="0" max="100" value="80" aria-label="مستوى الصوت">
@@ -52,7 +71,7 @@
     </div>
 
     <div class="card">
-      <div class="shead"><div class="stitle">الإذاعات والقرّاء</div><div class="smeta">★ للمفضلة</div></div>
+      <div class="shead"><div class="stitle">اختر مصدر</div><div class="smeta">★ للمفضلة</div></div>
       <div id="stationList"></div>
     </div>
 
@@ -164,6 +183,11 @@
   <!-- ============ SETTINGS ============ -->
   <div class="view" id="view-settings">
     <div class="card">
+      <div class="shead"><div class="stitle">المظهر</div><div class="smeta" id="themeName">أزرق ليلي</div></div>
+      <div class="themes" id="themeRow"></div>
+    </div>
+
+    <div class="card">
       <div class="shead"><div class="stitle">المدينة وطريقة الحساب</div></div>
       <div class="srow2"><label>المدينة</label><select id="citySel" aria-label="المدينة"></select></div>
       <div class="srow2"><label>طريقة حساب المواقيت</label><select id="methodSel" aria-label="طريقة الحساب"></select></div>
@@ -223,6 +247,6 @@
 <div class="toast" id="toast"></div>
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
-<script src="./app.js?v=3"></script>
+<script src="./app.js?v=5"></script>
 </body>
 </html>
