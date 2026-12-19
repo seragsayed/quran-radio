@@ -34,6 +34,16 @@ var COMP = {
   s2:{title:"الموسم الثاني", items:[{n:1,id:"ozMEEQ6NiHM"},{n:2,id:"09TNHvGY6lM"},{n:3,id:"ZV5Z1bpwmHA"},{n:4,id:"mqcBz5Mw6Pw"},{n:5,id:"MZLq1ld9UEE"},{n:6,id:"c8VnKPDnHQA"},{n:7,id:"N_8qpmH_onA"},{n:8,id:"MgnUa14BL-8"},{n:9,id:"TZJJ1xnLPek"},{n:10,id:"fwWr7aJDb44"},{n:11,id:"HWUK290-CkE"}]}
 };
 
+/* رواد الإذاعة — bios summarised from Arabic Wikipedia articles of the same names */
+var RECITER_INFO = {
+  afasy:{img:"img/reciters/afasy.jpg", bio:"مشاري بن راشد العفاسي، إمام المسجد الكبير وخطيب في وزارة الأوقاف الكويتية، وقارئ ومنشد. انطلقت تسجيلاته عام ١٩٩٦م، وله قناة العفاسي الفضائية وأكاديمية العفاسي للقرآن الكريم في ماليزيا."},
+  husary:{img:"img/reciters/husary.jpg", bio:"الشيخ محمود خليل الحصري (١٩١٧–١٩٨٠)، شيخ عموم المقارئ المصرية الأسبق، من قرية شبرا النملة بمحافظة الغربية. أجاد القراءات العشر وترك مصاحف مسجلة بروايات مختلفة."},
+  minshawi:{img:"img/reciters/minshawi.jpg", bio:"محمد صديق المنشاوي (١٩٢٠–١٩٦٩)، قارئ مصري من أعلام المدرسة المصرية في التلاوة، سجّل المصحف المرتل برواية حفص عن عاصم وكان قارئًا في الإذاعة المصرية."},
+  maher:{img:"img/reciters/maher.jpg", bio:"ماهر بن حمد المعيقلي (ولد ١٩٦٩م)، إمام وخطيب المسجد الحرام، حاصل على الدكتوراه من جامعة أم القرى، وخطيب يوم عرفة لعام ١٤٤٥هـ."},
+  basit:{img:"img/reciters/basit.jpg", bio:"عبد الباسط عبد الصمد (١٩٢٧–١٩٨٨)، قارئ مصري لُقّب بـ«صوت مكة». دخل الإذاعة المصرية عام ١٩٥١م، وكان أول نقيب لقراء مصر عام ١٩٨٤م."},
+  sudais:{img:"img/reciters/sudais.jpg", bio:"عبد الرحمن السديس (ولد ١٩٦٢م)، إمام وخطيب المسجد الحرام ورئيس الشؤون الدينية للمسجد الحرام والمسجد النبوي، ومن أشهر قرّاء القرآن في العالم."}
+};
+
 var CITIES = [
   {id:"benisuef",name:"بني سويف",lat:29.0661,lon:31.0994},
   {id:"cairo",name:"القاهرة",lat:30.0444,lon:31.2357},
@@ -1000,6 +1010,54 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   });
 }
+/* ---------------- رواد الإذاعة ---------------- */
+function renderReciters(){
+  var host = $("reciterList");
+  if(!host) return;
+  host.innerHTML = "";
+  STATIONS.filter(function(st){ return st.type === "reciter"; }).forEach(function(st){
+    var info = RECITER_INFO[st.id] || {img:"", bio:""};
+    var card = document.createElement("div");
+    card.className = "rcard";
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label", st.name);
+    card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="">' : '<span>۩</span>') + '</div>' +
+      '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
+      '<div class="rchev">▾</div>';
+    var panel = document.createElement("div");
+    panel.className = "rpanel";
+    panel.style.display = "none";
+    panel.innerHTML = '<p class="rbio">' + (info.bio || "") + '</p>' +
+      '<div class="rrow"><select class="rsel" aria-label="اختر السورة"></select>' +
+      '<button class="rplay">اسمع</button></div>' +
+      '<div class="rsrc">نبذة مختصرة من مقالة ويكيبيديا العربية</div>';
+    var sel = panel.querySelector(".rsel");
+    surahList.forEach(function(su){
+      var o = document.createElement("option");
+      o.value = String(su.number);
+      o.textContent = su.number + " — " + su.name.replace("سُورَةُ ","");
+      sel.appendChild(o);
+    });
+    sel.value = String(S.reciterSurah || 1);
+    panel.querySelector(".rplay").addEventListener("click", function(e){
+      e.stopPropagation();
+      S.station = st.id;
+      S.reciterSurah = Number(sel.value) || 1;
+      save();
+      renderStations();
+      startRadio();
+      toast("بيشغّل " + st.name);
+    });
+    card.addEventListener("click", function(){
+      var open = panel.style.display !== "none";
+      panel.style.display = open ? "none" : "block";
+      card.classList.toggle("open", !open);
+    });
+    host.appendChild(card);
+    host.appendChild(panel);
+  });
+}
+
 /* ---------------- home ---------------- */
 function arTime(hhmm){
   var t = cleanTime(hhmm); if(!t) return "—";
@@ -1160,6 +1218,7 @@ function closeComp(){
 if($("compClose")) $("compClose").addEventListener("click", closeComp);
 if($("compModal")) $("compModal").addEventListener("click", function(e){ if(e.target === $("compModal")) closeComp(); });
 renderComp();
+renderReciters();
 
 if("mediaSession" in navigator){
   try{
