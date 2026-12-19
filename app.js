@@ -29,6 +29,11 @@ var STATIONS = [
   {id:"sudais",  name:"عبد الرحمن السديس", tag:"تلاوة", type:"reciter", base:"https://server11.mp3quran.net/sds/"}
 ];
 
+var COMP = {
+  s1:{title:"الموسم الأول", items:[{n:1,id:"C116SlA4WqE"},{n:2,id:"qc_ZSQe_Ygg"},{n:3,id:"E-YD9kthA9s"},{n:4,id:"ezIjkIn8viM"},{n:5,id:"sspUbo3yVH0"},{n:6,id:"CzCOug3nNgk"},{n:7,id:"hN1nPzzQtzg"},{n:8,id:"u7CwcEL81ck"},{n:9,id:"n1edjPQv0nU"},{n:10,id:"vifZC_xiCBM"},{n:11,id:"6fzh7W-_FzU"},{n:12,id:"VOBRqbpmilo"},{n:13,id:"sBzI_w7wqEg"},{n:14,id:"IcKpb04PW8g"},{n:15,id:"eStW5GWb3RI"},{n:16,id:"lvGHt5V-znE"},{n:17,id:"kCRcLIImPrA"},{n:18,id:"WrkuRB_M3jU"},{n:19,id:"myXKbpCv9PE"},{n:20,id:"ydaKEAxZVa0"},{n:21,id:"-47OmNyizL4"},{n:22,id:"72Etdy_oNE0"},{n:23,id:"eHhHYA9jAlA"},{n:24,id:"T1hCR20xxqU"},{n:25,id:"itH-MujPeCQ"},{n:26,id:"UdanUvk-ui0"},{n:0,id:"IIATG702oOI",fin:true}]},
+  s2:{title:"الموسم الثاني", items:[{n:1,id:"ozMEEQ6NiHM"},{n:2,id:"09TNHvGY6lM"},{n:3,id:"ZV5Z1bpwmHA"},{n:4,id:"mqcBz5Mw6Pw"},{n:5,id:"MZLq1ld9UEE"},{n:6,id:"c8VnKPDnHQA"},{n:7,id:"N_8qpmH_onA"},{n:8,id:"MgnUa14BL-8"},{n:9,id:"TZJJ1xnLPek"},{n:10,id:"fwWr7aJDb44"},{n:11,id:"HWUK290-CkE"}]}
+};
+
 var CITIES = [
   {id:"benisuef",name:"بني سويف",lat:29.0661,lon:31.0994},
   {id:"cairo",name:"القاهرة",lat:30.0444,lon:31.2357},
@@ -993,6 +998,55 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   });
 }
+/* no double-tap or pinch zoom: keeps it feeling like an app */
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", function(e){
+  if(e.touches && e.touches.length > 1) e.preventDefault();
+}, {passive:false});
+
+/* ---------------- مسابقة دولة التلاوة ---------------- */
+function compRow(season, ep){
+  var row = document.createElement("div");
+  row.className = "comprow";
+  row.setAttribute("role","button");
+  var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + toAr(ep.n));
+  row.setAttribute("aria-label", label + " — " + season.title);
+  row.innerHTML = '<div class="ic">▶</div><div class="meta"><div class="nm">' + label + '</div>' +
+    '<div class="tag">' + season.title + (ep.fin ? ' · ختام الموسم' : '') + '</div></div>';
+  row.addEventListener("click", function(){ openComp(ep, season); });
+  return row;
+}
+function renderComp(){
+  var host = $("compList");
+  if(!host) return;
+  host.innerHTML = "";
+  [COMP.s1, COMP.s2].forEach(function(season){
+    var head = document.createElement("div");
+    head.className = "grouphead";
+    head.textContent = season.title;
+    host.appendChild(head);
+    season.items.forEach(function(ep){ host.appendChild(compRow(season, ep)); });
+  });
+  if($("compMeta")) $("compMeta").textContent = "الموسم الأول ٢٦ حلقة · الثاني ١١";
+}
+function openComp(ep, season){
+  if(!audio.paused) stopRadio();
+  if(!qAudio.paused) stopQuranAudio();
+  var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + toAr(ep.n));
+  $("compTitle").textContent = label + " — " + season.title;
+  $("compFrame").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + ep.id +
+    '?autoplay=1&playsinline=1&rel=0" title="' + label + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen frameborder="0"></iframe>';
+  $("compModal").classList.add("show");
+}
+function closeComp(){
+  $("compFrame").innerHTML = "";
+  $("compModal").classList.remove("show");
+}
+if($("compClose")) $("compClose").addEventListener("click", closeComp);
+if($("compModal")) $("compModal").addEventListener("click", function(e){ if(e.target === $("compModal")) closeComp(); });
+renderComp();
+
 if("mediaSession" in navigator){
   try{
     navigator.mediaSession.metadata = new MediaMetadata({title:currentStation().name, artist:"بث مباشر", album:"القرآن الكريم"});
