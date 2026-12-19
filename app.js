@@ -21,12 +21,12 @@ var STATIONS = [
    urls:["https://audio.osina.cloud:7987/stream"]},
   {id:"tarateel",name:"تلاوات متواصلة", tag:"بث متواصل", type:"live",
    urls:["https://qurango.net/radio/tarateel"]},
-  {id:"afasy",   name:"مشاري العفاسي", tag:"تلاوة — تقديم وإرجاع", type:"reciter", base:"https://server8.mp3quran.net/afs/"},
-  {id:"husary",  name:"محمود خليل الحصري", tag:"تلاوة — تقديم وإرجاع", type:"reciter", base:"https://server13.mp3quran.net/husr/"},
-  {id:"minshawi",name:"محمد صديق المنشاوي", tag:"تلاوة — تقديم وإرجاع", type:"reciter", base:"https://server10.mp3quran.net/minsh/"},
-  {id:"maher",   name:"ماهر المعيقلي", tag:"تلاوة — تقديم وإرجاع", type:"reciter", base:"https://server12.mp3quran.net/maher/"},
-  {id:"basit",   name:"عبد الباسط عبد الصمد", tag:"تلاوة — تقديم وإرجاع", type:"reciter", base:"https://server7.mp3quran.net/basit/"},
-  {id:"sudais",  name:"عبد الرحمن السديس", tag:"تلاوة — تقديم وإرجاع", type:"reciter", base:"https://server11.mp3quran.net/sds/"}
+  {id:"afasy",   name:"مشاري العفاسي", tag:"تلاوة", type:"reciter", base:"https://server8.mp3quran.net/afs/"},
+  {id:"husary",  name:"محمود خليل الحصري", tag:"تلاوة", type:"reciter", base:"https://server13.mp3quran.net/husr/"},
+  {id:"minshawi",name:"محمد صديق المنشاوي", tag:"تلاوة", type:"reciter", base:"https://server10.mp3quran.net/minsh/"},
+  {id:"maher",   name:"ماهر المعيقلي", tag:"تلاوة", type:"reciter", base:"https://server12.mp3quran.net/maher/"},
+  {id:"basit",   name:"عبد الباسط عبد الصمد", tag:"تلاوة", type:"reciter", base:"https://server7.mp3quran.net/basit/"},
+  {id:"sudais",  name:"عبد الرحمن السديس", tag:"تلاوة", type:"reciter", base:"https://server11.mp3quran.net/sds/"}
 ];
 
 var CITIES = [
