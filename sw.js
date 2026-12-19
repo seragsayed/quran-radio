@@ -1,8 +1,10 @@
-/* إذاعة القرآن الكريم — service worker */
-const CACHE = "quran-radio-v1";
+/* إذاعة القرآن الكريم — service worker v2 */
+const CACHE = "quran-radio-v2";
 const SHELL = [
   "./",
   "./index.html",
+  "./styles.css",
+  "./app.js",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
@@ -26,16 +28,16 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // never touch audio streams or live API data
-  if (url.pathname.match(/\.(mp3|aac|m3u8|ogg)$/) || url.hostname.indexOf("radiojar") > -1 ||
-      url.hostname.indexOf("qurango") > -1 || url.hostname.indexOf("aladhan") > -1) {
+  // never intercept live streams, quran audio or API data
+  if (url.hostname.indexOf("radiojar") > -1 || url.hostname.indexOf("qurango") > -1 ||
+      url.hostname.indexOf("aladhan") > -1 || url.hostname.indexOf("islamic.network") > -1 ||
+      url.hostname.indexOf("alquran.cloud") > -1 || url.hostname.indexOf("itworkscdn") > -1 ||
+      url.hostname.indexOf("osina.cloud") > -1 || /\.(mp3|aac|m3u8|ogg)$/.test(url.pathname)) {
     return;
   }
 
   if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req).catch(() => caches.match("./index.html"))
-    );
+    e.respondWith(fetch(req).catch(() => caches.match("./index.html")));
     return;
   }
 
