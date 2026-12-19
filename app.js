@@ -160,13 +160,17 @@ function toast(msg){
 }
 
 /* ---------------- nav ---------------- */
+function currentView(){
+  var v = document.querySelector(".view.active");
+  return v ? v.id.replace("view-","") : "home";
+}
 function showView(name){
   $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-"+name); });
   $$(".nav button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-view") === name); });
   window.scrollTo(0,0);
   var mini = document.getElementById("mini");
   if(mini){
-    var on = (radioState.playing || radioState.want) && name !== "home";
+    var on = (radioState.playing || radioState.want) && name !== "home" && name !== "radio";
     mini.classList.toggle("show", on);
   }
 }
@@ -379,9 +383,12 @@ function setRadioState(s, msg){
      the pill above already carries the state and the title carries the name */
   if(msg){ $("status").textContent = msg; $("status").style.display = "block"; }
   else { $("status").textContent = ""; $("status").style.display = "none"; }
+  if(s === "playing"){ msSet(); msState("playing"); }
+  else if(s === "loading"){ msSet(); msState("paused"); }
+  else { msState("paused"); }
   renderHome();
   var mini = $("mini");
-  mini.classList.toggle("show", (s==="playing" || s==="loading") && !document.getElementById("view-home").classList.contains("active"));
+  mini.classList.toggle("show", (s==="playing" || s==="loading") && ["home","radio"].indexOf(currentView()) === -1);
   $("miniName").textContent = isReciter() ? (currentStation().name + " — " + surahName(surahNo())) : currentStation().name;
   $("miniState").textContent = s==="playing" ? (isReciter() ? "شغال" : "على الهواء") : "جارٍ الاتصال";
   $("miniIcon").style.display = s==="playing" ? "none":"block";
@@ -395,7 +402,7 @@ function loadRadio(i){
 function startReciter(){
   radioState.want = true;
   $("retryBtn").classList.remove("show");
-  setRadioState("loading","جارٍ تحميل التلاوة…");
+  setRadioState("loading");
   audio.src = surahFile(surahNo());
   audio.load();
   var p = audio.play(); if(p && p.catch) p.catch(function(){});
@@ -408,7 +415,7 @@ function startRadio(){
   if(isReciter()){ startReciter(); return; }
   radioState.want = true;
   $("retryBtn").classList.remove("show");
-  setRadioState("loading","جارٍ الاتصال بالبث…");
+  setRadioState("loading");
   loadRadio(0);
   var p = audio.play(); if(p && p.catch) p.catch(function(){});
 }
@@ -757,6 +764,7 @@ function playAyah(i, quiet){
   /* one source at a time: starting a verse stops the radio/reciter player */
   if(!audio.paused) stopRadio();
   highlight(i);                 /* mark it at once, before the bytes arrive */
+  msSet("ayah"); msHandlers(); msState("playing");
   var r = reciter();
   var src = "https://cdn.islamic.network/quran/audio/"+r.bitrate+"/"+r.id+"/"+curAyahs[i].number+".mp3";
   qAudio.src = src;
@@ -775,6 +783,8 @@ function stopQuranAudio(){
   $("qPlayIcon").style.display = "block"; $("qPauseIcon").style.display = "none";
 }
 qAudio.addEventListener("ended", function(){ if(playIdx > -1) playAyah(playIdx+1); });
+qAudio.addEventListener("pause", function(){ if(playIdx > -1 && qAudio.ended === false) msState("paused"); });
+qAudio.addEventListener("timeupdate", function(){ msPosition(); });
 qAudio.addEventListener("error", function(){ if(playIdx > -1){ $("qPlayIcon").style.display="block"; $("qPauseIcon").style.display="none"; } });
 
 function scrollToSaved(){
@@ -1297,11 +1307,70 @@ if($("compModal")) $("compModal").addEventListener("click", function(e){ if(e.ta
 renderComp();
 renderReciters();
 
-if("mediaSession" in navigator){
+/* ---------------- lock screen / Control Center ---------------- */
+var MS_ART = [
+  {src: new URL("icon-512.png", location.href).href, sizes: "512x512", type: "image/png"},
+  {src: new URL("icon-192.png", location.href).href, sizes: "192x192", type: "image/png"}
+];
+function surahStep(d){
+  var n = surahNo() + d;
+  if(n < 1 || n > 114) return;
+  S.reciterSurah = n; save(); renderPlayerMode(); startReciter();
+}
+function msSupported(){ return "mediaSession" in navigator && typeof MediaMetadata !== "undefined"; }
+function msSet(kind){
+  if(!msSupported()) return;
+  var md;
+  if(kind === "ayah" && curSurah){
+    md = {title: "سورة " + curSurah.name, artist: reciter().name, album: "القرآن الكريم", artwork: MS_ART};
+  } else if(isReciter()){
+    md = {title: surahName(surahNo()), artist: currentStation().name, album: "القرآن الكريم", artwork: MS_ART};
+  } else {
+    md = {title: currentStation().name, artist: "بث مباشر", album: "القرآن الكريم", artwork: MS_ART};
+  }
+  try{ navigator.mediaSession.metadata = new MediaMetadata(md); }catch(e){}
+}
+function msState(s){
+  if(!("mediaSession" in navigator)) return;
+  try{ navigator.mediaSession.playbackState = s; }catch(e){}
+}
+function msHandlers(){
+  if(!("mediaSession" in navigator) || !navigator.mediaSession.setActionHandler) return;
+  var verse = function(){ return playIdx > -1 && qAudio && qAudio.getAttribute("src"); };
+  var safe = function(name, fn){
+    try{ navigator.mediaSession.setActionHandler(name, fn); }catch(e){}
+  };
+  safe("play", function(){
+    if(verse()){ qAudio.play().catch(function(){}); }
+    else startRadio();
+  });
+  safe("pause", function(){
+    if(verse() && !qAudio.paused){ stopQuranAudio(); }
+    else stopRadio();
+  });
+  safe("stop", function(){ stopQuranAudio(); stopRadio(); });
+  safe("nexttrack", function(){
+    if(verse()){ playAyah(playIdx + 1); }
+    else if(isReciter()){ surahStep(1); }
+  });
+  safe("previoustrack", function(){
+    if(verse()){ playAyah(playIdx - 1); }
+    else if(isReciter()){ surahStep(-1); }
+  });
+  safe("seekbackward", function(d){
+    if(verse()){ qAudio.currentTime = Math.max(0, qAudio.currentTime - ((d && d.seekOffset) || 10)); }
+  });
+  safe("seekforward", function(d){
+    if(verse()){ qAudio.currentTime = Math.min(qAudio.duration || 1e9, qAudio.currentTime + ((d && d.seekOffset) || 10)); }
+  });
+}
+function msPosition(){
+  if(!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
   try{
-    navigator.mediaSession.metadata = new MediaMetadata({title:currentStation().name, artist:"بث مباشر", album:"القرآن الكريم"});
-    navigator.mediaSession.setActionHandler("play", function(){ startRadio(); });
-    navigator.mediaSession.setActionHandler("pause", function(){ stopRadio(); });
+    if(qAudio && qAudio.duration && isFinite(qAudio.duration) && !qAudio.paused){
+      navigator.mediaSession.setPositionState({duration: qAudio.duration, position: Math.min(qAudio.currentTime, qAudio.duration), playbackRate: 1});
+    }
   }catch(e){}
 }
+msHandlers();
 })();
