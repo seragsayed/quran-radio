@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=26">
+<link rel="stylesheet" href="./styles.css?v=27">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -138,11 +138,9 @@
           <button class="skipbtn" id="skipFwd" aria-label="تقديم 10 ثوان">١٠ ث ↻</button>
         </div>
         <div class="surahrow">
-          <span class="smeta" id="surahLabel">—</span>
           <select id="surahPick" aria-label="اختر السورة"></select>
         </div>
       </div>
-      <div id="liveNote" class="livenote">بث مباشر — مش ممكن التقديم أو الإرجاع.</div>
       <div class="volrow">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
         <input type="range" id="vol" min="0" max="100" value="80" aria-label="مستوى الصوت">
@@ -392,6 +390,6 @@
 
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
-<script src="./app.js?v=30"></script>
+<script src="./app.js?v=31"></script>
 </body>
 </html>
