@@ -335,3 +335,7 @@ input,select,textarea,button{touch-action:manipulation}
 .rsel{flex:1;background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:9px 10px;font-size:12px;font-family:inherit}
 .rplay{background:linear-gradient(180deg,var(--gold),#b9793a);border:0;color:#20160a;border-radius:12px;padding:10px 18px;font-size:12.5px;font-weight:700;cursor:pointer}
 .rsrc{font-size:10px;color:var(--muted2);margin-top:8px}
+
+.complinks{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 12px}
+.complinks a{flex:1 1 44%;text-align:center;text-decoration:none;font-size:12px;padding:10px 8px;border-radius:12px;background:var(--fieldbg);border:1px solid var(--line);color:var(--gold-soft)}
+.complinks .cnote{flex:1 1 100%;font-size:10.5px;color:var(--muted);line-height:1.6;text-align:center}
