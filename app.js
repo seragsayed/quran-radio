@@ -998,6 +998,43 @@ if("serviceWorker" in navigator){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   });
 }
+/* ---------------- self-update ----------------
+   An installed copy must never stay on an old build. We compare the version the
+   server serves with the one running, and reload once - never mid-playback. */
+var APPVER = "16";
+function reloadForNewBuild(v){
+  try{
+    if(sessionStorage.getItem("qr_reloaded") === v) return false;
+    sessionStorage.setItem("qr_reloaded", v);
+  }catch(e){}
+  if(!audio.paused || !qAudio.paused) return false;   /* audio playing: next launch */
+  location.reload();
+  return true;
+}
+function checkBuild(){
+  fetch("./index.html?t=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(html){
+    var m = html.match(/app\.js\?v=(\d+)/);
+    if(!m || m[1] === APPVER) return;
+    reloadForNewBuild(m[1]);
+  }).catch(function(){});
+}
+if("serviceWorker" in navigator && navigator.serviceWorker.getRegistration){
+  navigator.serviceWorker.getRegistration().then(function(reg){
+    if(!reg) return;
+    reg.update().catch(function(){});
+    reg.addEventListener("updatefound", function(){
+      var w = reg.installing;
+      if(!w) return;
+      w.addEventListener("statechange", function(){
+        if(w.state === "installed") checkBuild();
+      });
+    });
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener("controllerchange", function(){ checkBuild(); });
+}
+setTimeout(checkBuild, 1500);
+window.addEventListener("focus", function(){ if(document.visibilityState === "visible") checkBuild(); });
+
 /* no double-tap or pinch zoom: keeps it feeling like an app */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive:false});
 document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {passive:false});
