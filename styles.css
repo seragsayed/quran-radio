@@ -267,24 +267,25 @@ input,select,textarea,button{touch-action:manipulation}
 /* ================= home ================= */
 #view-home{padding-top:4px}
 .hero{position:relative;border-radius:24px;overflow:hidden;margin-bottom:12px;border:1px solid var(--line);
-  background:#0e1822 url("./img/hero-mosque.jpg") center 38%/cover no-repeat;min-height:252px;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
-.heroShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,24,34,.55) 0%,rgba(14,24,34,.25) 32%,rgba(14,24,34,.82) 72%,rgba(14,24,34,.96) 100%)}
+  background:#0e1822 url("./img/hero-mosque.jpg") center 38%/cover no-repeat;min-height:322px;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.heroShade{position:absolute;inset:0;background:radial-gradient(90% 65% at 50% 62%,rgba(233,150,54,.26) 0%,rgba(233,150,54,.08) 55%,rgba(233,150,54,0) 80%),linear-gradient(180deg,rgba(28,18,10,.45) 0%,rgba(20,24,34,.12) 30%,rgba(14,24,34,.74) 72%,rgba(14,24,34,.96) 100%)}
 .heroTop,.heroMid,.pstrip{position:relative;z-index:2}
 .htitle{font-size:12.5px;color:#f0d9b4;letter-spacing:.2px}
 .hplace{font-size:11px;color:rgba(240,220,190,.72);margin-top:2px}
 .heroMid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 0 10px;position:relative}
-.arc{position:absolute;top:50%;left:50%;width:150px;height:150px;transform:translate(-50%,-54%);pointer-events:none}
+.pillwrap{position:relative;display:flex;align-items:center;justify-content:center;padding:72px 0;margin:0}
+.arc{position:absolute;top:50%;left:50%;width:150px;height:150px;transform:translate(-50%,-50%);pointer-events:none}
 .arc circle{fill:none;stroke-width:3}
 .arctrack{stroke:rgba(255,255,255,.14)}
 .arcfill{stroke:#e9a64a;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .6s ease}
-.nextlbl{font-size:11.5px;color:rgba(245,237,226,.75)}
+.nextlbl{font-size:11.5px;color:rgba(245,237,226,.8);margin-bottom:3px;letter-spacing:.2px}
 .nextname{font-size:19px;font-weight:700;color:#fff}
 .pill{background:linear-gradient(180deg,rgba(233,166,74,.98),rgba(200,132,52,.98));color:#20160a;border-radius:999px;padding:8px 20px;font-size:24px;font-weight:700;letter-spacing:.5px;box-shadow:0 10px 26px -8px rgba(233,166,74,.75)}
-.afterlbl{font-size:11.5px;color:rgba(245,237,226,.8)}
+.afterlbl{font-size:11.5px;color:rgba(245,237,226,.85);margin-top:4px}
 .pstrip{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .pchip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:7px 2px;text-align:center;backdrop-filter:blur(4px)}
-.pchip .pn{font-size:10.5px;color:rgba(245,237,226,.72)}
-.pchip .pt{font-size:12px;color:#fff;margin-top:2px;font-weight:600}
+.pchip .pn{font-size:10px;color:rgba(245,237,226,.72);white-space:nowrap}
+.pchip .pt{font-size:11px;color:#fff;margin-top:2px;font-weight:600;white-space:nowrap;letter-spacing:-.2px}
 .pchip.now{background:linear-gradient(180deg,#e9a64a,#c8843a);border-color:transparent;box-shadow:0 8px 20px -10px rgba(233,166,74,.9)}
 .pchip.now .pn,.pchip.now .pt{color:#221607}
 .nowcard{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:12px 14px;margin-bottom:12px}
