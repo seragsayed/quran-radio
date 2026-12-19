@@ -127,9 +127,9 @@
 
       <div id="scrubBlock" style="display:none;width:100%">
         <div class="scrubrow">
-          <span class="tlabel" id="elapsed">0:00</span>
+          <span class="tlabel" id="elapsed">٠:٠٠</span>
           <input type="range" id="scrub" min="0" max="100" value="0" step="1" aria-label="شريط التقدم">
-          <span class="tlabel" id="totalTime">0:00</span>
+          <span class="tlabel" id="totalTime">٠:٠٠</span>
         </div>
         <div class="skiprow">
           <button class="skipbtn" id="skipBack" aria-label="رجوع 10 ثوان">↺ ١٠ ث</button>
@@ -178,14 +178,14 @@
     <div class="card">
       <div class="shead"><div class="stitle">ورد اليوم</div><div class="smeta" id="wirdStreak">—</div></div>
       <div class="wirdtop">
-        <div class="wirdnum"><span id="wirdCount">0</span><small>صفحة</small></div>
-        <div class="ring" id="ring"><i id="ringLabel">0%</i></div>
+        <div class="wirdnum"><span id="wirdCount">٠</span><small>صفحة</small></div>
+        <div class="ring" id="ring"><i id="ringLabel">٠٪</i></div>
       </div>
       <div class="wirdbtns">
         <button class="wbtn primary" id="wirdPlus">+ صفحة</button>
         <button class="wbtn" id="wirdMinus">− صفحة</button>
       </div>
-      <div class="wirdfoot"><div>الهدف: <b id="wirdTarget">20</b> صفحة</div><div id="wirdTotal">إجمالي الأيام: <b>0</b></div></div>
+      <div class="wirdfoot"><div>الهدف: <b id="wirdTarget">٢٠</b> صفحة</div><div id="wirdTotal">إجمالي الأيام: <b>٠</b></div></div>
     </div>
   </div>
 
@@ -236,7 +236,7 @@
         </div>
       </div>
       <div class="card">
-        <div class="srow2"><label>حجم خط المصحف</label><span class="smeta" id="fontVal">21px</span></div>
+        <div class="srow2"><label>حجم خط المصحف</label><span class="smeta" id="fontVal">٢١px</span></div>
         <input type="range" id="fontRange" min="17" max="32" value="21" aria-label="حجم الخط" style="--p:60%">
       </div>
     </div>
@@ -259,7 +259,7 @@
       <button data-period="evening">أذكار المساء</button>
     </div>
     <div class="card">
-      <div class="shead"><div class="stitle">خلصت <span id="adhkarProgress">0 من 0</span></div><button class="chip" id="adhkarReset">تصفير</button></div>
+      <div class="shead"><div class="stitle">خلصت <span id="adhkarProgress">٠ من ٠</span></div><button class="chip" id="adhkarReset">تصفير</button></div>
       <div style="height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
         <div id="adhkarBar" style="height:100%;width:0;background:var(--gold);transition:width .3s"></div>
       </div>
@@ -392,6 +392,6 @@
 
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
-<script src="./app.js?v=28"></script>
+<script src="./app.js?v=29"></script>
 </body>
 </html>
