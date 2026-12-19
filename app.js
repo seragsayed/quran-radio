@@ -592,7 +592,7 @@ function wirdRender(){
   $("wirdTarget").textContent = arNum(w.target);
   var pct = Math.min(100, Math.round(n / w.target * 100));
   $("ring").style.setProperty("--p", pct);
-  $("ringLabel").textContent = pct+"%";
+  $("ringLabel").textContent = toAr(pct)+"%";
   var keys = Object.keys(w.days).filter(function(k){ return w.days[k] > 0; });
   $("wirdTotal").innerHTML = "إجمالي الأيام: <b>"+arNum(keys.length)+"</b>";
   var streak = 0, d = new Date();
@@ -625,7 +625,7 @@ function reciter(){
 }
 function setQuranFont(){
   $("qtext").style.setProperty("--qsize", (S.quran.fontSize||21)+"px");
-  $("fontVal").textContent = (S.quran.fontSize||21)+"px";
+  $("fontVal").textContent = toAr(S.quran.fontSize||21)+"px";
 }
 
 function loadSurahList(){
@@ -1002,7 +1002,7 @@ function renderSettings(){
   $("reciterSel").value = S.quran.reciter;
   $("minBefore").value = String(S.settings.minutesBefore);
   $("fontRange").value = S.quran.fontSize;
-  $("fontVal").textContent = S.quran.fontSize+"px";
+  $("fontVal").textContent = toAr(S.quran.fontSize)+"px";
   var host = $("notifyRows");
   host.innerHTML = "";
   PRAYERS.forEach(function(p){
@@ -1037,7 +1037,7 @@ $("minBefore").addEventListener("change", function(e){
 });
 $("fontRange").addEventListener("input", function(e){
   S.quran.fontSize = Number(e.target.value); save(); setQuranFont();
-  $("fontVal").textContent = S.quran.fontSize+"px";
+  $("fontVal").textContent = toAr(S.quran.fontSize)+"px";
 });
 $("notifyBtn").addEventListener("click", requestNotify);
 $("resetBtn").addEventListener("click", function(){
@@ -1166,7 +1166,7 @@ function renderHome(){
   var sub = $("homeResumeSub");
   if(sub){
     var sn = surahName(S.quran.surah || 1);
-    sub.textContent = "سورة " + sn + (S.quran.ayah ? " — الآية " + toAr(S.quran.ayah) : "");
+    sub.textContent = "سورة " + toAr(sn) + (S.quran.ayah ? " — الآية " + toAr(S.quran.ayah) : "");
   }
 }
 if($("homePlayBtn")) $("homePlayBtn").addEventListener("click", toggleRadio);
