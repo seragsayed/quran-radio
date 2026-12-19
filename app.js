@@ -1307,6 +1307,55 @@ if($("compModal")) $("compModal").addEventListener("click", function(e){ if(e.ta
 renderComp();
 renderReciters();
 
+
+/* ---------------- push readiness (no provider wired yet) ---------------- */
+function isStandalone(){
+  return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+         window.navigator.standalone === true;
+}
+function isIOS(){
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+function pushSupported(){
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+function renderPushState(){
+  var st = $("pushState"), badge = $("pushBadge"), why = $("pushWhy");
+  if(!st) return;
+  var standalone = isStandalone(), ios = isIOS(), sup = pushSupported();
+  var perm = ("Notification" in window) ? Notification.permission : "unsupported";
+  if(!sup){
+    st.textContent = "المتصفح ده مش بيدعم الإشعارات من برّه التطبيق.";
+    badge.textContent = "غير متاح";
+    if(why){ why.style.display = "block"; why.textContent = "لو ضفت التطبيق للشاشة الرئيسية وفتحته من الأيقونة على آيفون حديث، الإشعارات تبقى متاحة."; }
+    return;
+  }
+  if(ios && !standalone){
+    st.textContent = "على الآيفون الإشعارات بتوصل للتطبيق المضاف للشاشة الرئيسية بس.";
+    badge.textContent = "محتاج تضيفه";
+    if(why){ why.style.display = "block"; why.textContent = "ضيف الصفحة للشاشة الرئيسية (زر المشاركة ← إضافة إلى الشاشة الرئيسية)، وافتحها من الأيقونة، وبعدها الإشعارات تشتغل."; }
+    return;
+  }
+  if(!standalone && ios){
+    st.textContent = "افتح التطبيق من الأيقونة على الشاشة الرئيسية عشان الإشعارات تشتغل.";
+    badge.textContent = "من الأيقونة";
+    return;
+  }
+  if(perm === "granted"){
+    st.textContent = "الإشعارات مسموحة على الجهاز — التفعيل بيتم من داخل التطبيق.";
+    badge.textContent = "مسموح";
+  } else if(perm === "denied"){
+    st.textContent = "الإشعارات مرفوضة من إعدادات المتصفح.";
+    badge.textContent = "مرفوض";
+    if(why){ why.style.display = "block"; why.textContent = "تفتح إعدادات الموقع في المتصفح وتسمح بالإشعارات، وبعدها ترجع هنا."; }
+  } else {
+    st.textContent = "جاهز للإشعارات — التفعيل هيطلب منك السماح بضغطة واحدة.";
+    badge.textContent = "جاهز";
+  }
+}
+renderPushState();
+document.addEventListener("visibilitychange", function(){ if(!document.hidden) renderPushState(); });
 /* ---------------- lock screen / Control Center ---------------- */
 var MS_ART = [
   {src: new URL("icon-512.png", location.href).href, sizes: "512x512", type: "image/png"},
