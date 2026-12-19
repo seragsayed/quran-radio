@@ -999,6 +999,8 @@ renderSettings();
 renderQibla();
 setQuranFont();
 showView("home");
+var _sp = document.getElementById("splash");
+if(_sp){ setTimeout(function(){ _sp.classList.add("hide"); setTimeout(function(){ if(_sp.parentNode) _sp.parentNode.removeChild(_sp); }, 420); }, 220); }
 
 setInterval(function(){ tickCountdown(); renderHome(); }, 1000);
 setInterval(function(){ renderPrayerList(); }, 60000);
