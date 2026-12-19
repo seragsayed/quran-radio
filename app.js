@@ -909,7 +909,7 @@ function renderQibla(){
   $("qiblaFrom").textContent = c.name;
   $("qiblaDist").textContent = arNum(Math.round(distanceTo(c.lat, c.lon, KAABA.lat, KAABA.lon)).toLocaleString("en-US").replace(/,/g,","))+" كم";
   $("needle").style.transform = "rotate("+qiblaBearing+"deg)";
-  $("qiblaHint").textContent = "من الشمال، لفّ الموبايل ناحية "+Math.round(qiblaBearing)+"°";
+  $("qiblaHint").textContent = "من الشمال، لفّ الموبايل ناحية "+arNum(Math.round(qiblaBearing))+"°";
 }
 function onOrientation(e){
   var heading = null;
@@ -923,7 +923,7 @@ function onOrientation(e){
   $("needle").style.transform = "rotate("+rot+"deg)";
   $("qiblaDeg").textContent = arNum(Math.round(qiblaBearing))+"°";
   var off = ((qiblaBearing - heading + 540) % 360) - 180;
-  $("qiblaHint").textContent = Math.abs(off) < 5 ? "أنت في اتجاه القبلة ✓" : "لفّ الموبايل " + (off>0 ? "يمين" : "شمال") + " " + Math.abs(Math.round(off)) + "°";
+  $("qiblaHint").textContent = Math.abs(off) < 5 ? "أنت في اتجاه القبلة ✓" : "لفّ الموبايل " + (off>0 ? "يمين" : "شمال") + " " + arNum(Math.abs(Math.round(off))) + "°";
   $("qiblaHint").style.color = Math.abs(off) < 5 ? "#7fd1a8" : "";
 }
 function startCompass(){
