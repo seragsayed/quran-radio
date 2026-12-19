@@ -297,6 +297,8 @@ function startReciter(){
   var p = audio.play(); if(p && p.catch) p.catch(function(){});
 }
 function startRadio(){
+  /* one source at a time: starting the radio/reciter stops the Quran reader */
+  if(!qAudio.paused) stopQuranAudio();
   radioState.urls = currentStation().urls || [];
   radioState.idx = 0;
   if(isReciter()){ startReciter(); return; }
@@ -608,6 +610,8 @@ function playAyah(i, quiet){
   if(i < 0) i = 0;
   if(i >= curAyahs.length){ qAudio.pause(); playIdx = -1; toast("خلصت السورة"); return; }
   playIdx = i;
+  /* one source at a time: starting a verse stops the radio/reciter player */
+  if(!audio.paused) stopRadio();
   var r = reciter();
   var src = "https://cdn.islamic.network/quran/audio/"+r.bitrate+"/"+r.id+"/"+curAyahs[i].number+".mp3";
   qAudio.src = src;
