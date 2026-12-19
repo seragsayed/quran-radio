@@ -1013,7 +1013,7 @@ function compRow(season, ep){
   var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + toAr(ep.n));
   row.setAttribute("aria-label", label + " — " + season.title);
   row.innerHTML = '<div class="ic">▶</div><div class="meta"><div class="nm">' + label + '</div>' +
-    '<div class="tag">' + season.title + (ep.fin ? ' · ختام الموسم' : '') + '</div></div>';
+    (ep.fin ? '<div class="tag">ختام الموسم</div>' : '') + '</div>';
   row.addEventListener("click", function(){ openComp(ep, season); });
   return row;
 }
