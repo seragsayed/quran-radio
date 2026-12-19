@@ -347,6 +347,7 @@ function renderStations(){
 
 function renderPlayerMode(){
   var rec = isReciter();
+  if($("stationMode")) $("stationMode").textContent = rec ? "تلاوة" : "بث مباشر";
   $("scrubBlock").style.display = rec ? "block" : "none";
   if(rec){
     $("surahPick").value = String(surahNo());
@@ -377,7 +378,7 @@ function setRadioState(s, msg){
   $("playIcon").style.display = s==="playing" ? "none":"block";
   $("pauseIcon").style.display = s==="playing" ? "block":"none";
   $("livePill").classList.toggle("on", s==="playing");
-  $("liveText").textContent = s==="playing" ? (isReciter() ? "تلاوة" : "بث مباشر") : (s==="loading" ? "جارٍ الاتصال":"متوقف");
+  $("liveText").textContent = s==="playing" ? (isReciter() ? "شغال" : "على الهواء") : (s==="loading" ? "جارٍ الاتصال" : (s==="error" ? "تعذّر الاتصال" : "متوقف"));
   $("status").classList.toggle("err", s==="error");
   /* the status line only speaks when there is something to say; while it plays,
      the pill above already carries the state and the title carries the name */
@@ -403,9 +404,22 @@ function startReciter(){
   radioState.want = true;
   $("retryBtn").classList.remove("show");
   setRadioState("loading");
+  armConnectTimeout();
   audio.src = surahFile(surahNo());
   audio.load();
   var p = audio.play(); if(p && p.catch) p.catch(function(){});
+}
+var connectTimer = null;
+function armConnectTimeout(){
+  clearTimeout(connectTimer);
+  setTimeout(function(){ if(radioState.want && !radioState.playing) $("retryBtn").classList.add("show"); }, 6000);
+  connectTimer = setTimeout(function(){
+    if(!radioState.playing && radioState.want){
+      radioState.want = false;
+      $("retryBtn").classList.add("show");
+      setRadioState("error", isReciter() ? "تعذّر تشغيل التلاوة. اضغط إعادة المحاولة." : "البث مش راضي يتصل. اضغط إعادة المحاولة.");
+    }
+  }, 14000);
 }
 function startRadio(){
   /* one source at a time: starting the radio/reciter stops the Quran reader */
@@ -416,6 +430,7 @@ function startRadio(){
   radioState.want = true;
   $("retryBtn").classList.remove("show");
   setRadioState("loading");
+  armConnectTimeout();
   loadRadio(0);
   var p = audio.play(); if(p && p.catch) p.catch(function(){});
 }
@@ -425,12 +440,15 @@ function stopRadio(){
   try{ audio.removeAttribute("src"); audio.load(); }catch(e){}
   setRadioState("idle","اضغط للتشغيل");
 }
-function toggleRadio(){ if(audio.paused) startRadio(); else stopRadio(); }
+function toggleRadio(){
+  if(radioState.want && !radioState.playing){ stopRadio(); return; }  /* cancel a hung connection */
+  if(audio.paused) startRadio(); else stopRadio();
+}
 
 $("playBtn").addEventListener("click", toggleRadio);
 $("miniBtn").addEventListener("click", toggleRadio);
 $("retryBtn").addEventListener("click", startRadio);
-audio.addEventListener("playing", function(){ setRadioState("playing"); });
+audio.addEventListener("playing", function(){ clearTimeout(connectTimer); $("retryBtn").classList.remove("show"); setRadioState("playing"); });
 audio.addEventListener("waiting", function(){ if(radioState.want) setRadioState("loading", isReciter() ? "جارٍ تحميل التلاوة…" : "جارٍ التحميل…"); });
 audio.addEventListener("pause", function(){ if(radioState.want && !audio.ended) setRadioState("idle","متوقف"); });
 audio.addEventListener("loadedmetadata", function(){ if(isReciter()) renderPlayerMode(); });
