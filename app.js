@@ -164,7 +164,8 @@ function surahName(n){
 }
 function fmtTime(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
-  var m = Math.floor(sec/60), s = Math.floor(sec%60);
+  var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = Math.floor(sec%60);
+  if(h > 0) return h + ":" + (m<10?"0":"") + m + ":" + (s<10?"0":"") + s;
   return m + ":" + (s<10?"0":"") + s;
 }
 
