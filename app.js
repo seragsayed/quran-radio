@@ -260,7 +260,7 @@ function surahMeta(n){
 }
 function surahName(n){
   var m = surahMeta(n);
-  return m ? m.name : "سورة "+n;
+  return m ? m.name : "سورة "+toAr(n);
 }
 function fmtTime(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
@@ -517,7 +517,7 @@ function applyPrayer(t, hijri, placeName){
   $("placeLabel").textContent = placeName || city().name;
   if(hijri){
     var mn = HIJRI_MONTHS[hijri.month.en] || hijri.month.ar || hijri.month.en;
-    $("hijri").textContent = hijri.day+" "+mn+" "+hijri.year+" هـ";
+    $("hijri").textContent = toAr(hijri.day)+" "+mn+" "+toAr(hijri.year)+" هـ";
   }
   renderPrayerList();
   tickCountdown();
@@ -536,7 +536,7 @@ function renderPrayerList(){
   var nk = nextPrayerKey(nowMin), html = "";
   for(var i=0;i<PRAYERS.length;i++){
     var p = PRAYERS[i], t = cleanTime(timings[p.key]);
-    html += '<div class="pitem'+(p.key===nk?" now":"")+'"><div class="n">'+p.name+'</div><div class="t">'+t+'</div></div>';
+    html += '<div class="pitem'+(p.key===nk?" now":"")+'"><div class="n">'+p.name+'</div><div class="t">'+toAr(t)+'</div></div>';
   }
   $("plist").innerHTML = html;
 }
@@ -551,8 +551,8 @@ function tickCountdown(){
   var diff = Math.max(0, target-now);
   var hh = Math.floor(diff/3600000), mm = Math.floor((diff%3600000)/60000), ss = Math.floor((diff%60000)/1000);
   $("nextName").textContent = obj.name;
-  $("nextTime").textContent = tstr;
-  $("countdown").innerHTML = "باقي <b>"+hh+":"+(mm<10?"0":"")+mm+":"+(ss<10?"0":"")+ss+"</b>";
+  $("nextTime").textContent = toAr(tstr);
+  $("countdown").innerHTML = "باقي <b>"+toAr(hh+":"+(mm<10?"0":"")+mm+":"+(ss<10?"0":"")+ss)+"</b>";
 }
 
 /* ---------------- prayer reminders ---------------- */
@@ -808,7 +808,7 @@ function renderResume(){
   box.style.display = "block";
   var name = "سورة "+S.quran.surah;
   var m = surahMeta(S.quran.surah); if(m) name = m.name;
-  $("resumeText").textContent = "آخر وقفة: "+name+" — آية "+S.quran.ayah;
+  $("resumeText").textContent = "آخر وقفة: "+name+" — آية "+toAr(S.quran.ayah);
 }
 $("resumeBtn").addEventListener("click", function(){ openSurah(S.quran.surah, S.quran.ayah); });
 
@@ -860,7 +860,7 @@ function renderAdhkar(){
     var card = document.createElement("div");
     card.className = "dhikr" + (c >= item.n ? " done":"");
     card.innerHTML = '<p>'+item.t+'</p><div class="dfoot"><div class="cnt">'+
-      (c >= item.n ? "تم ✓" : c+" من "+item.n)+'</div><button class="tap">'+
+      (c >= item.n ? "تم ✓" : toAr(c)+" من "+toAr(item.n))+'</div><button class="tap">'+
       (c >= item.n ? "تم" : "اذكر")+'</button></div>';
     card.querySelector(".tap").addEventListener("click", function(){
       var st2 = adhkarToday();
@@ -871,7 +871,7 @@ function renderAdhkar(){
     });
     host.appendChild(card);
   });
-  $("adhkarProgress").textContent = done+" من "+list.length;
+  $("adhkarProgress").textContent = toAr(done)+" من "+toAr(list.length);
   $("adhkarBar").style.width = Math.round(done/list.length*100)+"%";
 }
 $$(".seg button").forEach(function(b){
