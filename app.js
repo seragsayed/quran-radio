@@ -580,10 +580,10 @@ function tickCountdown(){
   var target = new Date(now); target.setHours(0,0,0,0); target.setMinutes(minutesOf(tstr));
   if(target <= now) target.setDate(target.getDate()+1);
   var diff = Math.max(0, target-now);
-  var hh = Math.floor(diff/3600000), mm = Math.floor((diff%3600000)/60000), ss = Math.floor((diff%60000)/1000);
+  var leftMin = Math.floor(diff/60000);
   $("nextName").textContent = obj.name;
   $("nextTime").textContent = toAr(tstr);
-  $("countdown").innerHTML = "باقي <b>"+toAr(hh+":"+(mm<10?"0":"")+mm+":"+(ss<10?"0":"")+ss)+"</b>";
+  $("countdown").textContent = "باقي " + arDur(leftMin);
 }
 
 /* ---------------- prayer reminders ---------------- */
@@ -1156,6 +1156,21 @@ function renderReciters(){
 }
 
 /* ---------------- home ---------------- */
+/* Arabic counted nouns + a human "5 hours and 43 minutes" line */
+function arCount(n, one, two, few, many){
+  if(n === 1) return one;
+  if(n === 2) return two;
+  if(n >= 3 && n <= 10) return toAr(n) + " " + few;
+  return toAr(n) + " " + many;
+}
+function arDur(mins){
+  mins = Math.floor(mins);
+  if(mins < 1) return "أقل من دقيقة";
+  var h = Math.floor(mins / 60), m = mins % 60, parts = [];
+  if(h > 0) parts.push(arCount(h, "ساعة واحدة", "ساعتين", "ساعات", "ساعة"));
+  if(m > 0) parts.push(arCount(m, "دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة"));
+  return parts.join(" و");
+}
 function arTime(hhmm){
   var t = cleanTime(hhmm); if(!t) return "—";
   var parts = t.split(":"); var h = Number(parts[0]), m = parts[1];
@@ -1180,9 +1195,11 @@ function renderHome(){
     var name = "—"; for(var i=0;i<PRAYERS.length;i++) if(PRAYERS[i].key===key) name = PRAYERS[i].name;
     $("homeNextName").textContent = name;
     $("homeNextTime").textContent = arTime(timings[key]);
-    var end = minutesOf(cleanTime(timings[key]));
-    var left = end - nowMin; if(left < 0) left += 1440;
-    $("homeAfter").textContent = left <= 0 ? "الآن" : ("بعد " + toAr(Math.floor(left)) + " دقيقة");
+    var tstrHome = cleanTime(timings[key]);
+    var tgt = new Date(now); tgt.setHours(0,0,0,0); tgt.setMinutes(minutesOf(tstrHome));
+    if(tgt <= now) tgt.setDate(tgt.getDate() + 1);
+    var leftMin = Math.floor((tgt - now) / 60000);
+    $("homeAfter").textContent = "بعد " + arDur(leftMin);
     var strip = "";
     for(var j=0;j<PRAYERS.length;j++){
       var p = PRAYERS[j];
