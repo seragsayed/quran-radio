@@ -1,5 +1,5 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v26";
+const CACHE = "quran-radio-v27";
 const SHELL = [
   "./",
   "./index.html",
@@ -7,6 +7,8 @@ const SHELL = [
   "./app.js",
   "./fonts/cairo-arabic.woff2",
   "./fonts/cairo-latin.woff2",
+  "./fonts/amiri-quran-arabic.woff2",
+  "./quran/surahs.json",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
@@ -33,13 +35,13 @@ self.addEventListener("fetch", (e) => {
   // never intercept live streams, quran audio or API data
   if (url.hostname.indexOf("radiojar") > -1 || url.hostname.indexOf("qurango") > -1 ||
       url.hostname.indexOf("aladhan") > -1 || url.hostname.indexOf("islamic.network") > -1 ||
-      url.hostname.indexOf("alquran.cloud") > -1 || url.hostname.indexOf("itworkscdn") > -1 ||
+      url.hostname.indexOf("alquran.cloud") > -1 || url.hostname.indexOf("quran.com") > -1 || url.hostname.indexOf("itworkscdn") > -1 ||
       url.hostname.indexOf("osina.cloud") > -1 || /\.(mp3|aac|m3u8|ogg)$/.test(url.pathname)) {
     return;
   }
 
   // app shell: network first, cache as offline fallback (so updates land immediately)
-  const isShell = req.mode === "navigate" || /\.(html|css|js|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
+  const isShell = req.mode === "navigate" || /\.(html|css|js|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
   if (isShell) {
     e.respondWith(
       fetch(req).then((res) => {
