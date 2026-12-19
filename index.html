@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./styles.css?v=11">
+<link rel="stylesheet" href="./styles.css?v=14">
 </head>
 <body>
 <div class="wrap">
@@ -32,13 +32,15 @@
       <div class="heroShade"></div>
       <div class="heroTop"><div><div class="htitle">مواقيت الصلاة</div><div class="hplace" id="homePlace">بني سويف</div></div></div>
       <div class="heroMid">
-        <svg class="arc" viewBox="0 0 120 120" aria-hidden="true">
-          <circle class="arctrack" cx="60" cy="60" r="52"></circle>
-          <circle class="arcfill" id="arcFill" cx="60" cy="60" r="52"></circle>
-        </svg>
         <div class="nextlbl">الصلاة القادمة</div>
         <div class="nextname" id="homeNextName">—</div>
-        <div class="pill" id="homePill"><span id="homeNextTime">—</span></div>
+        <div class="pillwrap">
+          <svg class="arc" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="arctrack" cx="60" cy="60" r="52"></circle>
+            <circle class="arcfill" id="arcFill" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div class="pill" id="homePill"><span id="homeNextTime">—</span></div>
+        </div>
         <div class="afterlbl" id="homeAfter">—</div>
       </div>
       <div class="pstrip" id="homePrayers"></div>
