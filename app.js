@@ -348,7 +348,7 @@ function renderPlayerMode(){
       $("totalTime").textContent = fmtTime(audio.duration);
     } else {
       $("scrub").max = 100; $("scrub").value = 0;
-      $("elapsed").textContent = "0:00"; $("totalTime").textContent = "0:00";
+      $("elapsed").textContent = "٠:٠٠"; $("totalTime").textContent = "٠:٠٠";
     }
   }
 }
