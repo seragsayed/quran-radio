@@ -674,6 +674,7 @@ function openSurah(n, startAyah){
     $("readerTitle").textContent = meta.name;
     $("readerSub").textContent = meta.numberOfAyahs+" آية · "+meta.revelationType.replace("Meccan","مكية").replace("Medinan","مدنية");
     renderAyahs();
+    userLetGo();
     if(startAyah && startAyah > 0) playAyah(indexOfAyah(startAyah), true);
     else scrollToSaved();
   }).catch(function(){
@@ -695,14 +696,46 @@ function renderAyahs(){
   });
   $("qtext").innerHTML = html;
   $$("#qtext .ayah").forEach(function(el){
-    el.addEventListener("click", function(){ playAyah(Number(el.getAttribute("data-i"))); });
+    el.addEventListener("click", function(){ userLetGo(); playAyah(Number(el.getAttribute("data-i"))); });
   });
   setQuranFont();
 }
+/* ---- recitation follows the text ---- */
+var followUser = false;      /* true once he scrolls the page himself */
+var followLock = 0;
+
+function userTookOver(){
+  followUser = true;
+  followLock = Date.now();
+  $("qtext").classList.remove("following");
+}
+function userLetGo(){ followUser = false; $("qtext").classList.add("following"); }
+
+var progScroll = false;
+window.addEventListener("scroll", function(){ if(!progScroll) userTookOver(); }, {passive:true});
+window.addEventListener("touchstart", function(){ followLock = Date.now(); }, {passive:true});
+window.addEventListener("wheel", userTookOver, {passive:true});
+window.addEventListener("keydown", function(e){
+  if(e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "PageDown" || e.key === "PageUp" || e.key === " ") userTookOver();
+});
+
 function highlight(i){
   $$("#qtext .ayah").forEach(function(el){ el.classList.remove("cur"); });
   var el = $("ay-"+i);
   if(el){ el.classList.add("cur"); }
+  keepInView(el);
+}
+
+/* keep the recited ayah on screen, but never fight his own scrolling */
+function keepInView(el){
+  if(!el || followUser) return;
+  var r = el.getBoundingClientRect();
+  var top = 120, bottom = window.innerHeight - 150;
+  if(r.top >= top && r.bottom <= bottom) return;
+  var y = window.scrollY + r.top - (window.innerHeight * 0.42);
+  progScroll = true;
+  window.scrollTo({top: y < 0 ? 0 : y, behavior: "smooth"});
+  setTimeout(function(){ progScroll = false; }, 900);
 }
 function playAyah(i, quiet){
   if(!curAyahs.length) return;
@@ -711,12 +744,12 @@ function playAyah(i, quiet){
   playIdx = i;
   /* one source at a time: starting a verse stops the radio/reciter player */
   if(!audio.paused) stopRadio();
+  highlight(i);                 /* mark it at once, before the bytes arrive */
   var r = reciter();
   var src = "https://cdn.islamic.network/quran/audio/"+r.bitrate+"/"+r.id+"/"+curAyahs[i].number+".mp3";
   qAudio.src = src;
   qAudio.play().then(function(){
     highlight(i);
-    var el = $("ay-"+i); if(el && el.scrollIntoView) el.scrollIntoView({block:"center", behavior:"smooth"});
     $("qPlayIcon").style.display = "none"; $("qPauseIcon").style.display = "block";
   }).catch(function(){
     $("qPlayIcon").style.display = "block"; $("qPauseIcon").style.display = "none";
@@ -749,6 +782,7 @@ $("readerBack").addEventListener("click", function(){
 });
 $("qPlayBtn").addEventListener("click", function(){
   if(playIdx > -1 && !qAudio.paused){ stopQuranAudio(); return; }
+  userLetGo();
   var i = 0;
   if(S.quran.surah === curSurah.number && S.quran.ayah > 0) i = indexOfAyah(S.quran.ayah);
   if(playIdx > -1) i = playIdx;
