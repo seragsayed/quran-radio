@@ -142,8 +142,8 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
 .readerbar .ttl b{font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .readerbar .ttl span{font-size:10.5px;color:var(--muted)}
 .readerbar select{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);border-radius:9px;font-size:11px;padding:6px 4px;max-width:104px}
-.qtext{direction:rtl;font-size:var(--qsize,20px);line-height:2.15;text-align:justify}
-.ayah{padding:8px 4px;border-radius:12px;cursor:pointer;transition:background .2s}
+.qtext{direction:rtl;font-size:var(--qsize,20px);line-height:2.25;text-align:right;word-spacing:.06em}
+.ayah{display:inline;padding:2px 1px;border-radius:8px;cursor:pointer;transition:background .2s}
 .ayah.cur{background:rgba(214,178,94,.1);box-shadow:inset 0 0 0 1px rgba(214,178,94,.22)}
 .ayah .num{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;margin:0 6px;border-radius:50%;background:rgba(214,178,94,.14);color:var(--gold-soft);font-size:10.5px;vertical-align:middle;font-family:"Cairo",sans-serif}
 .bismillah{text-align:center;color:var(--gold-soft);font-size:calc(var(--qsize,20px) * .95);margin:2px 0 12px}
@@ -157,7 +157,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-ra
 .seg button{flex:1;border:none;background:none;color:var(--muted);font-size:12.5px;padding:9px 0;border-radius:9px;cursor:pointer}
 .seg button.on{background:rgba(214,178,94,.16);color:var(--gold-soft);font-weight:600}
 .dhikr{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:linear-gradient(180deg,var(--card2),var(--card))}
-.dhikr p{font-size:15px;line-height:2;text-align:justify}
+.dhikr p{font-size:15px;line-height:2;text-align:right}
 .dhikr .dfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .dhikr .cnt{font-size:11.5px;color:var(--muted)}
 .dhikr .tap{min-width:88px;border-radius:12px;border:1px solid rgba(214,178,94,.45);background:rgba(214,178,94,.14);color:var(--gold-soft);font-size:13px;font-weight:600;padding:10px 14px;cursor:pointer}
