@@ -250,13 +250,13 @@ function currentStation(){
 function isReciter(){ return currentStation().type === "reciter"; }
 function surahNo(){ return S.reciterSurah || 1; }
 function surahFile(n){ return currentStation().base + ("00"+n).slice(-3) + ".mp3"; }
+function surahMeta(n){
+  if(surahList) for(var i=0;i<surahList.length;i++) if(surahList[i].number === n) return surahList[i];
+  return null;
+}
 function surahName(n){
-  if(surahList){
-    for(var i=0;i<surahList.length;i++){
-      if(surahList[i].number === n) return surahList[i].name.replace("سُورَةُ ","");
-    }
-  }
-  return "سورة "+n;
+  var m = surahMeta(n);
+  return m ? m.name : "سورة "+n;
 }
 function fmtTime(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
@@ -352,7 +352,7 @@ function renderSurahPicker(){
   surahList.forEach(function(s){
     var o = document.createElement("option");
     o.value = String(s.number);
-    o.textContent = s.number + " — " + s.name.replace("سُورَةُ ","");
+    o.textContent = s.number + " — " + s.name;
     sel.appendChild(o);
   });
   sel.value = String(surahNo());
@@ -623,13 +623,15 @@ function setQuranFont(){
 }
 
 function loadSurahList(){
+  /* names come from quran/surahs.json, taken unvocalised from api.quran.com
+     (King Fahd Complex chapter list) — nothing here is typed by hand */
   var cached = null;
-  try{ cached = JSON.parse(localStorage.getItem("qr_surah_list")||"null"); }catch(e){}
-  if(cached && cached.length){ surahList = cached; renderSurahList(); renderSurahPicker(); }
-  fetch("https://api.alquran.cloud/v1/surah",{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
-    if(!j || !j.data) throw new Error("bad");
-    surahList = j.data;
-    try{ localStorage.setItem("qr_surah_list", JSON.stringify(j.data)); }catch(e){}
+  try{ cached = JSON.parse(localStorage.getItem("qr_surah_list_v2")||"null"); }catch(e){}
+  if(cached && cached.length === 114){ surahList = cached; renderSurahList(); renderSurahPicker(); }
+  fetch("quran/surahs.json").then(function(r){ return r.json(); }).then(function(j){
+    if(!j || j.length !== 114) throw new Error("bad");
+    surahList = j;
+    try{ localStorage.setItem("qr_surah_list_v2", JSON.stringify(j)); }catch(e){}
     renderSurahList();
     renderSurahPicker();
   }).catch(function(){ if(!surahList) $("surahList").innerHTML = '<div class="empty">تعذّر تحميل قائمة السور.<br>تأكد من الإنترنت وحاول تاني.</div>'; });
@@ -641,7 +643,7 @@ function renderSurahList(){
   host.innerHTML = "";
   var frag = document.createDocumentFragment();
   surahList.forEach(function(s){
-    var nm = s.name.replace("سُورَةُ ","").replace("سُورَة ","");
+    var nm = s.name;
     if(q && nm.indexOf(q)===-1 && String(s.number).indexOf(q)===-1 && s.englishName.toLowerCase().indexOf(q.toLowerCase())===-1) return;
     var row = document.createElement("div");
     row.className = "sitem";
@@ -661,11 +663,16 @@ function openSurah(n, startAyah){
   $("surahListView").style.display = "none";
   $("readerView").style.display = "block";
   $("qtext").innerHTML = '<div class="empty">جارٍ تحميل السورة…</div>';
-  fetch("https://api.alquran.cloud/v1/surah/"+n+"/quran-uthmani",{cache:"force-cache"}).then(function(r){ return r.json(); }).then(function(j){
-    if(!j || !j.data || !j.data.ayahs) throw new Error("bad");
-    curSurah = j.data; curAyahs = j.data.ayahs;
-    $("readerTitle").textContent = j.data.name.replace("سُورَةُ ","");
-    $("readerSub").textContent = j.data.numberOfAyahs+" آية · "+j.data.revelationType.replace("Meccan","مكية").replace("Medinan","مدنية");
+  fetch("https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number="+n,{cache:"force-cache"}).then(function(r){ return r.json(); }).then(function(j){
+    if(!j || !j.verses || !j.verses.length) throw new Error("bad");
+    var meta = surahMeta(n) || {name:"سورة "+n, numberOfAyahs:j.verses.length, revelationType:"Meccan", start:1};
+    curAyahs = j.verses.map(function(v){
+      var num = Number(String(v.verse_key).split(":")[1]);
+      return {numberInSurah:num, number: meta.start + num - 1, text:String(v.text_uthmani).replace(/^\uFEFF/,'')};
+    });
+    curSurah = {number:n, name:meta.name, numberOfAyahs:meta.numberOfAyahs, revelationType:meta.revelationType};
+    $("readerTitle").textContent = meta.name;
+    $("readerSub").textContent = meta.numberOfAyahs+" آية · "+meta.revelationType.replace("Meccan","مكية").replace("Medinan","مدنية");
     renderAyahs();
     if(startAyah && startAyah > 0) playAyah(indexOfAyah(startAyah), true);
     else scrollToSaved();
@@ -760,9 +767,7 @@ function renderResume(){
   if(!S.quran.surah || !S.quran.ayah){ box.style.display = "none"; return; }
   box.style.display = "block";
   var name = "سورة "+S.quran.surah;
-  if(surahList){
-    for(var i=0;i<surahList.length;i++) if(surahList[i].number===S.quran.surah) name = surahList[i].name.replace("سُورَةُ ","");
-  }
+  var m = surahMeta(S.quran.surah); if(m) name = m.name;
   $("resumeText").textContent = "آخر وقفة: "+name+" — آية "+S.quran.ayah;
 }
 $("resumeBtn").addEventListener("click", function(){ openSurah(S.quran.surah, S.quran.ayah); });
@@ -1053,7 +1058,7 @@ function renderReciters(){
     surahList.forEach(function(su){
       var o = document.createElement("option");
       o.value = String(su.number);
-      o.textContent = su.number + " — " + su.name.replace("سُورَةُ ","");
+      o.textContent = su.number + " — " + su.name;
       sel.appendChild(o);
     });
     sel.value = String(S.reciterSurah || 1);
