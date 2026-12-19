@@ -417,7 +417,7 @@ function armConnectTimeout(){
     if(!radioState.playing && radioState.want){
       radioState.want = false;
       $("retryBtn").classList.add("show");
-      setRadioState("error", isReciter() ? "تعذّر تشغيل التلاوة. اضغط إعادة المحاولة." : "البث مش راضي يتصل. اضغط إعادة المحاولة.");
+      setRadioState("error");
     }
   }, 14000);
 }
