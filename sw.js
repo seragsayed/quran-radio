@@ -1,5 +1,5 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v35";
+const CACHE = "quran-radio-v36";
 const SHELL = [
   "./",
   "./index.html",
@@ -63,5 +63,32 @@ self.addEventListener("fetch", (e) => {
       }
       return res;
     }).catch(() => hit))
+  );
+});
+
+/* ---- push groundwork: harmless until a provider subscription exists ---- */
+self.addEventListener("push", (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) { data = { body: e.data ? e.data.text() : "" }; }
+  const title = data.title || "إذاعة القرآن الكريم";
+  const body = data.body || "حان وقت الصلاة";
+  e.waitUntil(self.registration.showNotification(title, {
+    body: body,
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    dir: "rtl",
+    lang: "ar",
+    data: { url: data.url || "./" }
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const target = (e.notification.data && e.notification.data.url) || "./";
+  e.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) { if ("focus" in c) { c.navigate(target); return c.focus(); } }
+      return clients.openWindow(target);
+    })
   );
 });
