@@ -13,8 +13,6 @@ if(IS_IOS) document.documentElement.classList.add("ios");
 var STATIONS = [
   {id:"cairo",   name:"إذاعة القرآن الكريم من القاهرة", tag:"بث مباشر", type:"live",
    urls:["https://stream.radiojar.com/8s5u5tpdtwzuv","https://n0b.radiojar.com/8s5u5tpdtwzuv"]},
-  {id:"minya",   name:"إذاعة القرآن الكريم — المنيا ٩٧.٥", tag:"بث مباشر", type:"live",
-   urls:["https://stream.radiojar.com/8s5u5tpdtwzuv","https://n0b.radiojar.com/8s5u5tpdtwzuv"]},
   {id:"sharjah", name:"إذاعة القرآن الكريم — الشارقة", tag:"بث مباشر", type:"live",
    urls:["https://l3.itworkscdn.net/smcquranlive/quranradiolive/icecast.audio"]},
   {id:"lebanon", name:"إذاعة القرآن الكريم — لبنان ٩٣.٣", tag:"بث مباشر", type:"live",
@@ -1269,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "32";
+var APPVER = "33";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;

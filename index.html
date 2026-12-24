@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="./v5.css?v=2">
 <link rel="stylesheet" href="./v6.css?v=2">
 <link rel="stylesheet" href="./v7.css?v=2">
+<link rel="stylesheet" href="./v8.css?v=1">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -89,23 +90,25 @@
     </div>
 
     <div class="secttl">إذاعات مباشرة<button class="sall" data-view="radio">الكل ‹</button></div>
-    <div class="bento hgrid">
-      <div class="tile" data-go="radio" data-station="minya">
-        <img src="./img/tile-kaaba.jpg" alt="" loading="lazy"><div class="tshade"></div>
-        <div class="lb"><i></i>مباشر</div><div class="tx"><b>القرآن الكريم — المنيا</b><span>٩٧.٥ FM</span></div>
-      </div>
-      <div class="tile" data-go="radio" data-station="sharjah">
-        <img src="./img/tile-arch.jpg" alt="" loading="lazy"><div class="tshade"></div>
-        <div class="lb"><i></i>مباشر</div><div class="tx"><b>القرآن الكريم — الشارقة</b><span>بث مباشر</span></div>
-      </div>
-      <div class="tile" data-go="radio" data-station="lebanon">
-        <img src="./img/tile-mushaf.jpg" alt="" loading="lazy"><div class="tshade"></div>
-        <div class="lb"><i></i>مباشر</div><div class="tx"><b>القرآن الكريم — لبنان</b><span>٩٣.٣ FM</span></div>
-      </div>
-      <div class="tile" data-go="radio" data-station="tarateel">
-        <img src="./img/tile-beads2.jpg" alt="" loading="lazy"><div class="tshade"></div>
-        <div class="lb"><i></i></div><div class="tx"><b>تلاوات متواصلة</b><span>بث متواصل</span></div>
-      </div>
+    <div class="stlist">
+      <button class="strow" data-go="radio" data-station="sharjah">
+        <span class="sthumb"><img src="./img/tile-arch.jpg" alt="" loading="lazy"></span>
+        <span class="sttxt"><b>القرآن الكريم — الشارقة</b><span>الإمارات</span></span>
+        <span class="stlive"><i></i>مباشر</span>
+      </button>
+      <button class="strow" data-go="radio" data-station="lebanon">
+        <span class="sthumb"><img src="./img/tile-mushaf.jpg" alt="" loading="lazy"></span>
+        <span class="sttxt"><b>القرآن الكريم — لبنان</b><span>٩٣.٣ FM</span></span>
+        <span class="stlive"><i></i>مباشر</span>
+      </button>
+      <button class="strow" data-go="radio" data-station="tarateel">
+        <span class="sthumb"><img src="./img/tile-beads2.jpg" alt="" loading="lazy"></span>
+        <span class="sttxt"><b>تلاوات متواصلة</b><span>بث متواصل</span></span>
+        <span class="stlive"><i></i>مباشر</span>
+      </button>
+    </div>
+
+  </div>
     </div>
 
   </div>
@@ -439,6 +442,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=1"></script>
-<script src="./app.js?v=53"></script>
+<script src="./app.js?v=54"></script>
 </body>
 </html>
