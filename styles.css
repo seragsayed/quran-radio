@@ -541,14 +541,13 @@ input,select,textarea,button{touch-action:manipulation}
   background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2);color:var(--text);font-size:13px}
 .morelist button span{margin-inline-start:auto;color:var(--muted2);font-size:12px}
 /* ---- new bottom nav ---- */
-.nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;height:78px;padding:0 6px calc(env(safe-area-inset-bottom) + 4px)}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);align-items:center;height:78px;padding:0 4px calc(env(safe-area-inset-bottom) + 4px)}
 .nav button{height:auto;padding:6px 2px 4px;gap:3px}
 .nav button .lbl{font-size:9.5px}
-.nav .cfab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:translateY(-14px)}
-.nav .cfab .cfc{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524;
-  box-shadow:0 12px 26px -8px rgba(201,168,106,.75),0 0 0 6px var(--bg)}
-.nav .cfab .cfc svg{width:22px;height:22px;fill:#0b1524}
+.nav .cfab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:none}
+.nav .cfab .cfc{width:auto;height:auto;border-radius:0;display:flex;align-items:center;justify-content:center;
+  background:none;box-shadow:none}
+.nav .cfab .cfc svg{width:21px;height:21px;fill:var(--gold)}
 .nav .cfab .lbl{color:var(--gold-soft);margin-top:2px}
 .nav button.on{color:var(--gold)}
 .nav button.on svg{fill:var(--gold)}

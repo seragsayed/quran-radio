@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=33">
+<link rel="stylesheet" href="./styles.css?v=35">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -376,6 +376,10 @@
 </div>
 
 <nav class="nav">
+  <button data-view="home" aria-label="الرئيسية">
+    <svg viewBox="0 0 24 24"><path d="M12 3.4 3.1 11.3h2.6v9.3h5.1v-5.3h2.4v5.3h5.1v-9.3h2.6z"/></svg>
+    <span class="lbl">الرئيسية</span>
+  </button>
   <button data-view="favorites" aria-label="المفضلة">
     <svg viewBox="0 0 24 24"><path d="M12 20.5S4 15 4 9.6A4.4 4.4 0 0 1 12 6.9a4.4 4.4 0 0 1 8 2.7c0 5.4-8 10.9-8 10.9z"/></svg>
     <span class="lbl">المفضلة</span>
@@ -419,6 +423,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=1"></script>
-<script src="./app.js?v=40"></script>
+<script src="./app.js?v=41"></script>
 </body>
 </html>
