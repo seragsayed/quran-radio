@@ -1,0 +1,80 @@
+/* ============================================================================
+   v4 — إصلاحات من ملاحظات سراج على الموبايل (٢٥ ديسمبر ٢٠٢٦)
+   ١) المحتوى ميجيش تحت شريط الحالة في iOS.
+   ٢) الذهبي نص على الكريمي بيتحول لتيل غامق؛ الذهبي للتعبئة والحدود بس.
+   ٣) الآية المحددة تبقى تنتة كريمي/ذهبي بدل الرمادي.
+   ============================================================================ */
+
+/* ---- ١) شريط الحالة ---- */
+body{padding-top:calc(env(safe-area-inset-top, 0px) + 14px)}
+body::before{content:"";position:fixed;inset-inline:0;top:0;height:env(safe-area-inset-top, 0px);
+  background:#f6f2e8;z-index:60;pointer-events:none}
+.top{padding-top:max(env(safe-area-inset-top, 0px), 4px)}
+@supports (padding-top: max(0px)){
+  .viewhead,.v2-phead,.readerbar,.rhead{scroll-margin-top:calc(env(safe-area-inset-top, 0px) + 8px)}
+}
+
+/* ---- ٢) الذهبي نص على أرضية كريمي/بيضا = تيل غامق ---- */
+:root{--gold-soft:#0a5c61}
+.btn.gold,.qbar button.pri,.wbtn.primary,.retry,.chip.sel,.complinks a,
+.stitle,.station-mode,.countdown,.grouphead,.sleepnote,.wirdfoot b,.ring i,
+.snum,.readerbar .back,.dial .deg,.qibla-info b,.rphoto span,.srow .ic,
+.srow.now .nm,.pitem.now .n,.pitem.now .t,.comprow .ic,.comphead,
+.hijri,.seg button.on,.ayah .num,.bismillah{color:#0a5c61}
+.btn.gold,.qbar button.pri,.wbtn.primary,.chip.sel,.complinks a,
+.snum,.readerbar .back,.ayah .num{border-color:rgba(194,173,120,.65)}
+.star.on{color:#c2ad78}
+.ayah .num{background:rgba(194,173,120,.18)}
+/* النصوص اللي فوق صور غامقة تفضل ذهبية */
+.viewhead .vhglyph,.viewhead .vhkicker{color:#e6d3a2}
+.hero .hlive,.hero .hnow,.hero .hsub{color:rgba(255,255,255,.80)}
+
+/* ---- ٣) الآية المحددة: تنتة كريمي/ذهبي ---- */
+.qtext .ayah.cur{background:linear-gradient(180deg,#fbf1dc,#f4e6c8);
+  box-shadow:inset 0 0 0 1px rgba(194,173,120,.75),0 6px 16px -14px rgba(18,63,66,.5);border-radius:10px}
+.qtext .ayah.cur .num{background:#c2ad78;color:#0b3f42}
+
+/* ---- ٤) نفس اللوحة على كل الصفحات الداخلية ---- */
+.viewhead{background:#0a5c61;border-color:rgba(194,173,120,.45)}
+.viewhead img{opacity:.30;filter:saturate(.55) contrast(.95)}
+.viewhead .vhshade{background:linear-gradient(180deg,rgba(10,92,97,.55) 0%,rgba(11,63,66,.94) 100%)}
+.viewhead .vhglyph{background:rgba(255,255,255,.14);border-color:rgba(230,211,162,.55);color:#e6d3a2}
+.viewhead .vhtitle{color:#fff}
+.viewhead .vhkicker,.viewhead .vhsub{color:rgba(255,255,255,.80)}
+.readerbar{background:#fff;border:1px solid rgba(194,173,120,.45);color:#123f42}
+.readerbar .ttl b{color:#123f42}
+.readerbar .ttl span{color:#5d7a78}
+.mini{background:#fff;border-top:1px solid rgba(194,173,120,.45)}
+.mini .mm b{color:#123f42}
+.mini .mm span{color:#5d7a78}
+.toast{background:#0a5c61;color:#f6f2e8;border:1px solid rgba(230,211,162,.5)}
+.compbox{background:#fff;color:#123f42}
+.comphead{color:#0a5c61}
+.compmodal{background:rgba(11,63,66,.55)}
+.dial{background:#fff;border-color:rgba(194,173,120,.55)}
+.needle{background:#0a5c61}
+.noterow{background:#fff;border:1px solid rgba(194,173,120,.45);color:#5d7a78}
+.slead{color:#5d7a78}
+.qtext{color:#123f42}
+.bismillah{color:#0a5c61}
+.nextprayer{background:rgba(14,121,127,.07);border-color:rgba(194,173,120,.45)}
+.plist .pitem{background:#fff;border:1px solid rgba(194,173,120,.32)}
+.pitem.now{background:rgba(14,121,127,.09)}
+.pitem.now .n,.pitem.now .t{color:#0a5c61}
+.srow{background:#fff;border:1px solid rgba(194,173,120,.32)}
+.srow .nm{color:#123f42}
+.sura{background:#fff}
+.star{color:#9aa8a4}
+.themebtn{background:#fff;border:1px solid rgba(194,173,120,.45)}
+.sw{border-color:rgba(194,173,120,.5)}
+.wirdnum,.ring{border-color:rgba(194,173,120,.5)}
+.wbtn{background:#fff;border:1px solid rgba(194,173,120,.5);color:#0a5c61}
+.settings .srow2{border-bottom-color:rgba(194,173,120,.28)}
+
+/* مربعات الأقسام: المربع تيل والأيقونة والدايرة الذهبية فوقه */
+.v2-t{background:linear-gradient(160deg,#0e797f,#0a5c61);border:1px solid rgba(230,211,162,.42);
+  box-shadow:0 14px 28px -24px rgba(11,63,66,.9)}
+.v2-t .v2-lb{color:#f6f2e8}
+.v2-t .ic{background:transparent !important;border:1.5px solid #d9c48f;border-radius:50%}
+.v2-t .ic svg{stroke:#f6f2e8}
+.v2-t .i2 svg{stroke:#f0e2bb}
