@@ -76,11 +76,8 @@ var METHODS = [
 ];
 
 var THEMES = [
-  {id:"amber", name:"عنبري", bg:"#0e1822", accent:"#e9a64a", meta:"#0e1822"},
-  {id:"navy", name:"أزرق ليلي", bg:"#070d18", accent:"#c9a86a", meta:"#070d18"},
-  {id:"ink",  name:"حبري",     bg:"#0a0a0b", accent:"#c07a4a", meta:"#0a0a0b"},
-  {id:"wine", name:"عنابي",    bg:"#1a0710", accent:"#d0a95e", meta:"#1a0710"},
-  {id:"sand", name:"رملي",     bg:"#f3ece0", accent:"#4e6b52", meta:"#f3ece0"}
+  {id:"teal", name:"تيل",  bg:"#0e797f", accent:"#c2ad78", meta:"#f6f2e8"},
+  {id:"navy", name:"كحلي", bg:"#070d18", accent:"#c9a86a", meta:"#070d18"}
 ];
 
 var PRAYERS = [
@@ -103,7 +100,7 @@ var S = load();
 function defaults(){
   return {
     station:"cairo",
-    theme:"amber",
+    theme:"teal",
     favs:[],
     vol:80,
     sleepEnd:0,
@@ -129,6 +126,7 @@ function load(){
   if(!s.wird) s.wird = d.wird;
   if(!s.adhkar) s.adhkar = d.adhkar;
   if(!s.notified) s.notified = d.notified;
+  if(s.theme !== "teal" && s.theme !== "navy") s.theme = "teal";
   return s;
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -1239,7 +1237,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "25";
+var APPVER = "26";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;

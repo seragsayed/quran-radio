@@ -1,0 +1,42 @@
+/* ============================================================================
+   v5 — التيل هو اللون الغالب، والذهبي بقى ترميز رفيع بس
+   (حلقة رفيعة، خط واصل، حالة نشطة صغيرة، حافة كارت الصلاة)
+   الدايرة الوسطى «مباشر» هي الذهبي الكبير الوحيد في الشريط السفلي.
+   كل القواعد دي للثيم التيل بس — ثيم «كحلي» بيرجع للأصل.
+   ============================================================================ */
+
+/* ١) زر التشغيل في الهيرو: تيل بحلقة ذهبية رفيعة */
+html[data-theme="teal"] .hbig{background:linear-gradient(160deg,#13939b,#0a5c61);
+  box-shadow:0 0 0 2.5px rgba(194,173,120,.80),0 0 0 11px rgba(194,173,120,.10),
+             0 20px 38px -16px rgba(11,63,66,.60)}
+html[data-theme="teal"] .hbig svg{fill:#f6f2e8}
+
+/* ٢) «شغّل التلاوات» في صفحة القارئ: تيل بإطار ذهبي رفيع */
+html[data-theme="teal"] .racts .p1{background:linear-gradient(160deg,#0e797f,#0a5c61);color:#f6f2e8;
+  border:1px solid rgba(194,173,120,.55)}
+html[data-theme="teal"] .racts .p1 svg{fill:#f6f2e8}
+html[data-theme="teal"] .racts .p2{color:#0a5c61;border-color:rgba(194,173,120,.55)}
+html[data-theme="teal"] .racts .p2 svg{fill:#0a5c61}
+
+/* ٣) أزرار «اسمع» في صفوف القرّاء */
+html[data-theme="teal"] .rplay{background:linear-gradient(180deg,#0e797f,#0a5c61);color:#f6f2e8;
+  border:1px solid rgba(194,173,120,.45)}
+
+/* ٤) شرائط التمرير (التقدم/الصوت/حجم الخط): تعبئة تيل ومقبض تيل بحلقة ذهبية */
+html[data-theme="teal"] input[type=range]::-webkit-slider-runnable-track{
+  background:linear-gradient(to left,#0e797f var(--p,80%),rgba(194,173,120,.30) var(--p,80%))}
+html[data-theme="teal"] input[type=range]::-moz-range-track{background:rgba(194,173,120,.30)}
+html[data-theme="teal"] input[type=range]::-moz-range-progress{background:#0e797f;height:6px;border-radius:99px}
+html[data-theme="teal"] input[type=range]::-webkit-slider-thumb{background:#0e797f;
+  box-shadow:0 0 0 2px rgba(194,173,120,.55),0 2px 8px rgba(18,63,66,.30)}
+html[data-theme="teal"] input[type=range]::-moz-range-thumb{background:#0e797f;
+  box-shadow:0 0 0 2px rgba(194,173,120,.55)}
+html[data-theme="teal"] #scrub::-moz-range-track{background:rgba(194,173,120,.30)}
+html[data-theme="teal"] #scrub::-moz-range-thumb{background:#0e797f;box-shadow:0 0 0 2px rgba(194,173,120,.55)}
+
+/* ٥) الدايرة الوسطى «مباشر»: الذهبي الوحيد في الشريط السفلي */
+html[data-theme="teal"] .nav .cfab .cfc{background:linear-gradient(160deg,#e6d3a2,#c2ad78);
+  box-shadow:0 12px 26px -10px rgba(194,173,120,.85),0 0 0 6px #fff}
+
+/* ٦) كارت الصلاة: حافة ذهبية رفيعة بس، والخلفية بيضا */
+html[data-theme="teal"] .v2-strip{border:1px solid rgba(194,173,120,.45)}
