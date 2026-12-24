@@ -1,0 +1,20 @@
+/* ============================================================================
+   v6 — إصلاحين من ملاحظات سراج (٢٥ ديسمبر ٢٠٢٦)
+   ١) الـmini player كان بيركب على الشريط السفلي ١٤px (الشريط ٧٨px والـmini واقف على ٦٤px).
+      دلوقتي بيقف فوق الشريط بفاصل ٨px، والمحتوى بيحجز مساحته كاملة.
+   ٢) أزرار «١٠ ث» في المشغل كانت بتتقص — الخط والـpadding اتظبطوا في الرندر الفعلي ٣٩٠px.
+   ============================================================================ */
+
+/* ---- ١) الشريط السفلي والـmini player ---- */
+:root{--nav-h:78px;--mini-gap:8px}
+.mini{bottom:calc(var(--nav-h) + var(--mini-gap))}
+body{padding-bottom:calc(var(--nav-h) + var(--mini-gap) + var(--mini-h) + env(safe-area-inset-bottom) + 22px)}
+.toast{bottom:calc(var(--nav-h) + var(--mini-gap) + var(--mini-h) + env(safe-area-inset-bottom) + 14px)}
+
+/* ---- ٢) أزرار التخطي في المشغل: النص كامل ---- */
+.skiprow{gap:5px}
+.skipbtn{flex:1 1 0;min-width:0;font-size:10px;padding:9px 2px;line-height:1.5;
+  white-space:nowrap;letter-spacing:0;font-weight:600}
+/* صف المؤقت: ما يتقصّش أي زر */
+.sleeprow{gap:6px}
+.sleeprow .chip{font-size:11px;padding:9px 11px;white-space:nowrap}
