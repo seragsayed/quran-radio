@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=29">
+<link rel="stylesheet" href="./styles.css?v=30">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -30,76 +30,105 @@
 
   <!-- ============ HOME ============ -->
   <div class="view active" id="view-home">
-    <div class="hero" id="prayerHero">
-      <div class="heroShade"></div>
-      <div class="heroTop"><div><div class="htitle">مواقيت الصلاة</div><div class="hplace" id="homePlace">بني سويف</div></div></div>
-      <div class="heroMid">
-        <div class="nextlbl">الصلاة القادمة</div>
-        <div class="nextname" id="homeNextName">—</div>
-        <div class="pillwrap">
-          <svg class="arc" viewBox="0 0 120 120" aria-hidden="true">
-            <circle class="arctrack" cx="60" cy="60" r="52"></circle>
-            <circle class="arcfill" id="arcFill" cx="60" cy="60" r="52"></circle>
-          </svg>
-          <div class="pill" id="homePill"><span id="homeNextTime">—</span></div>
+    <div class="pchip">
+      <div class="pl"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.4 1.6M9 3h6"/></svg>الصلاة القادمة: <b id="homeNextName">—</b> <span id="homeNextTime">—</span></div>
+      <div class="pr" id="homeAfter">—</div>
+    </div>
+
+    <section class="hero">
+      <div class="hbg"></div><div class="hglow"></div>
+      <div class="hin">
+        <div class="hbrand"><span class="m">۩</span><span id="homeHijri">—</span></div>
+        <div class="hrow">
+          <button class="hside" id="homeShare" aria-label="مشاركة التطبيق">
+            <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.3M8.4 13.2l7.2 4.5"/></svg>
+          </button>
+          <button class="hbig" id="homePlayBtn" aria-label="تشغيل أو إيقاف">
+            <svg id="homePlayIcon" viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>
+            <svg id="homePauseIcon" viewBox="0 0 24 24" style="display:none"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
+          </button>
+          <button class="hside" id="homeBell" aria-label="تنبيه الأذان">
+            <svg viewBox="0 0 24 24"><path d="M18 15.5H7.6l1.3-1.9V10a3.9 3.9 0 0 1 7.8 0v3.6z"/><path d="M10.4 18.4a1.8 1.8 0 0 0 3.2 0"/></svg>
+          </button>
         </div>
-        <div class="afterlbl" id="homeAfter">—</div>
+        <div class="hnow">ستسمعون الآن</div>
+        <div class="hname" id="homeNowName">—</div>
+        <div class="hsub">إذاعة القرآن الكريم من القاهرة</div>
+        <div class="hlive"><i></i><span id="homeNowState">متوقف</span></div>
       </div>
-      <div class="pstrip" id="homePrayers"></div>
+    </section>
+
+    <div class="duo">
+      <div class="dcard"><div class="dh"><b>مؤخرًا</b><span>‹</span></div><div id="homeRecent"></div></div>
+      <div class="dcard"><div class="dh"><b>المفضلة</b><span>‹</span></div><div id="homeFavs"></div></div>
     </div>
 
-    <div class="nowcard">
-      <div class="nowlbl">بتسمع دلوقتي</div>
-      <div class="nowrow">
-        <button class="nowbtn" id="homePlayBtn" aria-label="تشغيل أو إيقاف">
-          <svg id="homePlayIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>
-          <svg id="homePauseIcon" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
-        </button>
-        <div class="nowmeta"><b id="homeNowName">—</b><span id="homeNowState">متوقف</span></div>
+    <div class="secttl">إذاعات مباشرة<button class="sall" data-view="radio">الكل ‹</button></div>
+    <div class="bento hgrid">
+      <div class="tile" data-go="radio" data-station="minya">
+        <img src="./img/tile-kaaba.jpg" alt="" loading="lazy"><div class="tshade"></div>
+        <div class="lb"><i></i>مباشر</div><div class="tx"><b>القرآن الكريم — المنيا</b><span>٩٧.٥ FM</span></div>
+      </div>
+      <div class="tile" data-go="radio" data-station="sharjah">
+        <img src="./img/tile-arch.jpg" alt="" loading="lazy"><div class="tshade"></div>
+        <div class="lb"><i></i>مباشر</div><div class="tx"><b>القرآن الكريم — الشارقة</b><span>بث مباشر</span></div>
+      </div>
+      <div class="tile" data-go="radio" data-station="lebanon">
+        <img src="./img/tile-mushaf.jpg" alt="" loading="lazy"><div class="tshade"></div>
+        <div class="lb"><i></i>مباشر</div><div class="tx"><b>القرآن الكريم — لبنان</b><span>٩٣.٣ FM</span></div>
+      </div>
+      <div class="tile" data-go="radio" data-station="tarateel">
+        <img src="./img/tile-beads2.jpg" alt="" loading="lazy"><div class="tshade"></div>
+        <div class="lb"><i></i></div><div class="tx"><b>تلاوات متواصلة</b><span>بث متواصل</span></div>
       </div>
     </div>
 
-    <div class="contcard" id="homeResume">
-      <div class="contshade"></div>
-      <div class="conttxt"><b>متابعة القراءة</b><span id="homeResumeSub">—</span></div>
-      <div class="contarrow">↩</div>
-    </div>
-
-    <div class="secttl">استكشف</div>
-    <div class="bento">
-      <div class="tile tall" data-go="adhkar" role="button" aria-label="الأذكار">
-        <img src="./img/tile-beads2.jpg" alt="" loading="lazy" width="700" height="700">
-        <div class="tshade"></div>
-        <div class="tlabel"><span class="tglyph">✦</span><b>الأذكار</b></div>
-      </div>
-      <div class="tile" data-go="qibla" role="button" aria-label="القبلة">
-        <img src="./img/tile-kaaba.jpg" alt="" loading="lazy" width="520" height="520">
-        <div class="tshade"></div>
-        <div class="tlabel"><span class="tglyph">✧</span><b>القبلة</b></div>
-      </div>
-      <div class="tile" data-go="quran" role="button" aria-label="المصحف">
-        <img src="./img/tile-mushaf.jpg" alt="" loading="lazy" width="560" height="560">
-        <div class="tshade"></div>
-        <div class="tlabel"><span class="tglyph">۩</span><b>المصحف</b></div>
-      </div>
-      <div class="tile wide" data-go="reciters" role="button" aria-label="رواد الإذاعة">
-        <img src="./img/tile-arch.jpg" alt="" loading="lazy" width="620" height="620">
-        <div class="tshade"></div>
-        <div class="tlabel"><span class="tglyph">✧</span><b>رواد الإذاعة</b></div>
-      </div>
-      <div class="tile wide" data-go="radio" role="button" aria-label="الإذاعات والتلاوات">
-        <img src="./img/tile-mushaf.jpg" alt="" loading="lazy" width="560" height="560">
-        <div class="tshade"></div>
-        <div class="tlabel"><span class="tglyph">◉</span><b>الإذاعات والتلاوات</b></div>
-      </div>
-    </div>
+    <div class="secttl">قصص الأنبياء<button class="sall" data-view="stories">الكل ‹</button></div>
+    <div class="hs" id="homeStories"></div>
+    <div id="homePrayers" hidden></div>
   </div>
 
   <!-- ============ RECITERS ============ -->
   <div class="view" id="view-reciters">
-    <div class="secttl">رواد الإذاعة</div>
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>رواد الإذاعة</b><span class="vsp"></span></div>
     <div class="rnote">نبذة عن كل قارئ وتلاواته — اضغط على الاسم تفتح التفاصيل.</div>
     <div id="reciterList"></div>
+  </div>
+
+  <!-- ============ RECITER DETAIL ============ -->
+  <div class="view" id="view-reciter">
+    <div class="vhead"><button class="vback" id="reciterBack" aria-label="رجوع">‹</button><b id="reciterHead">رواد الإذاعة</b><span class="vsp"></span></div>
+    <div id="reciterDetail"></div>
+  </div>
+
+  <!-- ============ STORIES ============ -->
+  <div class="view" id="view-stories">
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>قصص الأنبياء</b><span class="vsp"></span></div>
+    <div class="snote">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.2v.1M12 11v5"/></svg>
+      <div>قصص الأنبياء بصوت هادي، من غير أي صور. النص من القرآن الكريم وماشي على تفسير معتمد، ومفيش تفاصيل من برّه.</div>
+    </div>
+    <div id="storyFeat"></div>
+    <div class="secttl">كل القصص</div>
+    <div id="storyList"></div>
+  </div>
+
+  <!-- ============ FAVORITES ============ -->
+  <div class="view" id="view-favorites">
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>المفضلة</b><span class="vsp"></span></div>
+    <div id="favList"></div>
+  </div>
+
+  <!-- ============ MORE ============ -->
+  <div class="view" id="view-more">
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>المزيد</b><span class="vsp"></span></div>
+    <div class="morelist">
+      <button data-view="adhkar">الأذكار<span>›</span></button>
+      <button data-view="qibla">القبلة<span>›</span></button>
+      <button data-view="reciters">رواد الإذاعة<span>›</span></button>
+      <button data-view="stories">قصص الأنبياء<span>›</span></button>
+      <button data-view="settings">الإعدادات<span>›</span></button>
+    </div>
   </div>
 
   <!-- ============ RADIO ============ -->
@@ -351,29 +380,25 @@
 </div>
 
 <nav class="nav">
-  <button data-view="home" class="on">
-    <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6H11v6H6v-9H3z"/></svg>
-    <span class="lbl">الرئيسية</span>
+  <button data-view="favorites" aria-label="المفضلة">
+    <svg viewBox="0 0 24 24"><path d="M12 20.5S4 15 4 9.6A4.4 4.4 0 0 1 12 6.9a4.4 4.4 0 0 1 8 2.7c0 5.4-8 10.9-8 10.9z"/></svg>
+    <span class="lbl">المفضلة</span>
   </button>
-  <button data-view="radio">
-    <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zm0 2a7 7 0 110 14 7 7 0 010-14zm0 3a4 4 0 100 8 4 4 0 000-8z"/></svg>
-    <span class="lbl">الراديو</span>
+  <button data-view="quran" aria-label="القرآن">
+    <svg viewBox="0 0 24 24"><path d="M4 5.6c3-1 6-1 8 .8 2-1.8 5-1.8 8-.8V19c-3-1-6-1-8 .8-2-1.8-5-1.8-8-.8z"/><path d="M12 6.4v13.4"/></svg>
+    <span class="lbl">القرآن</span>
   </button>
-  <button data-view="quran">
-    <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2V5zm16 0a2 2 0 00-2-2h-5v18h5a2 2 0 002-2V5z"/></svg>
-    <span class="lbl">المصحف</span>
+  <button class="cfab" data-view="radio" data-nav="radio" aria-label="مباشر">
+    <span class="cfc"><svg viewBox="0 0 24 24"><path d="M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 20V8.4L16.6 4v4.2M4 8.4h16V20z"/></svg></span>
+    <span class="lbl">مباشر</span>
   </button>
-  <button data-view="adhkar">
-    <svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.2L21 10l-5 4.3L17.3 21 12 17.6 6.7 21 8 14.3 3 10l6.6-1.8z"/></svg>
-    <span class="lbl">الأذكار</span>
+  <button data-view="quran" data-nav="search" id="navSearch" aria-label="بحث">
+    <svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 4.2 12.6l4.4 4.4 1.4-1.4-4.4-4.4A7 7 0 0 0 11 4zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+    <span class="lbl">بحث</span>
   </button>
-  <button data-view="qibla">
-    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3l4 12-4-2.5L8 17z"/></svg>
-    <span class="lbl">القبلة</span>
-  </button>
-  <button data-view="settings">
-    <svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.4 5.6l1.6 1.2-1.8 3.1-1.9-.7a7.6 7.6 0 01-1.7 1l-.3 2h-3.6l-.3-2a7.6 7.6 0 01-1.7-1l-1.9.7-1.8-3.1 1.6-1.2a7 7 0 010-2l-1.6-1.2 1.8-3.1 1.9.7c.5-.4 1.1-.8 1.7-1l.3-2h3.6l.3 2c.6.2 1.2.6 1.7 1l1.9-.7 1.8 3.1-1.6 1.2a7 7 0 010 2z"/></svg>
-    <span class="lbl">الإعدادات</span>
+  <button data-view="more" aria-label="المزيد">
+    <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>
+    <span class="lbl">المزيد</span>
   </button>
 </nav>
 
@@ -397,6 +422,6 @@
 
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
-<script src="./app.js?v=36"></script>
+<script src="./app.js?v=37"></script>
 </body>
 </html>

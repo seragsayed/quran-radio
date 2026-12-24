@@ -164,9 +164,10 @@ function currentView(){
   var v = document.querySelector(".view.active");
   return v ? v.id.replace("view-","") : "home";
 }
-function showView(name){
+function showView(name, navKey){
   $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-"+name); });
-  $$(".nav button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-view") === name); });
+  var key = navKey || name;
+  $$(".nav button").forEach(function(b){ b.classList.toggle("on", (b.getAttribute("data-nav") || b.getAttribute("data-view")) === key); });
   window.scrollTo(0,0);
   var mini = document.getElementById("mini");
   if(mini){
@@ -175,7 +176,7 @@ function showView(name){
   }
 }
 $$(".nav button").forEach(function(b){
-  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-view"), b.getAttribute("data-nav")); });
 });
 
 /* ---------------- radio ---------------- */
@@ -1189,6 +1190,8 @@ function homePrayerProgress(nowMin, key){
 }
 function renderHome(){
   if(!$("homeNextName")) return;
+  var _hj = $("homeHijri"), _h0 = $("hijri");
+  if(_hj && _h0 && _h0.textContent && _h0.textContent !== "—" && _hj.textContent !== _h0.textContent) _hj.textContent = _h0.textContent;
   if(timings){
     var now = new Date(), nowMin = now.getHours()*60 + now.getMinutes();
     var key = nextPrayerKey(nowMin);
@@ -1209,8 +1212,9 @@ function renderHome(){
     var f = $("arcFill");
     if(f){ var C = 2*Math.PI*52; f.style.strokeDasharray = C; f.style.strokeDashoffset = String(C * (1 - homePrayerProgress(nowMin, key))); }
   }
-  var nm = $("homeNowName"), st = $("homeNowState");
+  var nm = $("homeNowName"), st = $("homeNowState"), hs2 = document.querySelector(".hero .hsub");
   if(nm) nm.textContent = isReciter() ? (currentStation().name + " — " + surahName(surahNo())) : currentStation().name;
+  if(hs2) hs2.textContent = isReciter() ? "تلاوة كاملة" : (currentStation().tag || "بث مباشر");
   if(st) st.textContent = radioState.playing ? (isReciter() ? "شغال" : "على الهواء") : (radioState.want ? "جارٍ الاتصال" : "متوقف");
   var pi = $("homePlayIcon"), pa = $("homePauseIcon");
   if(pi && pa){ pi.style.display = radioState.playing ? "none" : "block"; pa.style.display = radioState.playing ? "block" : "none"; }
@@ -1232,7 +1236,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "16";
+var APPVER = "17";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
@@ -1456,5 +1460,225 @@ function msPosition(){
     }
   }catch(e){}
 }
+
+/* ================= v40 — الرئيسية الجديدة + صفحة القارئ + قصص الأنبياء ================= */
+var STORIES = [
+  {id:"yunus",  name:"يونس عليه السلام",  isNew:true},
+  {id:"yusuf",  name:"يوسف عليه السلام"},
+  {id:"nuh",    name:"نوح عليه السلام"},
+  {id:"adam",   name:"آدم عليه السلام"},
+  {id:"hud",    name:"هود عليه السلام"},
+  {id:"salih",  name:"صالح عليه السلام"},
+  {id:"ibrahim",name:"إبراهيم عليه السلام"},
+  {id:"musa",   name:"موسى عليه السلام"}
+];
+function storyAudio(){ return null; }   /* الملفات الصوتية لسه بتتجهّز */
+
+function stationArt(id){
+  var map = {cairo:"img/tile-mushaf.jpg", minya:"img/tile-kaaba.jpg", sharjah:"img/tile-arch.jpg",
+             lebanon:"img/tile-beads2.jpg", tarateel:"img/tile-mushaf.jpg",
+             husary:"img/reciters/husary.jpg", basit:"img/reciters/basit.jpg", minshawi:"img/reciters/minshawi.jpg",
+             maher:"img/reciters/maher.jpg", afasy:"img/reciters/afasy.jpg", sudais:"img/reciters/sudais.jpg"};
+  return map[id] || "img/tile-mushaf.jpg";
+}
+function renderHomeShelves(){
+  var hj = $("homeHijri"), h0 = $("hijri");
+  if(hj && h0 && h0.textContent && h0.textContent !== "—") hj.textContent = h0.textContent;
+  var rec = $("homeRecent");
+  if(rec){
+    var st = currentStation();
+    var sub = isReciter() ? ("سورة " + surahName(surahNo())) : (st.tag || "بث مباشر");
+    rec.innerHTML = '<div class="ditem" id="recentItem"><img src="./' + stationArt(st.id) + '" alt=""><div class="dt"><b>' + st.name + '</b><span>' + sub + '</span></div></div>';
+    var ri = $("recentItem");
+    if(ri) ri.addEventListener("click", function(){ showView("radio"); });
+  }
+  var fv = $("homeFavs");
+  if(fv){
+    var ids = (S.favs || []).slice(0, 2);
+    if(!ids.length){
+      fv.innerHTML = '<div class="dempty">اضغط النجمة جنب أي إذاعة وهيظهر هنا.</div>';
+    } else {
+      var html = "";
+      ids.forEach(function(id){
+        var st2 = null;
+        for(var i=0;i<STATIONS.length;i++) if(STATIONS[i].id===id) st2 = STATIONS[i];
+        if(!st2) return;
+        html += '<div class="ditem" data-fav="' + st2.id + '"><img src="./' + stationArt(st2.id) + '" alt=""><div class="dt"><b>' + st2.name + '</b><span>' + (st2.tag||"") + '</span></div></div>';
+      });
+      fv.innerHTML = html || '<div class="dempty">اضغط النجمة جنب أي إذاعة وهيظهر هنا.</div>';
+      Array.prototype.forEach.call(fv.querySelectorAll("[data-fav]"), function(el){
+        el.addEventListener("click", function(){
+          S.station = el.getAttribute("data-fav"); save(); renderStations(); startRadio(); toast("بيشغّل " + currentStation().name);
+        });
+      });
+    }
+  }
+  var hs = $("homeStories");
+  if(hs && !hs.childNodes.length){
+    STORIES.slice(0, 3).forEach(function(story){
+      var el = document.createElement("article");
+      el.className = "story";
+      el.innerHTML = '<div class="gl"></div>' + (story.isNew ? '<div class="new">جديد</div>' : '') +
+        '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
+        '<div class="tx"><b>' + story.name + '</b><span>صوت · قريب</span></div>';
+      el.addEventListener("click", function(){ showView("stories"); });
+      hs.appendChild(el);
+    });
+  }
+}
+
+function renderStories(){
+  var feat = $("storyFeat"), list = $("storyList");
+  if(!feat || !list) return;
+  var first = STORIES[0];
+  feat.innerHTML = '<section class="feat"><div class="gl"></div><div class="in">' +
+    '<div class="pb" id="storyPlay"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
+    '<div class="t"><div class="k"><b>جديد</b><span>الحلقة ١</span></div><h2>' + first.name + '</h2><i>صوت · بيتجهّز</i></div></div></section>';
+  var sp = $("storyPlay");
+  if(sp) sp.addEventListener("click", function(){ toast("القصة لسه بتتسجل — هتتضاف قريب"); });
+  var html = "";
+  STORIES.forEach(function(story, i){
+    html += '<div class="trow" data-story="' + story.id + '">' +
+      '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
+      '<div class="tt"><b>' + story.name + '</b><span>صوت · قريب</span></div>' +
+      '<div class="td">' + toAr(i+1) + '</div></div>';
+  });
+  list.innerHTML = html;
+  Array.prototype.forEach.call(list.querySelectorAll("[data-story]"), function(el){
+    el.addEventListener("click", function(){ toast("القصة لسه بتتسجل — هتتضاف قريب"); });
+  });
+}
+
+function renderFavorites(){
+  var host = $("favList");
+  if(!host) return;
+  var ids = S.favs || [];
+  if(!ids.length){
+    host.innerHTML = '<div class="dempty">مفيش مفضلة لسه. افتح الإذاعات واضغط النجمة جنب أي إذاعة أو قارئ.</div>';
+    return;
+  }
+  var html = "";
+  ids.forEach(function(id){
+    var st = null;
+    for(var i=0;i<STATIONS.length;i++) if(STATIONS[i].id===id) st = STATIONS[i];
+    if(!st) return;
+    html += '<div class="trow" data-play="' + st.id + '"><div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
+      '<div class="tt"><b>' + st.name + '</b><span>' + (st.tag||"") + '</span></div></div>';
+  });
+  host.innerHTML = html || '<div class="dempty">مفيش مفضلة لسه.</div>';
+  Array.prototype.forEach.call(host.querySelectorAll("[data-play]"), function(el){
+    el.addEventListener("click", function(){
+      S.station = el.getAttribute("data-play"); save(); renderStations(); startRadio(); toast("بيشغّل " + currentStation().name);
+    });
+  });
+}
+
+function ayahCount(n){
+  if(n === 1) return "آية واحدة";
+  if(n === 2) return "آيتان";
+  if(n >= 3 && n <= 10) return toAr(n) + " آيات";
+  return toAr(n) + " آية";
+}
+function openReciter(id){
+  var st = null;
+  for(var i=0;i<STATIONS.length;i++) if(STATIONS[i].id===id) st = STATIONS[i];
+  if(!st) return;
+  var info = RECITER_INFO[id] || {img:"", bio:""};
+  var host = $("reciterDetail");
+  if(!host) return;
+  host.innerHTML =
+    '<div class="rframe">' +
+      (info.img ? '<img src="./' + info.img + '" alt="">' : '') + '</div>' +
+    '<div class="rname">' + st.name + '</div>' +
+    '<div class="rlife">قارئ من رواد الإذاعة</div>' +
+    '<div class="rbio2">' + (info.bio || "") + '</div>' +
+    '<div class="rstats"><div><b>١١٤</b><span>سورة</span></div><div><b>كامل</b><span>المصحف</span></div></div>' +
+    '<div class="racts"><button class="p1" id="recPlayAll"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>شغّل التلاوات</button>' +
+      '<button class="p2" id="recFav" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20.5S4 15 4 9.6A4.4 4.4 0 0 1 12 6.9a4.4 4.4 0 0 1 8 2.7c0 5.4-8 10.9-8 10.9z"/></svg></button></div>' +
+    '<div class="secttl">التلاوات</div><div id="recRows"><div class="dempty">جارٍ تحميل السور…</div></div>';
+  var pa = $("recPlayAll");
+  if(pa) pa.addEventListener("click", function(){
+    S.station = st.id; save(); renderStations(); startRadio(); toast("بيشغّل " + st.name);
+  });
+  var rf = $("recFav");
+  if(rf) rf.addEventListener("click", function(){
+    var k = S.favs.indexOf(st.id);
+    if(k > -1){ S.favs.splice(k,1); toast("اتشالت من المفضلة"); } else { S.favs.push(st.id); toast("اتضافت للمفضلة"); }
+    save(); renderFavorites(); renderHomeShelves();
+  });
+  showView("reciter");
+  var fill = function(){
+    var rows = $("recRows");
+    if(!rows) return;
+    if(!surahList || !surahList.length){ rows.innerHTML = '<div class="dempty">مش قادر يجيب السور دلوقتي.</div>'; return; }
+    var html = "";
+    surahList.slice(0, 14).forEach(function(su){
+      html += '<div class="trow' + (S.station===st.id && Number(S.reciterSurah)===su.number ? ' on' : '') + '" data-surah="' + su.number + '">' +
+        '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
+        '<div class="tt"><b>سورة ' + su.name + '</b><span>' + ayahCount(su.numberOfAyahs) + '</span></div></div>';
+    });
+    rows.innerHTML = html;
+    Array.prototype.forEach.call(rows.querySelectorAll("[data-surah]"), function(el){
+      el.addEventListener("click", function(){
+        S.station = st.id; S.reciterSurah = Number(el.getAttribute("data-surah")); save();
+        renderStations(); startRadio(); toast("بيشغّل سورة " + surahName(S.reciterSurah));
+      });
+    });
+  };
+  if(surahList && surahList.length) fill(); else setTimeout(fill, 1500);
+}
+
+/* رواد الإذاعة: قائمة تفتح صفحة القارئ */
+function renderReciters(){
+  var host = $("reciterList");
+  if(!host) return;
+  host.innerHTML = "";
+  STATIONS.filter(function(st){ return st.type === "reciter"; }).forEach(function(st){
+    var info = RECITER_INFO[st.id] || {img:"", bio:""};
+    var card = document.createElement("div");
+    card.className = "rcard";
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label", st.name);
+    card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
+      '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
+      '<div class="rchev">‹</div>';
+    card.addEventListener("click", function(){ openReciter(st.id); });
+    host.appendChild(card);
+  });
+}
+
+/* أزرار التنقل الجديدة (الكل، رجوع، المزيد) */
+$$("[data-view]").forEach(function(b){
+  if(b.closest && b.closest(".nav")) return;
+  b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+var _ns = $("navSearch");
+if(_ns) _ns.addEventListener("click", function(){
+  showView("quran");
+  setTimeout(function(){ var q = $("surahSearch"); if(q) q.focus(); }, 60);
+});
+$$(".hgrid .tile").forEach(function(t){
+  t.addEventListener("click", function(){
+    var id = t.getAttribute("data-station");
+    if(!id) return;
+    S.station = id; save(); renderStations(); startRadio();
+  });
+});
+var _sh = $("homeShare");
+if(_sh) _sh.addEventListener("click", function(){
+  var data = {title:"إذاعة القرآن الكريم", text:"تطبيق إذاعة القرآن الكريم", url:location.href.split("?")[0]};
+  if(navigator.share){ navigator.share(data).catch(function(){}); }
+  else if(navigator.clipboard){ navigator.clipboard.writeText(data.url).then(function(){ toast("اتنسخ لينك التطبيق"); }).catch(function(){ toast("مش قادر يشارك دلوقتي"); }); }
+});
+var _hb = $("homeBell");
+if(_hb) _hb.addEventListener("click", function(){ showView("settings"); toast("فعّل تنبيه الأذان من الإعدادات"); });
+var _rb = $("reciterBack");
+if(_rb) _rb.addEventListener("click", function(){ showView("reciters"); });
+
+renderStories();
+renderFavorites();
+renderHomeShelves();
+setInterval(function(){ renderHomeShelves(); renderFavorites(); }, 30000);
+
 msHandlers();
 })();
