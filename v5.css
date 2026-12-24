@@ -31,8 +31,14 @@ html[data-theme="teal"] input[type=range]::-webkit-slider-thumb{background:#0e79
   box-shadow:0 0 0 2px rgba(194,173,120,.55),0 2px 8px rgba(18,63,66,.30)}
 html[data-theme="teal"] input[type=range]::-moz-range-thumb{background:#0e797f;
   box-shadow:0 0 0 2px rgba(194,173,120,.55)}
-html[data-theme="teal"] #scrub::-moz-range-track{background:rgba(194,173,120,.30)}
-html[data-theme="teal"] #scrub::-moz-range-thumb{background:#0e797f;box-shadow:0 0 0 2px rgba(194,173,120,.55)}
+/* شريط التقدم/الاستماع (scrub): تعبئة تيل ومقبض تيل بحلقة ذهبية — بنفس قوة #scrub في styles.css */
+html[data-theme="teal"] #scrub::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+  background:linear-gradient(to left,#0a5c61 var(--p,0%),rgba(14,121,127,.22) var(--p,0%))}
+html[data-theme="teal"] #scrub::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#0e797f;border:none;margin-top:-6px;box-shadow:0 0 0 2px rgba(194,173,120,.60),0 2px 8px rgba(18,63,66,.30)}
+html[data-theme="teal"] #scrub::-moz-range-track{height:6px;border-radius:99px;background:rgba(14,121,127,.22)}
+html[data-theme="teal"] #scrub::-moz-range-progress{background:#0a5c61;height:6px;border-radius:99px}
+html[data-theme="teal"] #scrub::-moz-range-thumb{background:#0e797f;box-shadow:0 0 0 2px rgba(194,173,120,.60)}
 
 /* ٥) الدايرة الوسطى «مباشر»: الذهبي الوحيد في الشريط السفلي */
 html[data-theme="teal"] .nav .cfab .cfc{background:linear-gradient(160deg,#e6d3a2,#c2ad78);

@@ -459,6 +459,7 @@ audio.addEventListener("timeupdate", function(){
   if(isFinite(d) && d > 0){
     $("scrub").max = Math.floor(d);
     $("scrub").value = Math.floor(audio.currentTime);
+    setScrubP();
     $("elapsed").textContent = fmtTime(audio.currentTime);
     $("totalTime").textContent = fmtTime(d);
   }
@@ -489,10 +490,17 @@ audio.addEventListener("error", function(){
 });
 
 /* scrub + skip controls */
+function setScrubP(){
+  var el = $("scrub"); if(!el) return;
+  var m = Number(el.max) || 0, v = Number(el.value) || 0;
+  var pct = m > 0 ? Math.max(0, Math.min(100, v / m * 100)) : 0;
+  el.style.setProperty("--p", pct.toFixed(2) + "%");
+}
 $("scrub").addEventListener("input", function(e){
   if(!isReciter()) return;
   var v = Number(e.target.value);
   if(isFinite(audio.duration)) audio.currentTime = v;
+  setScrubP();
   $("elapsed").textContent = fmtTime(v);
 });
 $("skipBack").addEventListener("click", function(){
@@ -1237,7 +1245,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "26";
+var APPVER = "27";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
