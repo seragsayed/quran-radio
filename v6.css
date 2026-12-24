@@ -18,3 +18,10 @@ body{padding-bottom:calc(var(--nav-h) + var(--mini-gap) + var(--mini-h) + env(sa
 /* صف المؤقت: ما يتقصّش أي زر */
 .sleeprow{gap:6px}
 .sleeprow .chip{font-size:11px;padding:9px 11px;white-space:nowrap}
+
+/* ---- ٣) ترتيب bidi في أزرار التخطي: الرقم والوحدة وحدة واحدة، والسهم عنصر منفصل ---- */
+.skipbtn{display:flex;align-items:center;justify-content:center;gap:4px;direction:rtl}
+.skipbtn .u,.skipbtn .arw{unicode-bidi:isolate;white-space:nowrap;display:inline-block}
+.skipbtn .arw{font-size:12px;line-height:1;opacity:.85}
+/* صف المؤقت: الرقم والوحدة معزولين كذلك */
+.sleeprow .chip{direction:rtl;unicode-bidi:isolate}
