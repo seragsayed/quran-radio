@@ -1,5 +1,5 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v51";
+const CACHE = "quran-radio-v52";
 const SHELL = [
   "./",
   "./index.html",

@@ -838,8 +838,26 @@ $("qPlayBtn").addEventListener("click", function(){
   if(playIdx > -1) i = playIdx;
   playAyah(i);
 });
-$("qPrev").addEventListener("click", function(){ if(playIdx > 0) playAyah(playIdx-1); });
-$("qNext").addEventListener("click", function(){ if(playIdx > -1 && playIdx < curAyahs.length-1) playAyah(playIdx+1); });
+/* السابق/التالي في صفحة المصحف: بيحركوا موضع القراءة نفسه، مش التشغيل بس */
+function readerIndex(){
+  if(playIdx > -1) return playIdx;
+  if(S.quran.surah === curSurah.number && S.quran.ayah > 0) return indexOfAyah(S.quran.ayah);
+  return -1;
+}
+function stepAyah(delta){
+  if(!curAyahs.length) return;
+  var from = readerIndex();
+  var t = from < 0 ? (delta > 0 ? 0 : 0) : from + delta;
+  if(t < 0) t = 0;
+  if(t > curAyahs.length - 1) t = curAyahs.length - 1;
+  if(t === from && playIdx === -1) return;
+  userLetGo();                       /* اسمح للتطبيق يودّي الآية في نص الشاشة */
+  if(playIdx > -1){ playAyah(t); return; }
+  highlight(t);
+  S.quran.surah = curSurah.number; S.quran.ayah = curAyahs[t].numberInSurah; save();
+}
+$("qPrev").addEventListener("click", function(){ stepAyah(-1); });
+$("qNext").addEventListener("click", function(){ stepAyah(1); });
 $("reciterSel").addEventListener("change", function(e){
   S.quran.reciter = e.target.value; save();
   if(playIdx > -1) playAyah(playIdx);
@@ -1245,7 +1263,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "27";
+var APPVER = "28";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
