@@ -704,6 +704,11 @@ function renderSurahList(){
   if(!host.children.length) host.innerHTML = '<div class="empty">مفيش نتائج</div>';
 }
 
+function closeReader(){
+  document.getElementById("view-quran").classList.remove("reading");
+  $("readerView").style.display = "none";
+  $("surahListView").style.display = "block";
+}
 function openSurah(n, startAyah){
   showView("quran");
   $("surahListView").style.display = "none";
@@ -825,6 +830,7 @@ function scrollToSaved(){
 $("surahSearch").addEventListener("input", renderSurahList);
 $("readerBack").addEventListener("click", function(){
   stopQuranAudio();
+  document.getElementById("view-quran").classList.remove("reading");
   $("readerView").style.display = "none";
   $("surahListView").style.display = "block";
   renderResume();
@@ -1263,7 +1269,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "30";
+var APPVER = "32";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
@@ -1830,6 +1836,270 @@ renderStories();
 renderFavorites();
 renderHomeShelves();
 setInterval(function(){ renderHomeShelves(); renderFavorites(); }, 30000);
+
+/* ============================================================================
+   وضع صفحات المصحف (مصحف المدينة — ٦٠٤ صفحة)
+   حدود الصفحات من quran/pages.json (api.alquran.cloud/v1/meta — data.pages.references)
+   النص نفسه من نفس مصدر التطبيق (api.quran.com quran-uthmani) — مفيش حرف اتغير.
+   ============================================================================ */
+var PAGE_STARTS = null, pageNo = 1, surahAyahCache = {};
+
+function loadPageData(cb){
+  if(PAGE_STARTS) return cb();
+  try{
+    var c = JSON.parse(localStorage.getItem("qr_pages_v1")||"null");
+    if(c && c.length === 604) PAGE_STARTS = c;
+  }catch(e){}
+  if(PAGE_STARTS) return cb();
+  fetch("quran/pages.json").then(function(r){ return r.json(); }).then(function(j){
+    if(!j || !j.starts || j.starts.length !== 604) throw new Error("bad");
+    PAGE_STARTS = j.starts;
+    try{ localStorage.setItem("qr_pages_v1", JSON.stringify(PAGE_STARTS)); }catch(e){}
+    cb();
+  }).catch(function(){ toast("تعذّر تحميل بيانات صفحات المصحف"); });
+}
+function gIdx(surah, ayah){
+  var m = surahMeta(surah) || {start:1};
+  return (m.start || 1) + ayah - 1;
+}
+function loadSurahAyahs(n){
+  if(surahAyahCache[n]) return Promise.resolve(surahAyahCache[n]);
+  return fetch("https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number="+n,{cache:"force-cache"})
+    .then(function(r){ return r.json(); }).then(function(j){
+      if(!j || !j.verses || !j.verses.length) throw new Error("bad");
+      var meta = surahMeta(n) || {start:1};
+      var arr = j.verses.map(function(v){
+        var num = Number(String(v.verse_key).split(":")[1]);
+        return {surah:n, numberInSurah:num, number:(meta.start||1)+num-1,
+                text:String(v.text_uthmani).replace(/^\uFEFF/,'')};
+      });
+      surahAyahCache[n] = arr;
+      return arr;
+    });
+}
+function pageOfAyah(surah, ayah){
+  if(!PAGE_STARTS) return 1;
+  var g = gIdx(surah, ayah), lo = 0, hi = 603;
+  while(lo < hi){
+    var mid = Math.ceil((lo+hi)/2);
+    if(gIdx(PAGE_STARTS[mid][0], PAGE_STARTS[mid][1]) <= g) lo = mid; else hi = mid-1;
+  }
+  return lo + 1;
+}
+
+function closeReader(){
+  document.getElementById("view-quran").classList.remove("reading");
+  $("readerView").style.display = "none";
+  $("surahListView").style.display = "block";
+}
+function openSurah(n, startAyah){
+  loadPageData(function(){
+    var page = pageOfAyah(n, (startAyah && startAyah > 0) ? startAyah : 1);
+    renderPage(page, (startAyah && startAyah > 0) ? startAyah : 0);
+  });
+}
+function renderPage(n, markAyah){
+  if(!PAGE_STARTS){ loadPageData(function(){ renderPage(n, markAyah); }); return; }
+  showView("quran");
+  $("surahListView").style.display = "none";
+  $("readerView").style.display = "block";
+  n = Math.max(1, Math.min(604, Math.round(n)||1));
+  pageNo = n; S.quran.page = n; save();
+  var st = PAGE_STARTS[n-1], nx = PAGE_STARTS[n] || null;
+  var fromG = gIdx(st[0], st[1]);
+  var toG = nx ? gIdx(nx[0], nx[1]) - 1 : 6236;
+  var fromS = st[0], toS = nx ? (nx[1] === 1 ? nx[0]-1 : nx[0]) : 114;
+  var need = [];
+  for(var s = fromS; s <= toS; s++) need.push(s);
+  var host = $("qtext");
+  host.innerHTML = '<div class="empty">جارٍ تحميل الصفحة…</div>';
+  Promise.all(need.map(loadSurahAyahs)).then(function(groups){
+    if(pageNo !== n) return;                      /* اتقلب قبل ما توصل */
+    var out = [];
+    groups.forEach(function(arr){
+      arr.forEach(function(a){
+        var g = gIdx(a.surah, a.numberInSurah);
+        if(g >= fromG && g <= toG) out.push(a);
+      });
+    });
+    curAyahs = out;
+    var meta = surahMeta(fromS) || {name:"سورة "+fromS, numberOfAyahs:0, revelationType:"Meccan"};
+    curSurah = {number:fromS, name:meta.name, numberOfAyahs:meta.numberOfAyahs, revelationType:meta.revelationType};
+    $("readerTitle").textContent = meta.name;
+    $("readerSub").textContent = "صفحة "+arNum(n)+" · "+arNum(out.length)+" آية";
+    paintPage(out, n);
+    if(markAyah){
+      var i = -1;
+      for(var k=0;k<out.length;k++) if(out[k].surah === fromS && out[k].numberInSurah === markAyah){ i = k; break; }
+      if(i > -1){ highlight(i); }
+    }
+  }).catch(function(){
+    host.innerHTML = '<div class="empty">تعذّر تحميل الصفحة.<br>تأكد من الإنترنت وحاول تاني.</div>';
+  });
+}
+function paintPage(list, n){
+  var html = '<div class="mpage">';
+  list.forEach(function(a, i){
+    if(a.numberInSurah === 1){
+      var m = surahMeta(a.surah) || {name:"سورة "+a.surah};
+      html += '<div class="msurah">'+m.name+'</div>';
+      if(a.surah !== 1 && a.surah !== 9){
+        html += '<div class="mbasm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+      }
+    }
+    html += '<span class="ayah" id="ay-'+i+'" data-i="'+i+'">'+a.text+
+            ' <span class="num">'+arNum(a.numberInSurah)+'</span></span> ';
+  });
+  html += '</div><div class="mpageno">صفحة '+arNum(n)+'</div>';
+  var host = $("qtext");
+  host.innerHTML = html;
+  host.classList.add("mpagehost");
+  document.getElementById("view-quran").classList.add("reading");
+  setTimeout(fitPage, 30);
+  $$("#qtext .ayah").forEach(function(el){
+    el.addEventListener("click", function(ev){
+      /* اللمس على جنب الصفحة (الهوامش) بيقلب الصفحة، واللمس على النص بيشغّل الآية */
+      var r = host.getBoundingClientRect(), x = ev.clientX - r.left;
+      if(x < r.width * 0.12){ ev.stopPropagation(); flipPage(-1); return; }
+      if(x > r.width * 0.88){ ev.stopPropagation(); flipPage(1); return; }
+      ev.stopPropagation(); userLetGo();
+      playAyah(Number(el.getAttribute("data-i")));
+    });
+  });
+  setQuranFont();
+  if(window.scrollY > 0) window.scrollTo({top:0});
+}
+function flipPage(d){
+  var t = pageNo + d;
+  if(t < 1){ toast("دي أول صفحة"); return; }
+  if(t > 604){ toast("دي آخر صفحة"); return; }
+  renderPage(t, 0);
+}
+
+/* التشغيل: نفس منطق التطبيق لكن بيسجّل السورة الصح لو الصفحة فيها أكتر من سورة */
+function playAyah(i, quiet){
+  if(!curAyahs.length) return;
+  if(i < 0) i = 0;
+  if(i >= curAyahs.length){ qAudio.pause(); playIdx = -1; toast("خلصت الصفحة"); return; }
+  playIdx = i;
+  if(!audio.paused) stopRadio();
+  highlight(i);
+  msSet("ayah"); msHandlers(); msState("playing");
+  var r = reciter();
+  var src = "https://cdn.islamic.network/quran/audio/"+r.bitrate+"/"+r.id+"/"+curAyahs[i].number+".mp3";
+  qAudio.src = src;
+  qAudio.play().then(function(){
+    highlight(i);
+    $("qPlayIcon").style.display = "none"; $("qPauseIcon").style.display = "block";
+  }).catch(function(){
+    $("qPlayIcon").style.display = "block"; $("qPauseIcon").style.display = "none";
+    if(!quiet) toast("تعذّر تشغيل التلاوة");
+  });
+  S.quran.surah = curAyahs[i].surah;
+  S.quran.ayah = curAyahs[i].numberInSurah;
+  S.quran.page = pageNo;
+  save();
+}
+
+/* السابق/التالي: جوّه الصفحة، ولو وصل لطرفها يقلب الصفحة */
+function stepAyah(delta){
+  if(!curAyahs.length) return;
+  var from = readerIndex();
+  if(from < 0) from = delta > 0 ? -1 : 0;
+  var t = from + delta;
+  if(t < 0){ flipPage(-1); return; }
+  if(t > curAyahs.length - 1){ flipPage(1); return; }
+  userLetGo();
+  if(playIdx > -1){ playAyah(t); return; }
+  highlight(t);
+  S.quran.surah = curAyahs[t].surah;
+  S.quran.ayah = curAyahs[t].numberInSurah;
+  S.quran.page = pageNo;
+  save();
+}
+
+/* اللمس: النص نفسه مش زرار — الضغط على يمين الصفحة قدّام، والشمال ورا، والسحب كمان */
+(function pageGestures(){
+  var host = $("qtext");
+  if(!host) return;
+  var sx = 0, sy = 0, moved = false;
+  host.addEventListener("click", function(e){
+    if(e.target && e.target.closest && e.target.closest(".ayah")) return;
+    var r = host.getBoundingClientRect();
+    var x = e.clientX - r.left;
+    if(x > r.width * 0.88) flipPage(1);
+    else if(x < r.width * 0.12) flipPage(-1);
+  });
+  /* سحب بالإصبع على الشاشة كلها (مش على النص بس) */
+  document.addEventListener("touchstart", function(e){
+    if(e.touches.length !== 1) return;
+    var t = e.target;
+    if(!t || !t.closest || !t.closest("#readerView")) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener("touchend", function(e){
+    if(!$("readerView") || $("readerView").style.display === "none") return;
+    var t = e.changedTouches[0]; if(!t) return;
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) flipPage(dx < 0 ? 1 : -1);
+  }, {passive:true});
+  host.addEventListener("touchstart", function(e){
+    if(e.touches.length !== 1) return;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false;
+  }, {passive:true});
+  host.addEventListener("touchend", function(e){
+    var t = e.changedTouches[0]; if(!t) return;
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) flipPage(dx < 0 ? 1 : -1);
+  }, {passive:true});
+})();
+
+/* الصفحة تفضل جوّه الشاشة: نصغّر الخط (لحد ١٥px) لو الصفحة طويلة، والسلايدر هو الحد الأقصى */
+function fitPage(){
+  var host = $("qtext"); if(!host) return;
+  var mp = host.querySelector(".mpage"); if(!mp) return;
+  if($("readerView").style.display === "none") return;
+  var max = Number(S.quran.fontSize) || 21;
+  var bar = document.querySelector(".qbar.fixedbar");
+  var barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+  /* المساحة الحقيقية: من أول حرف الصفحة لحد ما فوق الشريط */
+  var hostTop = host.getBoundingClientRect().top;
+  var cardH = barTop - hostTop - 14;
+  if(cardH < 200) cardH = 200;
+  host.style.setProperty("--page-h", cardH + "px");
+  var avail = cardH - 34;                        /* سطر رقم الصفحة تحت */
+  var size = max;
+  host.style.setProperty("--qsize", size + "px");
+  while(size > 15 && mp.getBoundingClientRect().height > avail){
+    size -= 0.5; host.style.setProperty("--qsize", size + "px");
+  }
+  mp.style.opacity = 1;
+}
+window.addEventListener("resize", function(){ setTimeout(fitPage, 120); });
+
+/* موضع القراءة: لازم يطابق السورة والآية مع بعض (الصفحة ممكن تكون فيها أكتر من سورة) */
+function readerIndex(){
+  if(playIdx > -1) return playIdx;
+  if(S.quran.ayah > 0){
+    for(var i=0;i<curAyahs.length;i++){
+      if(curAyahs[i].surah === S.quran.surah && curAyahs[i].numberInSurah === S.quran.ayah) return i;
+    }
+  }
+  return -1;
+}
+$("fontRange").addEventListener("input", function(){ setTimeout(fitPage, 40); });
+if(!S.quran.page) S.quran.page = 1;
+
+/* فتح المصحف يفتح آخر صفحة كان فيها */
+document.addEventListener("click", function(e){
+  var el = e.target && e.target.closest ? e.target.closest('[data-view="quran"]') : null;
+  if(!el) return;
+  setTimeout(function(){
+    if(S.quran.page && $("readerView") && $("readerView").style.display === "none"){
+      renderPage(S.quran.page, 0);
+    }
+  }, 0);
+});
 
 msHandlers();
 })();

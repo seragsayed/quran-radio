@@ -1,0 +1,63 @@
+/* ============================================================================
+   v7 — المصحف على شكل صفحات (مصحف المدينة، ٦٠٤ صفحة)
+   صفحة واحدة في الشاشة: سطور مبررة، أرقام آيات زخرفية، هيدر للسورة، ورقم الصفحة تحت.
+   أزرار السابق/التالي/تشغيل ثابتة فوق الشريط السفلي — مش تحت الطية.
+   ============================================================================ */
+
+#readerView{padding-bottom:136px}
+
+/* وضع القراءة: الصفحة تاخد الشاشة — الكارت الكبير بيتشال والشريط العلوي بيلزق */
+#view-quran.reading .viewhead{display:none}
+body:has(#view-quran.reading) .top{display:none}
+#view-quran.reading .readerbar{margin:0 0 10px;border-radius:0 0 14px 14px;padding:7px 10px}
+#view-quran.reading #readerView > .card{padding:10px 8px}
+#view-quran.reading .mpagehost{padding:0;min-height:var(--page-h,0);display:flex;flex-direction:column}
+#view-quran.reading .mpagehost .mpage{flex:1 1 auto}
+#view-quran.reading .mpagehost .mpageno{margin-top:auto;padding-top:10px}
+
+/* شريط التصفح الثابت */
+.qbar.fixedbar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--mini-gap));
+  z-index:28;display:flex;gap:8px;align-items:center;margin:0;
+  background:#fff;border:0;border-top:1px solid rgba(194,173,120,.55);
+  border-radius:18px 18px 0 0;padding:8px 12px;
+  box-shadow:0 -16px 30px -24px rgba(18,63,66,.55)}
+/* سدّ الفتحة اللي بين الشريط والتاب بار */
+.qbar.fixedbar::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:11px;background:#fff}
+.qbar.fixedbar button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  height:44px;padding:0 8px;border-radius:12px;font-size:13px;line-height:1;white-space:nowrap}
+.qbar.fixedbar button.pri{flex:1.15}
+body:has(.mini.show) .qbar.fixedbar{bottom:calc(var(--nav-h) + var(--mini-gap) + var(--mini-h))}
+
+/* صفحة المصحف */
+.qtext.mpagehost{padding:2px 2px 0}
+.mpage{font-family:'Amiri Quran',serif;font-size:var(--qsize,21px);line-height:2.2;
+  text-align:justify;text-align-last:center;direction:rtl;color:#123f42;
+  word-spacing:.06em;padding:0 2px}
+.mpage .ayah{display:inline;cursor:pointer;border-radius:8px;padding:1px 1px;
+  -webkit-tap-highlight-color:transparent}
+.mpage .ayah .num{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;margin:0 .16em;
+  font-family:'Cairo',sans-serif;font-size:.58em;font-weight:600;
+  border:1px solid rgba(194,173,120,.85);border-radius:50%;
+  color:#0a5c61;background:rgba(194,173,120,.12);vertical-align:middle}
+.mpage .ayah.cur{background:linear-gradient(180deg,#fbf1dc,#f4e6c8);
+  box-shadow:inset 0 0 0 1px rgba(194,173,120,.75)}
+.mpage .ayah.cur .num{background:#c2ad78;color:#0b3f42}
+
+/* هيدر السورة داخل الصفحة */
+.msurah{display:flex;align-items:center;justify-content:center;margin:16px 0 12px;padding:8px 10px;
+  border:1px solid rgba(194,173,120,.6);border-radius:12px;
+  background:linear-gradient(180deg,rgba(194,173,120,.14),rgba(194,173,120,.06));
+  color:#0a5c61;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;line-height:1}
+.mbasm{text-align:center;font-family:'Amiri Quran',serif;color:#0a5c61;
+  font-size:calc(var(--qsize,21px) * .9);margin:2px 0 10px}
+.mpageno{text-align:center;margin:16px 0 2px;color:#5d7a78;font-family:'Cairo',sans-serif;font-size:12px;
+  letter-spacing:.06em}
+
+/* ثيم كحلي: نفس الشكل بألوانه الأصلية */
+html[data-theme="navy"] .qbar.fixedbar{background:var(--card);border-color:var(--line)}
+html[data-theme="navy"] .qbar.fixedbar::after{background:var(--card)}
+html[data-theme="navy"] .mpage{color:var(--text)}
+html[data-theme="navy"] .mpage .ayah.cur{background:rgba(var(--accent-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.45)}
+html[data-theme="navy"] .mpage .ayah .num{color:var(--gold);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.10)}
+html[data-theme="navy"] .msurah{color:var(--gold);border-color:rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.06)}
+html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
