@@ -1,0 +1,135 @@
+/* ============================================================================
+   v3 — لوحة الألوان الجديدة (مرجع سراج: أخضر مزرق غامق + كريمي + ذهبي)
+   القيم مأخوذة من الصورة المرجعية: teal #0e797f · gold #b8aa7b · white #fff
+   الشكل والترتيب زي ما هو معتمد — اللوحة بس.
+   ============================================================================ */
+:root{
+  --teal:#0e797f; --teal-d:#0a5c61; --teal-dd:#0b3f42;
+  --cream:#f6f2e8; --cream2:#fbf8f0;
+  --gold:#c2ad78; --gold-soft:#8a6f3a;
+  --bg:#f6f2e8; --bg2:#fbf8f0; --card:#ffffff; --card2:#ffffff;
+  --text:#123f42; --muted:#5d7a78; --muted2:#8a9d99;
+  --line:rgba(194,173,120,.55); --line2:rgba(194,173,120,.32);
+  --accentsoft:rgba(194,173,120,.10); --accentsoft2:rgba(194,173,120,.05);
+  --navbg:rgba(255,255,255,.97); --fieldbg:#ffffff;
+  --shadow:rgba(18,63,66,.20); --glow1:rgba(14,121,127,.10); --glow2:rgba(194,173,120,.12);
+  --accent-rgb:194,173,120;
+}
+body{background:#f6f2e8;color:#123f42}
+body .wrap{background:transparent}
+
+/* الهيدر */
+.top .brand b{color:#123f42}
+.top .brand span{color:#5d7a78}
+.top .hijri{color:#0a5c61;background:#fff;border-color:rgba(194,173,120,.55)}
+
+/* شريط الصلوات */
+.v2-strip{background:#fff;border:1px solid rgba(194,173,120,.55);box-shadow:0 12px 26px -24px rgba(18,63,66,.55)}
+.v2-row .pchip .pn{color:#5d7a78}
+.v2-row .pchip .pt{color:#123f42}
+.v2-row .pchip.now{background:linear-gradient(160deg,#0e797f,#0a5c61);box-shadow:0 10px 20px -14px rgba(14,121,127,.85)}
+.v2-row .pchip.now .pn{color:rgba(255,255,255,.78)}
+.v2-row .pchip.now .pt{color:#fff}
+.v2-next{color:#0a5c61}
+.v2-next i{background:#c2ad78}
+.v2-next .v2-after{color:#5d7a78}
+
+/* الهيرو */
+.hero{background:linear-gradient(180deg,#0a5c61,#0b3f42);border-color:rgba(194,173,120,.45);
+  box-shadow:0 22px 44px -30px rgba(11,63,66,.75)}
+.hero .hbg{opacity:.55;filter:saturate(.55) contrast(.95)}
+.hero:after{background:linear-gradient(180deg,rgba(10,92,97,.55) 0%,rgba(11,63,66,.82) 55%,rgba(11,63,66,.97) 100%)}
+.hero .hglow{display:none}
+.hbig{background:linear-gradient(160deg,#e6d3a2,#c2ad78);box-shadow:0 0 0 11px rgba(194,173,120,.18),0 20px 38px -16px rgba(0,0,0,.55)}
+.hbig svg{fill:#0b3f42}
+.hnow,.hsub{color:rgba(255,255,255,.78)}
+.hname{color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.hlive{background:rgba(255,255,255,.10);border-color:rgba(230,211,162,.45);color:#e6d3a2}
+.hlive i{background:#e6d3a2}
+.hside{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
+
+/* كروت مؤخرًا والمفضلة */
+.dcard{background:#fff;border:1px solid rgba(194,173,120,.45);box-shadow:0 14px 30px -26px rgba(18,63,66,.55)}
+.dh b{color:#0a5c61}
+.dh span{color:#8a9d99}
+.ditem .dt b{color:#123f42}
+.ditem .dt span{color:#5d7a78}
+.dempty{color:#8a9d99}
+
+/* مربعات الأقسام: أبيض بإطار ذهبي وأيقونة داخل دايرة ذهبية */
+.v2-t{background:#fff;border:1px solid rgba(194,173,120,.55);box-shadow:0 12px 24px -24px rgba(18,63,66,.55)}
+.v2-t .v2-lb{color:#123f42}
+.v2-t .ic{background:#fff !important;border:1.5px solid #c2ad78;border-radius:50%}
+.v2-t .ic svg{stroke:#0e797f}
+.v2-t .i2 svg{stroke:#a98d4e}
+
+/* عناوين الأقسام */
+.secttl{color:#123f42}
+.secttl .sall{color:#0a5c61}
+
+/* الشريط السفلي */
+.nav{background:rgba(255,255,255,.98);border-top:1px solid rgba(194,173,120,.45)}
+.nav button{color:#8a9d99}
+.nav button.on{color:#a98d4e}
+.nav button.on svg{fill:#a98d4e}
+.nav .cfab .cfc{background:linear-gradient(160deg,#e6d3a2,#c2ad78);
+  box-shadow:0 12px 26px -10px rgba(194,173,120,.85),0 0 0 6px #fff}
+.nav .cfab .cfc svg{fill:#0b3f42}
+.nav .cfab.on .lbl{color:#a98d4e}
+
+/* البطاقات العامة في الصفحات */
+.card{background:#fff;border:1px solid rgba(194,173,120,.35);box-shadow:0 14px 30px -28px rgba(18,63,66,.45);color:#123f42}
+.card .stitle,.card b{color:#123f42}
+.card .smeta{color:#5d7a78}
+.chip{background:#fff;border:1px solid rgba(194,173,120,.5);color:#0a5c61}
+
+/* صفحة القارئ */
+.rname{color:#123f42}
+.rlife{color:#0a5c61}
+.rbio2{color:#5d7a78}
+.rstats div{background:#fff;border:1px solid rgba(194,173,120,.45);box-shadow:0 12px 26px -26px rgba(18,63,66,.5)}
+.rstats b{color:#0a5c61}
+.rstats span{color:#5d7a78}
+.racts .p1{background:linear-gradient(160deg,#e6d3a2,#c2ad78);color:#0b3f42}
+.racts .p1 svg{fill:#0b3f42}
+.racts .p2{background:#fff;border-color:rgba(194,173,120,.5);color:#a98d4e}
+.rframe{background:conic-gradient(from 140deg,#c2ad78,rgba(194,173,120,.25),#c2ad78)}
+.trow{background:#fff;border:1px solid rgba(194,173,120,.35);box-shadow:0 10px 22px -24px rgba(18,63,66,.4)}
+.trow .tt b{color:#123f42}
+.trow .tt span{color:#5d7a78}
+.trow .pb{background:rgba(14,121,127,.08);color:#0e797f}
+.trow .pb svg{fill:#0e797f}
+.trow.on{border-color:rgba(194,173,120,.7);background:rgba(194,173,120,.08)}
+
+/* صفحة الأذكار: كريمي + أميري، لكن بلمسة التيل */
+body.paper{background:#f6f2e8;color:#123f42}
+.v2-phead b{color:#123f42}
+.v2-phead .v2-back{background:#fff;border-color:rgba(194,173,120,.55);color:#123f42}
+.v2-phead .v2-cnt{background:#fff;border-color:rgba(194,173,120,.55);color:#5d7a78}
+body.paper #view-adhkar .seg{background:#fff;border-color:rgba(194,173,120,.55)}
+body.paper #view-adhkar .seg button{color:#5d7a78}
+body.paper #view-adhkar .seg button.on{background:linear-gradient(160deg,#0e797f,#0a5c61);color:#fff}
+body.paper #view-adhkar .card{border-color:rgba(194,173,120,.45)}
+body.paper #view-adhkar .chip{border-color:rgba(194,173,120,.55);color:#0a5c61}
+body.paper #adhkarBar{background:#0e797f !important}
+body.paper .dhikr{border-color:rgba(194,173,120,.45)}
+body.paper .dhikr p{color:#123f42}
+body.paper .dhikr .tap{background:linear-gradient(160deg,#0e797f,#0a5c61);color:#fff}
+body.paper .dhikr.done .tap{background:rgba(14,121,127,.10);border:1px solid rgba(14,121,127,.28);color:#0a5c61}
+body.paper .nav{background:rgba(255,255,255,.98);border-top-color:rgba(194,173,120,.45)}
+body.paper .nav button{color:#8a9d99}
+body.paper .nav button.on{color:#a98d4e}
+body.paper .nav button.on svg{fill:#a98d4e}
+body.paper .mini{background:#fff;border-top-color:rgba(194,173,120,.45)}
+.mini{background:#fff;border-top:1px solid rgba(194,173,120,.45);color:#123f42}
+
+/* شاشات الصفحات الداخلية: كروت بيضا على كريمي */
+.viewhead .vhtitle,.viewhead .vhsub,.viewhead .vhkicker{color:#fff}
+.seg{background:#fff;border:1px solid rgba(194,173,120,.45)}
+.seg button{color:#5d7a78}
+.seg button.on{background:linear-gradient(160deg,#0e797f,#0a5c61);color:#fff}
+.searchbox{background:#fff;border:1px solid rgba(194,173,120,.45)}
+.searchbox input{color:#123f42}
+.searchbox svg{fill:#0a5c61}
+.srow,.prow2,.srow2{color:#123f42}
+.sura,.scard{background:#fff;border:1px solid rgba(194,173,120,.35);color:#123f42}
