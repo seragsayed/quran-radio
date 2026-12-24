@@ -423,8 +423,9 @@ function armConnectTimeout(){
   }, 14000);
 }
 function startRadio(){
-  /* one source at a time: starting the radio/reciter stops the Quran reader */
+  /* one source at a time: starting the radio/reciter stops the Quran reader and the story */
   if(!qAudio.paused) stopQuranAudio();
+  if(stEl && !stEl.paused) stEl.pause();
   radioState.urls = currentStation().urls || [];
   radioState.idx = 0;
   if(isReciter()){ startReciter(); return; }
@@ -822,6 +823,7 @@ $("readerBack").addEventListener("click", function(){
   renderResume();
 });
 $("qPlayBtn").addEventListener("click", function(){
+  if(stEl && !stEl.paused) stEl.pause();
   if(playIdx > -1 && !qAudio.paused){ stopQuranAudio(); return; }
   userLetGo();
   var i = 0;
@@ -1462,17 +1464,149 @@ function msPosition(){
 }
 
 /* ================= v40 — الرئيسية الجديدة + صفحة القارئ + قصص الأنبياء ================= */
-var STORIES = [
-  {id:"yunus",  name:"يونس عليه السلام",  isNew:true},
-  {id:"yusuf",  name:"يوسف عليه السلام"},
-  {id:"nuh",    name:"نوح عليه السلام"},
-  {id:"adam",   name:"آدم عليه السلام"},
-  {id:"hud",    name:"هود عليه السلام"},
-  {id:"salih",  name:"صالح عليه السلام"},
-  {id:"ibrahim",name:"إبراهيم عليه السلام"},
-  {id:"musa",   name:"موسى عليه السلام"}
-];
-function storyAudio(){ return null; }   /* الملفات الصوتية لسه بتتجهّز */
+/* بيانات القصص بتيجي من stories.js (آيات من نص المصحف العثماني + التفسير الميسر) */
+var STORY_LIST = (typeof STORIES_SERIES !== "undefined" ? STORIES_SERIES : []).map(function(p){
+  return {id:p.id, name:p.name, epithet:p.epithet, live:p.state === "live"};
+});
+var stEl = null;
+
+function storyById(id){
+  for(var i=0;i<STORIES.length;i++) if(STORIES[i].id === id) return STORIES[i];
+  return null;
+}
+function stClock(sec){
+  if(!isFinite(sec) || sec < 0) sec = 0;
+  var m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return toAr(m) + ":" + (s < 10 ? "٠" : "") + toAr(s);
+}
+function storyAudio(){
+  if(stEl) return stEl;
+  stEl = $("storyAudio");
+  if(!stEl){
+    stEl = document.createElement("audio");
+    stEl.id = "storyAudio";
+    stEl.setAttribute("preload", "none");
+    stEl.setAttribute("playsinline", "");
+    document.body.appendChild(stEl);
+    stEl.addEventListener("play", function(){ stPaint(true); });
+    stEl.addEventListener("pause", function(){ stPaint(false); });
+    stEl.addEventListener("timeupdate", function(){
+      var d = stEl.duration, c = stEl.currentTime;
+      if($("storyFill") && isFinite(d) && d > 0) $("storyFill").style.width = (c/d*100) + "%";
+      if($("storyCur")) $("storyCur").textContent = stClock(c);
+      if($("storyDur") && isFinite(d) && d > 0) $("storyDur").textContent = stClock(d);
+    });
+    stEl.addEventListener("ended", function(){
+      stPaint(false);
+      if($("storyState")) $("storyState").textContent = "خلصت القصة · أعِد السماع";
+    });
+  }
+  return stEl;
+}
+function stPaint(playing){
+  if($("storyPlayIcon")) $("storyPlayIcon").style.display = playing ? "none" : "block";
+  if($("storyPauseIcon")) $("storyPauseIcon").style.display = playing ? "block" : "none";
+  if($("storyState")) $("storyState").textContent = playing ? "بيتشغّل دلوقتي" : "اضغط تسمع القصة";
+  var rows = document.querySelectorAll('.trow[data-story="adam"]');
+  for(var i=0;i<rows.length;i++) rows[i].classList.toggle("on", playing);
+}
+function stToggle(){
+  var live = storyById("adam");
+  if(!live) return;
+  var a = storyAudio();
+  if(!a.paused){ a.pause(); return; }
+  if(!audio.paused) stopRadio();
+  if(!qAudio.paused) stopQuranAudio();
+  if(a.getAttribute("src") !== live.audio){
+    a.src = live.audio;
+    a.load();
+  }
+  var p = a.play();
+  if(p && p.catch) p.catch(function(){ toast("الصوت مش جاهز"); });
+}
+function openStory(id){
+  var s = storyById(id);
+  if(!s) return;
+  var host = $("storyText");
+  if(!host){
+    host = document.createElement("div");
+    host.id = "storyText";
+    host.className = "card stcard";
+    var feat = $("storyFeat");
+    if(feat && feat.parentNode) feat.parentNode.insertBefore(host, feat.nextSibling);
+    else return;
+  }
+  var body = document.createElement("div");
+  body.id = "storyBody";
+  s.blocks.forEach(function(b){
+    var el;
+    if(b.t === "v"){
+      el = document.createElement("div"); el.className = "stv"; el.textContent = "﴿" + b.x + "﴾"; body.appendChild(el);
+      var r = document.createElement("div"); r.className = "stvr"; r.textContent = b.r; body.appendChild(r);
+      return;
+    }
+    if(b.t === "h"){ el = document.createElement("div"); el.className = "sth"; }
+    else if(b.t === "n"){ el = document.createElement("div"); el.className = "stn"; }
+    else { el = document.createElement("p"); el.className = "stp"; }
+    el.textContent = b.x;
+    body.appendChild(el);
+  });
+  var src = document.createElement("div");
+  src.className = "stsrc";
+  (s.sources || []).forEach(function(line){
+    var d = document.createElement("div"); d.textContent = line; src.appendChild(d);
+  });
+  host.innerHTML = '<div class="shead"><div class="stitle">' + s.name + '</div>' +
+    '<div class="smeta">' + s.epithet + (s.duration ? ' · ' + s.duration : '') + '</div></div>';
+  host.appendChild(body);
+  host.appendChild(src);
+  host.style.display = "block";
+  if(host.scrollIntoView) host.scrollIntoView({behavior:"smooth", block:"start"});
+}
+function renderStories(){
+  var feat = $("storyFeat"), list = $("storyList");
+  if(!feat || !list) return;
+  var live = storyById("adam");
+  if(live){
+    feat.innerHTML = '<section class="feat"><div class="gl"></div><div class="in">' +
+      '<div class="pb" id="storyPlay" role="button" aria-label="تشغيل القصة">' +
+        '<svg id="storyPlayIcon" viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>' +
+        '<svg id="storyPauseIcon" viewBox="0 0 24 24" style="display:none"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>' +
+      '</div>' +
+      '<div class="t"><div class="k"><b>جديد</b><span>الحلقة ١</span></div><h2>' + live.name + '</h2>' +
+      '<i id="storyState">اضغط تسمع القصة</i></div></div>' +
+      '<div class="stbar"><div class="stfill" id="storyFill"></div></div>' +
+      '<div class="strow2"><span id="storyCur">٠:٠٠</span>' +
+        '<button class="stbtn" id="storyBack">↺ ١٠ ث</button>' +
+        '<button class="stbtn" id="storyTxt">النص</button>' +
+        '<button class="stbtn" id="storyFwd">١٠ ث ↻</button>' +
+        '<span id="storyDur">' + (live.duration || "—") + '</span></div>' +
+      '</section>';
+    var sp = $("storyPlay");
+    if(sp) sp.addEventListener("click", stToggle);
+    var sb = $("storyBack"); if(sb) sb.addEventListener("click", function(){ var a = storyAudio(); a.currentTime = Math.max(0, a.currentTime - 10); });
+    var sf = $("storyFwd"); if(sf) sf.addEventListener("click", function(){ var a = storyAudio(); a.currentTime = Math.min(a.duration || 0, a.currentTime + 10); });
+    var stx = $("storyTxt"); if(stx) stx.addEventListener("click", function(){ openStory("adam"); });
+  }
+  var html = "";
+  STORY_LIST.forEach(function(p, i){
+    var dur = p.live ? (storyById(p.id) || {}).duration : "";
+    html += '<div class="trow' + (p.live ? " on" : " soon") + '" data-story="' + p.id + '">' +
+      '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
+      '<div class="tt"><b>' + p.name + '</b><span>' + (p.live ? 'صوت · ' + dur : 'قريبًا') + '</span></div>' +
+      '<div class="td">' + toAr(i+1) + '</div></div>';
+  });
+  list.innerHTML = html;
+  Array.prototype.forEach.call(list.querySelectorAll("[data-story]"), function(el){
+    el.addEventListener("click", function(){
+      var id = el.getAttribute("data-story");
+      var p = null;
+      for(var i=0;i<STORY_LIST.length;i++) if(STORY_LIST[i].id === id) p = STORY_LIST[i];
+      if(p && p.live){ openStory(id); return; }
+      toast("القصة دي لسه — السلسلة بتكمل واحدة واحدة");
+    });
+  });
+}
 
 function stationArt(id){
   var map = {cairo:"img/tile-mushaf.jpg", minya:"img/tile-kaaba.jpg", sharjah:"img/tile-arch.jpg",
@@ -1515,40 +1649,32 @@ function renderHomeShelves(){
   }
   var hs = $("homeStories");
   if(hs && !hs.childNodes.length){
-    STORIES.slice(0, 3).forEach(function(story){
+    STORY_LIST.slice(0, 3).forEach(function(p){
       var el = document.createElement("article");
       el.className = "story";
-      el.innerHTML = '<div class="gl"></div>' + (story.isNew ? '<div class="new">جديد</div>' : '') +
+      el.innerHTML = '<div class="gl"></div>' + (p.live ? '<div class="new">جديد</div>' : '') +
         '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
-        '<div class="tx"><b>' + story.name + '</b><span>صوت · قريب</span></div>';
-      el.addEventListener("click", function(){ showView("stories"); });
+        '<div class="tx"><b>' + p.name + '</b><span>' + (p.live ? 'صوت · ' + ((storyById(p.id) || {}).duration || '') : 'قريبًا') + '</span></div>';
+      el.addEventListener("click", function(){
+        showView("stories");
+        if(p.live) setTimeout(function(){ openStory(p.id); }, 80);
+      });
       hs.appendChild(el);
     });
   }
 }
 
-function renderStories(){
-  var feat = $("storyFeat"), list = $("storyList");
-  if(!feat || !list) return;
-  var first = STORIES[0];
-  feat.innerHTML = '<section class="feat"><div class="gl"></div><div class="in">' +
-    '<div class="pb" id="storyPlay"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
-    '<div class="t"><div class="k"><b>جديد</b><span>الحلقة ١</span></div><h2>' + first.name + '</h2><i>صوت · بيتجهّز</i></div></div></section>';
-  var sp = $("storyPlay");
-  if(sp) sp.addEventListener("click", function(){ toast("القصة لسه بتتسجل — هتتضاف قريب"); });
-  var html = "";
-  STORIES.forEach(function(story, i){
-    html += '<div class="trow" data-story="' + story.id + '">' +
-      '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
-      '<div class="tt"><b>' + story.name + '</b><span>صوت · قريب</span></div>' +
-      '<div class="td">' + toAr(i+1) + '</div></div>';
-  });
-  list.innerHTML = html;
-  Array.prototype.forEach.call(list.querySelectorAll("[data-story]"), function(el){
-    el.addEventListener("click", function(){ toast("القصة لسه بتتسجل — هتتضاف قريب"); });
-  });
-}
 
+/* روابط مباشرة: #stories أو #stories/adam */
+(function(){
+  var h = (location.hash || "").replace(/^#/, "");
+  if(!h) return;
+  var parts = h.split("/");
+  if(document.getElementById("view-" + parts[0])) showView(parts[0]);
+  if(parts[0] === "stories" && parts[1]){
+    setTimeout(function(){ openStory(parts[1]); }, 80);
+  }
+})();
 function renderFavorites(){
   var host = $("favList");
   if(!host) return;

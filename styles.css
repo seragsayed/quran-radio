@@ -552,3 +552,19 @@ input,select,textarea,button{touch-action:manipulation}
 .nav .cfab .lbl{color:var(--gold-soft);margin-top:2px}
 .nav button.on{color:var(--gold)}
 .nav button.on svg{fill:var(--gold)}
+
+/* ---- قصص الأنبياء: المشغّل ونص القصة ---- */
+.stbar{position:relative;height:4px;margin:0 15px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}
+.stfill{position:absolute;top:0;bottom:0;inset-inline-start:0;width:0;background:var(--gold);border-radius:99px}
+.strow2{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 15px 13px;font-size:10px;color:var(--muted)}
+.strow2 span{font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+.stbtn{background:var(--fieldbg);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:9.5px;font-family:inherit;cursor:pointer}
+.trow.soon{cursor:default}
+.trow.soon .pb{opacity:.45}
+.stcard{margin-top:14px}
+.sth{font-size:12px;font-weight:700;color:var(--gold-soft);margin:18px 0 8px}
+.stp{font-size:12.5px;line-height:1.95;color:var(--text);margin:0 0 12px}
+.stv{font-family:'Amiri Quran',serif;font-size:18px;line-height:2.3;color:var(--gold-soft);margin:0;text-align:center}
+.stvr{font-size:9.5px;color:var(--muted2);text-align:center;margin:4px 0 14px}
+.stn{font-size:11px;line-height:1.85;color:var(--muted);background:var(--fieldbg);border:1px solid var(--line2);border-inline-start:2px solid var(--gold);border-radius:12px;padding:9px 11px;margin:0 0 14px}
+.stsrc{font-size:9.5px;color:var(--muted2);line-height:1.8;margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}
