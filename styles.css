@@ -549,7 +549,7 @@ input,select,textarea,button{touch-action:manipulation}
   background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524;
   box-shadow:0 12px 26px -8px rgba(201,168,106,.75),0 0 0 6px var(--bg)}
 .nav .cfab .cfc svg{width:22px;height:22px;fill:#0b1524}
-.nav .cfab .lbl{color:var(--gold-soft);margin-top:2px}
+.nav .cfab .lbl{margin-top:2px}
 .nav button.on{color:var(--gold)}
 .nav button.on svg{fill:var(--gold)}
 
