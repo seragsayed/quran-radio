@@ -166,6 +166,7 @@ function currentView(){
 }
 function showView(name, navKey){
   $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-"+name); });
+  document.body.classList.toggle("paper", name === "adhkar");
   var key = navKey || name;
   $$(".nav button").forEach(function(b){ b.classList.toggle("on", (b.getAttribute("data-nav") || b.getAttribute("data-view")) === key); });
   window.scrollTo(0,0);
@@ -1238,7 +1239,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "22";
+var APPVER = "23";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;

@@ -13,7 +13,8 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=37">
+<link rel="stylesheet" href="./styles.css?v=38">
+<link rel="stylesheet" href="./v2.css?v=1">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -30,14 +31,15 @@
 
   <!-- ============ HOME ============ -->
   <div class="view active" id="view-home">
-    <div class="pchip">
-      <div class="pl"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9.5V13l2.4 1.6M9 3h6"/></svg>الصلاة القادمة: <b id="homeNextName">—</b> <span id="homeNextTime">—</span></div>
-      <div class="pr" id="homeAfter">—</div>
+    <div class="v2-strip">
+      <div class="v2-row" id="homePrayers"></div>
+      <div class="v2-next"><i></i><span>الصلاة الجاية: <b id="homeNextName">—</b> <span id="homeNextTime">—</span> · <span class="v2-after" id="homeAfter">—</span></span></div>
     </div>
 
     <section class="hero">
       <div class="hbg"></div><div class="hglow"></div>
       <div class="hin">
+        <div class="hnow">ستسمعون الآن</div>
         <div class="hrow">
           <button class="hside" id="homeShare" aria-label="مشاركة التطبيق">
             <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8 15.6 6.3M8.4 13.2l7.2 4.5"/></svg>
@@ -50,7 +52,6 @@
             <svg viewBox="0 0 24 24"><path d="M18 15.5H7.6l1.3-1.9V10a3.9 3.9 0 0 1 7.8 0v3.6z"/><path d="M10.4 18.4a1.8 1.8 0 0 0 3.2 0"/></svg>
           </button>
         </div>
-        <div class="hnow">ستسمعون الآن</div>
         <div class="hname" id="homeNowName">—</div>
         <div class="hsub">إذاعة القرآن الكريم من القاهرة</div>
         <div class="hlive"><i></i><span id="homeNowState">متوقف</span></div>
@@ -60,6 +61,25 @@
     <div class="duo">
       <div class="dcard"><div class="dh"><b>مؤخرًا</b><span>‹</span></div><div id="homeRecent"></div></div>
       <div class="dcard"><div class="dh"><b>المفضلة</b><span>‹</span></div><div id="homeFavs"></div></div>
+    </div>
+
+    <div class="v2-tiles">
+      <button class="v2-t" data-view="adhkar" aria-label="الأذكار">
+        <span class="ic i1"><svg viewBox="0 0 24 24"><path d="M12 3.6c3.2 3.6 5.4 6.4 5.4 9.1a5.4 5.4 0 0 1-10.8 0c0-2.7 2.2-5.5 5.4-9.1z"/></svg></span>
+        <span class="v2-lb">أذكار</span>
+      </button>
+      <button class="v2-t" data-view="qibla" aria-label="القبلة">
+        <span class="ic i2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M15.2 8.8 10 10.6 8.8 15.2 14 13.4z"/></svg></span>
+        <span class="v2-lb">القبلة</span>
+      </button>
+      <button class="v2-t" data-view="reciters" aria-label="رواد الإذاعة">
+        <span class="ic i3"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.4"/><path d="M4.8 19.6c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6"/></svg></span>
+        <span class="v2-lb">رواد الإذاعة</span>
+      </button>
+      <button class="v2-t" data-view="quran" aria-label="المصحف">
+        <span class="ic i4"><svg viewBox="0 0 24 24"><path d="M4 5.6c3-1 6-1 8 .8 2-1.8 5-1.8 8-.8V19c-3-1-6-1-8 .8-2-1.8-5-1.8-8-.8z"/><path d="M12 6.4v13.4"/></svg></span>
+        <span class="v2-lb">المصحف</span>
+      </button>
     </div>
 
     <div class="secttl">إذاعات مباشرة<button class="sall" data-view="radio">الكل ‹</button></div>
@@ -82,7 +102,6 @@
       </div>
     </div>
 
-    <div id="homePrayers" hidden></div>
   </div>
 
   <!-- ============ RECITERS ============ -->
@@ -268,15 +287,10 @@
 
   <!-- ============ ADHKAR ============ -->
   <div class="view" id="view-adhkar">
-    <div class="viewhead">
-      <img src="./img/tile-beads2.jpg" alt="" loading="lazy">
-      <div class="vhshade"></div>
-      <div class="vhglyph">✦</div>
-      <div class="vhtxt">
-        <div class="vhkicker">أذكار الصباح والمساء</div>
-        <div class="vhtitle">الأذكار</div>
-        <div class="vhsub">كل ذكر بعدّاده، يفتكر اللي خلصته لو قفلت التطبيق ورجعت.</div>
-      </div>
+    <div class="v2-phead">
+      <button class="v2-back" data-view="home" aria-label="رجوع">›</button>
+      <b>الأذكار</b>
+      <span class="v2-cnt" id="adhkarChip">الصباح والمساء</span>
     </div>
     <div class="seg">
       <button class="on" data-period="morning">أذكار الصباح</button>
@@ -384,13 +398,13 @@
     <svg viewBox="0 0 24 24"><path d="M12 20.5S4 15 4 9.6A4.4 4.4 0 0 1 12 6.9a4.4 4.4 0 0 1 8 2.7c0 5.4-8 10.9-8 10.9z"/></svg>
     <span class="lbl">المفضلة</span>
   </button>
-  <button data-view="quran" aria-label="القرآن">
-    <svg viewBox="0 0 24 24"><path d="M4 5.6c3-1 6-1 8 .8 2-1.8 5-1.8 8-.8V19c-3-1-6-1-8 .8-2-1.8-5-1.8-8-.8z"/><path d="M12 6.4v13.4"/></svg>
-    <span class="lbl">القرآن</span>
-  </button>
   <button class="cfab" data-view="radio" data-nav="radio" aria-label="مباشر">
     <span class="cfc"><svg viewBox="0 0 24 24"><path d="M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM4 20V8.4L16.6 4v4.2M4 8.4h16V20z"/></svg></span>
     <span class="lbl">مباشر</span>
+  </button>
+  <button data-view="quran" aria-label="القرآن">
+    <svg viewBox="0 0 24 24"><path d="M4 5.6c3-1 6-1 8 .8 2-1.8 5-1.8 8-.8V19c-3-1-6-1-8 .8-2-1.8-5-1.8-8-.8z"/><path d="M12 6.4v13.4"/></svg>
+    <span class="lbl">القرآن</span>
   </button>
   <button data-view="more" aria-label="المزيد">
     <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>
@@ -419,6 +433,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=1"></script>
-<script src="./app.js?v=43"></script>
+<script src="./app.js?v=44"></script>
 </body>
 </html>

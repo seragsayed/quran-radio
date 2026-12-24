@@ -1,0 +1,104 @@
+/* ============================================================================
+   v2 — الاتجاه النهائي المعتمد (٢٥ ديسمبر ٢٠٢٦)
+   كحلي/ذهبي أساس، الذهبي للحاجة المهمة بس، أخضر زمردي في مربعات الأقسام،
+   وصفحة قراءة ورق كريمي بخط أميري.
+   ============================================================================ */
+
+/* ---- شريط الصلوات ---- */
+.v2-strip{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:10px 8px 8px;
+  margin-bottom:14px;box-shadow:0 16px 34px -26px #000}
+.v2-row{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.v2-row .pchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:auto;
+  padding:8px 2px;border-radius:12px;background:none;border:0;margin:0}
+.v2-row .pchip .pn{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.v2-row .pchip .pt{font-size:11px;font-weight:700;color:var(--text);margin:0;font-variant-numeric:tabular-nums}
+.v2-row .pchip.now{background:linear-gradient(160deg,#e8cd94,var(--gold));box-shadow:0 10px 22px -14px rgba(201,168,106,.9)}
+.v2-row .pchip.now .pn,.v2-row .pchip.now .pt{color:#0b1524}
+.v2-next{display:flex;align-items:center;justify-content:center;gap:6px;font-size:10px;color:var(--gold);padding:7px 0 2px}
+.v2-next i{width:5px;height:5px;border-radius:50%;background:var(--gold);flex:0 0 auto}
+.v2-next b{font-weight:700}
+.v2-next .v2-after{color:var(--muted2)}
+
+/* ---- الهيرو: صورة كاملة + زرار تشغيل واحد + الحالة ---- */
+.hero{min-height:300px;border-radius:24px;border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;justify-content:center}
+.hero .hbg{opacity:1;filter:saturate(.85)}
+.hero .hglow{display:none}
+.hero:after{content:"";position:absolute;inset:0;z-index:0;
+  background:linear-gradient(180deg,rgba(7,13,24,.22) 0%,rgba(7,13,24,.55) 45%,rgba(7,13,24,.95) 100%)}
+.hero .hin{padding:20px 18px 22px;z-index:1}
+.hero .hrow{margin:16px 0 14px}
+.hbig{width:88px;height:88px;box-shadow:0 0 0 11px rgba(201,168,106,.14),0 20px 38px -16px rgba(0,0,0,.75)}
+.hbig svg{width:30px;height:30px}
+.hnow{font-size:10.5px;color:rgba(255,255,255,.8)}
+.hname{font-family:'Amiri Quran',serif;font-size:25px;font-weight:400;line-height:1.5;color:#fff;
+  text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.hsub{font-size:10.5px;color:rgba(255,255,255,.72)}
+.hlive{background:rgba(0,0,0,.32);border-color:rgba(255,255,255,.10);color:var(--gold-soft)}
+
+/* ---- كروت مؤخرًا والمفضلة ---- */
+.dcard{min-height:98px;padding:12px}
+.dh b{font-size:12.5px;color:var(--gold)}
+.ditem img{width:38px;height:38px;border-radius:11px}
+
+/* ---- مربعات الأقسام بأيقونات ملوّنة ---- */
+.v2-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.v2-t{background:var(--card);border:1px solid var(--line2);border-radius:16px;padding:10px 4px 9px;display:flex;
+  flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--text);box-shadow:0 14px 30px -28px #000}
+.v2-t .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.v2-t .ic svg{width:19px;height:19px;stroke:#fff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.v2-t .v2-lb{font-size:9.5px;color:var(--muted);text-align:center;line-height:1.3}
+.v2-t .i1{background:linear-gradient(160deg,#4dc39c,#2f9e7d)}
+.v2-t .i2{background:linear-gradient(160deg,#e8cd94,#c9a86a)}
+.v2-t .i3{background:linear-gradient(160deg,#6f9ede,#3d6fb5)}
+.v2-t .i4{background:linear-gradient(160deg,#9b7ac9,#7a5aa8)}
+
+/* ---- شبكة الإذاعات ---- */
+.hgrid .tile{min-height:124px;border-radius:20px}
+
+/* ================= صفحة الأذكار: ورق كريمي + أميري ================= */
+body.paper{background:#f7f3e8;color:#14332a}
+body.paper .wrap{background:transparent}
+body.paper .top .brand b{color:#14332a}
+body.paper .top .brand span{color:#6f7f77}
+body.paper .top .hijri{color:#1c5c46;border-color:#e3d9c3;background:#fff}
+.v2-phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}
+.v2-phead b{font-family:'Amiri Quran',serif;font-size:21px;font-weight:400;color:#14332a}
+.v2-phead .v2-back{width:36px;height:36px;border-radius:50%;border:1px solid #e3d9c3;background:#fff;color:#14332a;
+  font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer}
+.v2-phead .v2-cnt{font-size:10px;color:#7d8a82;border:1px solid #e3d9c3;border-radius:99px;padding:5px 10px;background:#fff}
+body.paper #view-adhkar .seg{background:#fff;border:1px solid #e3d9c3;border-radius:14px;padding:3px;display:flex;gap:3px}
+body.paper #view-adhkar .seg button{flex:1;color:#7d8a82;background:none;border:0;border-radius:11px;font-size:11.5px;
+  padding:8px 6px;cursor:pointer}
+body.paper #view-adhkar .seg button.on{background:linear-gradient(160deg,#2b7a5e,#1c5c46);color:#f7f3e8}
+body.paper #view-adhkar .card{background:#fff;border:1px solid #e3d9c3;border-radius:20px;color:#14332a;
+  box-shadow:0 16px 34px -30px rgba(20,51,42,.5)}
+body.paper #view-adhkar .stitle{color:#14332a}
+body.paper #view-adhkar .smeta{color:#7d8a82}
+body.paper #view-adhkar .chip{background:#fff;border:1px solid #e3d9c3;color:#1c5c46}
+body.paper #adhkarBar{background:#1c5c46 !important}
+body.paper .dhikr{background:#fff;border:1px solid #e3d9c3;border-radius:20px;padding:18px 16px;
+  box-shadow:0 16px 34px -30px rgba(20,51,42,.5)}
+body.paper .dhikr p{font-family:'Amiri Quran',serif;font-size:19px;line-height:2.05;text-align:center;color:#14332a}
+body.paper .dhikr .cnt{color:#7d8a82}
+body.paper .dhikr .tap{background:linear-gradient(160deg,#2b7a5e,#1c5c46);border:0;color:#f7f3e8;border-radius:14px}
+body.paper .dhikr.done{opacity:1}
+body.paper .dhikr.done .tap{background:rgba(28,92,70,.10);border:1px solid rgba(28,92,70,.25);color:#1c5c46}
+body.paper .nav{background:rgba(255,255,255,.97);border-top:1px solid #e3d9c3}
+body.paper .nav button{color:#8d9a92}
+body.paper .nav button.on{color:#1c5c46}
+body.paper .nav button.on svg{fill:#1c5c46}
+body.paper .nav .cfab .cfc{box-shadow:0 12px 26px -10px rgba(201,168,106,.7),0 0 0 6px #fff}
+body.paper .mini{background:#fff;border-top:1px solid #e3d9c3;color:#14332a}
+
+/* ================= صفحة القارئ ================= */
+.rframe{width:132px;height:132px;padding:6px;border:0;outline:0;
+  background:conic-gradient(from 140deg,#e8cd94,rgba(201,168,106,.25),#e8cd94)}
+.rname{font-family:'Amiri Quran',serif;font-size:22px;font-weight:400}
+.rstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 0}
+.rstats div{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2);
+  border-radius:16px;padding:14px 0}
+.rstats b{font-size:16px;color:var(--gold)}
+.racts .p1{height:52px;border-radius:16px;font-size:13px}
+.racts .p2{height:52px;width:52px;border-radius:16px}
+.trow{border-radius:18px;padding:13px 14px}
+.trow .pb{width:36px;height:36px;background:rgba(201,168,106,.12);border:0}
