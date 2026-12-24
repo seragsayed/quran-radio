@@ -1812,7 +1812,7 @@ if(_ns) _ns.addEventListener("click", function(){
   showView("quran");
   setTimeout(function(){ var q = $("surahSearch"); if(q) q.focus(); }, 60);
 });
-$$(".hgrid .tile").forEach(function(t){
+$$(".hgrid .tile, .stlist .strow").forEach(function(t){
   t.addEventListener("click", function(){
     var id = t.getAttribute("data-station");
     if(!id) return;
