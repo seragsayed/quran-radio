@@ -2188,16 +2188,26 @@ function paintLines(lines, n){
     if(lines[k][0] && lines[k][0].h) hasHdr = true;
   }
 
+  /* إزاحة لترتيب الصفوف: أول سطر مطبوع = الصف الأول داخل الإطار */
+  var minUsed = 99;
+  for(var kk in lines) if(lines[kk] && lines[kk].length) minUsed = Math.min(minUsed, Number(kk));
+  if(minUsed === 99) minUsed = 1;
+  var rowOf = {};
+  for(var kk2 in lines) if(lines[kk2] && lines[kk2].length) rowOf[Number(kk2) - minUsed + 1] = lines[kk2];
   var html = '<div class="mpage mlines">';
   for(var ln = 1; ln <= 15; ln++){
-    var isLast = (ln === lastUsed);
-    var hdrKind = (lines[ln] && lines[ln][0] && lines[ln][0].h) ? lines[ln][0].h : null;
+    var isLast = (ln === (lastUsed - minUsed + 1));
+    var hdrKind = (rowOf[ln] && rowOf[ln][0] && rowOf[ln][0].h) ? rowOf[ln][0].h : null;
     if(!hdrKind && !hasHdr && ln === 1 && startsSurah) hdrKind = 'surah';
     html += '<div class="mline' + (isLast ? ' end' : '') + (hdrKind ? ' hdr' : '') + '" data-ln="' + ln + '">';
-    if(hdrKind) html += '<span class="' + (hdrKind === 'surah' ? 'msurah' : 'mbasm') + '">' + (hdrKind === 'surah' ? meta.name : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</span>';
-    else if(lines[ln] && lines[ln].length){
+    if(hdrKind){
+      var hS = (rowOf[ln][0] && rowOf[ln][0].s) || firstSurah;
+      var hM = surahMeta(hS) || {name:"سورة " + hS};
+      html += '<span class="' + (hdrKind === 'surah' ? 'msurah' : 'mbasm') + '">' + (hdrKind === 'surah' ? hM.name : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</span>';
+    }
+    else if(rowOf[ln] && rowOf[ln].length){
       var buf = "";
-      lines[ln].forEach(function(w){
+      rowOf[ln].forEach(function(w){
         if(w.h) return;
         var t = escHtml(w.t);
         if(w.e) buf += '<span class="num">' + medallionSVG(medalVariant() === 'star' ? 'b' : 'a', 40) + '<b>' + t + '</b></span>';
