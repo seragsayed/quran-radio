@@ -2297,9 +2297,9 @@ function stHeroRender(){
     '<i id="storyState">اضغط تسمع القصة</i></div></div>' + chips +
     '<div class="stbar"><div class="stfill" id="storyFill"></div></div>' +
     '<div class="strow2"><span id="storyCur">0:00</span>' +
-      '<button class="stbtn" id="storyBack">'+IC_CCW+' ١٠ ث</button>' +
+      '<button class="stbtn" id="storyBack">'+IC_CCW+' 10 ث</button>' +
       '<button class="stbtn" id="storyTxt">النص</button>' +
-      '<button class="stbtn" id="storyFwd">١٠ ث '+IC_CW+'</button>' +
+      '<button class="stbtn" id="storyFwd">10 ث '+IC_CW+'</button>' +
       '<span id="storyDur">' + toEn(s.duration || "—") + '</span></div>' +
     '</section>';
   var sp = $("storyPlay");
@@ -2457,7 +2457,7 @@ function openReciter(id){
     '<div class="rname">' + st.name + '</div>' +
     '<div class="rlife">قارئ من رواد الإذاعة</div>' +
     '<div class="rbio2">' + (info.bio || "") + '</div>' +
-    '<div class="rstats"><div><b>١١٤</b><span>سورة</span></div><div><b>كامل</b><span>المصحف</span></div></div>' +
+    '<div class="rstats"><div><b>114</b><span>سورة</span></div><div><b>كامل</b><span>المصحف</span></div></div>' +
     '<div class="racts"><button class="p1" id="recPlayAll"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>شغّل التلاوات</button>' +
       '<button class="p2" id="recFav" aria-label="مفضلة"><svg viewBox="0 0 24 24"><path d="M12 20.5S4 15 4 9.6A4.4 4.4 0 0 1 12 6.9a4.4 4.4 0 0 1 8 2.7c0 5.4-8 10.9-8 10.9z"/></svg></button></div>' +
     '<div class="secttl">التلاوات</div><div id="recRows">' + skelRows(6) + '</div>';
@@ -3720,7 +3720,7 @@ function uniEmpty(msg){ return '<div class="uniempty">' + msg + '</div>'; }
 
 function uniHint(){
   var chips = ["الكهف","الجنة","يس","مشاري العفاسي","أصبحنا"];
-  var h = '<div class="unihint">اكتب ٣ حروف على الأقل للبحث في آيات المصحف. جرّب:</div><div class="ufilters" style="padding-bottom:14px">';
+  var h = '<div class="unihint">اكتب 3 حروف على الأقل للبحث في آيات المصحف. جرّب:</div><div class="ufilters" style="padding-bottom:14px">';
   for(var i=0;i<chips.length;i++) h += '<button data-q="' + chips[i] + '">' + chips[i] + '</button>';
   return h + '</div>';
 }

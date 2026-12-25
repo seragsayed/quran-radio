@@ -707,7 +707,7 @@
   }
 
   var ARD = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-  function ar(n) { return String(n).replace(/\d/g, function (x) { return ARD[+x]; }); }
+  function ar(n) { return String(n); }   /* v133: أرقام الواجهة لاتينية */
 
   var statsRange = 7;
 
@@ -735,12 +735,12 @@
     var tot = totals(d), st = streak(d);
     var badges = [
       { t: 'أول صفحة', ok: tot.pages >= 1 },
-      { t: '٧ أيام متتابعة', ok: st >= 7 },
-      { t: '٣٠ يوم متتابع', ok: st >= 30 },
-      { t: '١٠٠ صفحة', ok: tot.pages >= 100 },
-      { t: '٣٠٠ صفحة', ok: tot.pages >= 300 },
+      { t: '7 أيام متتابعة', ok: st >= 7 },
+      { t: '30 يوم متتابع', ok: st >= 30 },
+      { t: '100 صفحة', ok: tot.pages >= 100 },
+      { t: '300 صفحة', ok: tot.pages >= 300 },
       { t: 'ختمة كاملة', ok: tot.pages >= 604 },
-      { t: '١٠٠٠ آية', ok: tot.ayahs >= 1000 }
+      { t: '1000 آية', ok: tot.ayahs >= 1000 }
     ];
     var bd = $('vfBadges');
     if (bd) bd.innerHTML = badges.map(function (b) {

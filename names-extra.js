@@ -108,7 +108,7 @@ var NAMES = [
 
 /* ---------- أدوات ---------- */
 var AR = "٠١٢٣٤٥٦٧٨٩";
-function toAr(v){ return String(v).replace(/[0-9]/g, function(c){ return AR[Number(c)]; }); }
+function toAr(v){ return String(v); }   /* v133: أرقام الواجهة لاتينية */
 function bare(s){
   return String(s == null ? "" : s)
     .replace(/[\u064B-\u0652\u0670\u0640\u06D6-\u06ED]/g, "")

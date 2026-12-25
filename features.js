@@ -25,7 +25,7 @@
   }
   function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function toast(m) { try { if (QR.toast) QR.toast(m); } catch (e) { } }
-  function arN(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function arN(n) { return String(n); }   /* v133: أرقام الواجهة لاتينية */
   function sName(n) {
     try { var m = QR.surahMeta && QR.surahMeta(n); if (m && m.name) return m.name; } catch (e) { }
     return "سورة " + n;

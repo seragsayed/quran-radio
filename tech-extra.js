@@ -21,7 +21,7 @@
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function toast(m) { try { if (window.QR && QR.toast) QR.toast(m); } catch (e) { } }
-  function arN(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function arN(n) { return String(n); }   /* v133: أرقام الواجهة لاتينية */
   function qrState() { try { return QR.state(); } catch (e) { return null; } }
 
   var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -256,7 +256,7 @@
 
   /* --- كارت حدود الويب على الآيفون --- */
   var LIMITS = [
-    ["قفل الشاشة ومركز التحكم", "بيشتغلوا: تشغيل/إيقاف، اللي بعده، اللي قبله، وتقديم/تأخير ١٠ ثواني، واسم السورة والقارئ على الشاشة. من iOS 15 وطالع.", 1],
+    ["قفل الشاشة ومركز التحكم", "بيشتغلوا: تشغيل/إيقاف، اللي بعده، اللي قبله، وتقديم/تأخير 10 ثواني، واسم السورة والقارئ على الشاشة. من iOS 15 وطالع.", 1],
     ["الإشعارات", "متصفح الآيفون مابيبعتش إشعارات خالص. لازم تضيف التطبيق للشاشة الرئيسية وتفتحه من الأيقونة، وساعتها بس (iOS 16.4+) الإشعارات تبقى متاحة."],
     ["تنبيه قبل الأذان", "بيشتغل والتطبيق مفتوح — قدامك أو في الخلفية طالما الصفحة لسه عايشة. لو التطبيق مقفول تمامًا مفيش تنبيه: الويب مش بيصحّي نفسه."],
     ["مفتاح الصامت", "لو المفتاح الجانبي على الصامت، صوت الويب بيتقفل على الآيفون. ده من النظام مش من التطبيق."],
@@ -453,7 +453,7 @@
     card.id = "techScCard";
     var head = mk("div", "shead");
     head.appendChild(mk("div", "stitle", "الاختصارات"));
-    head.appendChild(mk("div", "smeta", "٨ اختصارات"));
+    head.appendChild(mk("div", "smeta", SHORTCUTS.length + " اختصارات"));
     card.appendChild(head);
     card.appendChild(mk("div", "slead", "روابط سريعة تفتح على الشاشة اللي إنت عايزها، وزرار واحد لكل حاجة."));
     var btn = mk("button", "btn gold", "افتح قائمة الاختصارات");
