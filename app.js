@@ -971,6 +971,7 @@ function scrollToSaved(){
 }
 
 $("surahSearch").addEventListener("input", renderSurahList);
+if($("qExit")) $("qExit").addEventListener("click", function(){ closeReader(); });
 $("readerBack").addEventListener("click", function(){
   stopQuranAudio();
   document.getElementById("view-quran").classList.remove("reading");
@@ -1485,7 +1486,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "108";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "109";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
