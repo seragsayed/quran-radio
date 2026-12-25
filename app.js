@@ -607,7 +607,7 @@ function applyPrayer(t, hijri, placeName){
   $("placeLabel").textContent = placeName || city().name;
   if(hijri){
     var mn = HIJRI_MONTHS[hijri.month.en] || hijri.month.ar || hijri.month.en;
-    $("hijri").textContent = toAr(hijri.day)+" "+mn+" "+toAr(hijri.year)+" هـ";
+    $("hijri").textContent = hijri.day+" "+mn+" "+hijri.year+" هـ";   /* أرقام لاتينية */
   }
   renderPrayerList();
   tickCountdown();
