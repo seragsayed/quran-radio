@@ -107,6 +107,7 @@ function defaults(){
     sleepMin:0,
     rate:1,
     quran:{surah:1,ayah:0,reciter:"ar.alafasy",fontSize:21},
+    flipSound:true,
     reciterSurah:1,
     settings:{city:"benisuef",method:5,minutesBefore:10,notify:{Fajr:true,Dhuhr:true,Asr:false,Maghrib:true,Isha:false}},
     wird:{days:{},target:20},
@@ -1486,7 +1487,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "109";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "110";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2867,7 +2868,9 @@ function sizePage(host){
   var w = Math.round(pg.clientWidth) || 344;
   var cs = getComputedStyle(document.documentElement);
   var ratio = parseFloat(cs.getPropertyValue("--mratio")) || 1.55;   /* نسبة صفحة المصحف */
-  var target = Math.min(avail > 320 ? avail : 0, Math.round(w * ratio));
+  /* v110: الصفحة تاخد المساحة كلها لحد شريط التحكم (كانت بتسيب فراغ كبير تحتها) */
+  var target = Math.min(avail > 320 ? avail : 0, Math.round(w * 1.92));
+  if(target < 300) target = Math.min(avail > 320 ? avail : 0, Math.round(w * ratio));
   if(target > 320){
     pg.style.height = target + "px";
     pg.style.marginLeft = "auto";
@@ -3196,11 +3199,76 @@ function arToNum(s){
   return out === "" ? NaN : Number(out);
 }
 
+/* صوت تقليب الورق — Web Audio، مفيش أي ملف من النت */
+var AC = null, silentEl = null;
+function audioCtx(){
+  if(AC) return AC;
+  try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; }
+  return AC;
+}
+/* iOS بيصمّت Web Audio مع سويتش الصامت؛ تشغيل عنصر <audio> بيفتح جلسة التشغيل */
+function unlockAudio(){
+  try{
+    var ac = audioCtx();
+    if(ac && ac.state === "suspended") ac.resume();
+    if(!silentEl){
+      silentEl = document.createElement("audio");
+      silentEl.setAttribute("playsinline", "");
+      silentEl.loop = true;
+      silentEl.volume = 0.001;
+      silentEl.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=";
+    }
+    var p = silentEl.play();
+    if(p && p.catch) p.catch(function(){});
+  }catch(e){}
+}
+function playFlipSound(){
+  if(S.flipSound === false) return;
+  var ac = audioCtx(); if(!ac) return;
+  if(ac.state === "suspended"){ try{ ac.resume(); }catch(e){} }
+  var sr = ac.sampleRate, dur = 0.17, len = Math.max(1, Math.floor(sr * dur));
+  var buf = ac.createBuffer(1, len, sr), ch = buf.getChannelData(0);
+  for(var i=0;i<len;i++){
+    var t = i / len;
+    /* وشّة أول الورقة + تنفَس بيتحلل — بيشبه قلب الورق أكتر من نويز مسطّح */
+    var env = Math.pow(1 - t, 2.4) * (t < 0.18 ? 0.6 + t * 2 : 1);
+    ch[i] = (Math.random() * 2 - 1) * env * 0.42;
+  }
+  var src = ac.createBufferSource(); src.buffer = buf;
+  var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2300; bp.Q.value = 0.8;
+  var hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 800;
+  var g = ac.createGain(); g.gain.value = 0.55;
+  src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(ac.destination);
+  try{ src.start(); }catch(e){}
+}
+document.addEventListener("touchend", unlockAudio, {passive:true});
+document.addEventListener("mousedown", unlockAudio, {passive:true});
+
+var flipAt = 0;
 function flipPage(d){
+  var now = Date.now();
+  if(now - flipAt < 600) return;          /* قفل: السحب أو الضغطة الواحدة = صفحة واحدة */
   var t = pageNo + d;
   if(t < 1){ toast("دي أول صفحة"); return; }
   if(t > 604){ toast("دي آخر صفحة"); return; }
-  renderPage(t, 0);
+  flipAt = now;
+  playFlipSound();
+  /* تقليب ورق حقيقي: الصفحة القديمة تدور وتخرج، والجديدة تدخل من الجهة التانية.
+     RTL: التالي من الشمال، والسابق من اليمين. لو المستخدم قافل الحركة: تبديل فوري. */
+  var host = $("qtext");
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if(reduce || !host || !host.querySelector(".mpage")){ renderPage(t, 0); return; }
+  var out = d > 0 ? "flip-out-next" : "flip-out-prev";
+  var inn = d > 0 ? "flip-in-next" : "flip-in-prev";
+  host.classList.remove("flip-out-next","flip-out-prev","flip-in-next","flip-in-prev");
+  void host.offsetWidth;
+  host.classList.add(out);
+  setTimeout(function(){
+    renderPage(t, 0);
+    host.classList.remove(out);
+    host.classList.add(inn);
+    setTimeout(function(){ host.classList.remove(inn); }, 300);
+  }, 180);
 }
 
 /* التشغيل: نفس منطق التطبيق لكن بيسجّل السورة الصح لو الصفحة فيها أكتر من سورة */
@@ -3387,6 +3455,13 @@ if(!S.quran.page) S.quran.page = 1;
 /* لينكات مباشرة: ?page=50 أو ?ayah=2:255 */
 function openFromUrl(){
   var q = location.search || "";
+  /* ?ayah= محتاج أسماء السور (start) وبيانات الصفحات — نستنى لحد ما يوصلوا
+     بدل ما نحسب صفحة غلط ونفتح آخر صفحة في المصحف */
+  if(/[?&]ayah=/.test(q) && (!surahList || !PAGE_STARTS)){
+    if(!surahList) loadSurahList();
+    window.__ayahTry = (window.__ayahTry || 0) + 1;
+    if(window.__ayahTry < 60){ setTimeout(openFromUrl, 100); return true; }
+  }
   var m = q.match(/[?&]ayah=(\d{1,3}):(\d{1,3})/);
   if(m){
     var s = Number(m[1]), ay = Number(m[2]);
@@ -3913,4 +3988,103 @@ setTimeout(function(){ try{ plRestore(); }catch(e){} }, 1200);
     audio.addEventListener("playing", function(){ plNote("radio"); });
     audio.addEventListener("pause", function(){ plPaused("radio"); });
   }catch(e){}
+
+/* ===== صوت تقليب الورق: زرار في الإعدادات ===== */
+(function flipSoundBtn(){
+  var b = $("flipSoundBtn");
+  if(!b) return;
+  function paint(){ b.textContent = (S.flipSound === false) ? "صوت التقليب: مقفول" : "صوت التقليب: مفعّل"; }
+  b.addEventListener("click", function(){
+    S.flipSound = (S.flipSound === false);
+    save(); paint();
+    if(S.flipSound) playFlipSound();
+    toast(S.flipSound ? "صوت التقليب شغال" : "صوت التقليب مقفول");
+  });
+  paint();
+})();
+
+/* ===== التفسير الميسر (المصدر: Quran.com — معرّف 16) ===== */
+(function tafsir(){
+  var TAF = null, tafWait = [], tafLoading = false, tafIdx = -1;
+  var panel = $("tafPanel"), back = $("tafBack");
+  if(!panel) return;
+  function tafLoad(cb){
+    if(TAF){ cb(TAF); return; }
+    tafWait.push(cb);
+    if(tafLoading) return;
+    tafLoading = true;
+    fetch("./tafsir.json").then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+      .then(function(j){
+        TAF = j || {}; tafLoading = false;
+        var w = tafWait.slice(); tafWait = [];
+        for(var i=0;i<w.length;i++) w[i](TAF);
+      }).catch(function(){
+        tafLoading = false; tafWait = [];
+        $("tafBody").textContent = "التفسير بيتحمّل أول مرة وانت متصل بالنت. جرّب تفتحه تاني وفيه نت.";
+      });
+  }
+  function tafPaint(){
+    if(!TAF || tafIdx < 0 || !curAyahs[tafIdx]) return;
+    var a = curAyahs[tafIdx];
+    var key = a.surah + ":" + a.numberInSurah;
+    $("tafAyah").textContent = a.text || "";
+    var txt = TAF[key];
+    $("tafBody").textContent = txt ? txt : "مفيش تفسير مسجّل للآية دي.";
+    $("tafWhere").textContent = surahName(a.surah) + " · آية " + a.numberInSurah;
+    var p = $("tafPrev"), n = $("tafNext");
+    if(p) p.disabled = (tafIdx <= 0);
+    if(n) n.disabled = (tafIdx >= curAyahs.length - 1);
+  }
+  var lastTap = null;
+  document.addEventListener("pointerdown", function(e){
+    var el = e.target && e.target.closest ? e.target.closest("[data-ayah]") : null;
+    if(!el) return;
+    var kk = el.getAttribute("data-ayah");
+    if(kk) lastTap = kk;
+  }, true);
+  function idxOfKey(key){
+    for(var k=0;k<curAyahs.length;k++){
+      if((curAyahs[k].surah + ":" + curAyahs[k].numberInSurah) === key) return k;
+    }
+    return -1;
+  }
+  function tafOpen(){
+    var i = -1;
+    if(selKey){
+      for(var k=0;k<curAyahs.length;k++){
+        if((curAyahs[k].surah + ":" + curAyahs[k].numberInSurah) === selKey){ i = k; break; }
+      }
+    }
+    if(i < 0 && lastTap) i = idxOfKey(lastTap);
+    if(i < 0) i = readerIndex();
+    if(i < 0 && playIdx > -1) i = playIdx;
+    if(i < 0) i = 0;
+    if(!curAyahs.length) return;
+    tafIdx = i;
+    $("tafBody").textContent = "جارٍ تحميل التفسير…";
+    $("tafAyah").textContent = "";
+    $("tafWhere").textContent = "—";
+    panel.style.display = "flex";
+    if(back) back.style.display = "block";
+    tafLoad(function(){ tafPaint(); });
+  }
+  function tafClose(){
+    panel.style.display = "none";
+    if(back) back.style.display = "none";
+  }
+  function tafStep(d){
+    var t = tafIdx + d;
+    if(t < 0) t = 0;
+    if(t > curAyahs.length - 1) t = curAyahs.length - 1;
+    if(t === tafIdx) return;
+    tafIdx = t;
+    if(TAF) tafPaint(); else tafLoad(function(){ tafPaint(); });
+  }
+  var b1 = $("qTaf"); if(b1) b1.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); tafOpen(); });
+  var b2 = $("tafClose"); if(b2) b2.addEventListener("click", tafClose);
+  if(back) back.addEventListener("click", tafClose);
+  var b3 = $("tafPrev"); if(b3) b3.addEventListener("click", function(){ tafStep(-1); });
+  var b4 = $("tafNext"); if(b4) b4.addEventListener("click", function(){ tafStep(1); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && panel.style.display !== "none") tafClose(); });
+})();
 })();})();
