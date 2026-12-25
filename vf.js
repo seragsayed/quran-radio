@@ -26,6 +26,17 @@
     return b.width;
   }
 
+  /* عرض السطر الحقيقي: بنخلي الصندوق max-content لحظة القياس، فالحشو اللي جوه
+     عناصر الأرقام بيتحسب — Range كان بيقصّ حشو أول/آخر عنصر وده اللي كان
+     بيخلي السطر يطلع ٢–٣px أوسع من الصفحة ووردة الرقم تتقص. */
+  function lineW(el) {
+    var ow = el.style.width;
+    el.style.width = 'max-content';
+    var w = el.getBoundingClientRect().width;
+    el.style.width = ow;
+    return w;
+  }
+
   /* ---------- ١) محاذاة وتوزيع صفحة المصحف ---------- */
 
   function pageParts() {
@@ -108,8 +119,15 @@
     pg.setAttribute('data-vf', '1');
     try {
       var bar = document.querySelector('.qbar.fixedbar');
+      var mini = document.querySelector('.mini.show');
       var rail = window.matchMedia('(orientation:landscape) and (max-height:620px)').matches;
-      var limit = rail ? (window.innerHeight - 6) : (bar ? bar.getBoundingClientRect().top : window.innerHeight);
+      var limit = rail ? (window.innerHeight - 6) : window.innerHeight;
+      /* أقرب شريط سفلي (المشغّل الصغير أو شريط الأدوات) هو حد الصفحة — عشان رقم الصفحة ميتغطاش */
+      [bar, mini].forEach(function (el) {
+        if (!el) return;
+        var r = el.getBoundingClientRect();
+        if (r.height > 4 && r.top > 60 && r.top < limit) limit = r.top;
+      });
       var hostTop = host.getBoundingClientRect().top;
       var avail = limit - hostTop - (rail ? 26 : 40);   /* ٤٠ = رقم الصفحة + هامشه */
       if (avail < 240) avail = 240;
@@ -134,6 +152,9 @@
 
       var cw = W - padX * 2;
       var ch = H - (padT + bandH) - padB;
+      /* هامش تنفّس جوه السطر: وردة رقم الآية مرسومة أوسع من صندوقها،
+         فبنحجز ٤px على كل طرف عشان الوردة متتقصّش على حد الصفحة */
+      var LPAD = 4, lw = cw - LPAD * 2;
       var lines0 = pg.querySelectorAll('.mline').length || 15;
       var rows = Math.min(15, Math.max(1, lines0));
       var pitch = ch / 15;                              /* إيقاع السطر الأساسي */
@@ -144,18 +165,26 @@
 
       /* حجم الخط: أكبر سطر يملأ عرض الصفحة بالظبط */
       var lines = [].slice.call(pg.querySelectorAll('.mline'));
-      lines.forEach(function (l) { l.style.letterSpacing = '0px'; l.style.wordSpacing = '0px'; });
+      lines.forEach(function (l) {
+        l.style.letterSpacing = '0px'; l.style.wordSpacing = '0px';
+        l.style.boxSizing = 'border-box';
+        if (l.classList.contains('hdr') || l.classList.contains('band')) {
+          l.style.paddingLeft = '0px'; l.style.paddingRight = '0px';
+        } else {
+          l.style.paddingLeft = px(LPAD); l.style.paddingRight = px(LPAD);
+        }
+      });
       void pg.offsetWidth;
       host.style.setProperty('--qsize', '24px');
       void pg.offsetWidth;
       var maxNat = 0;
       lines.forEach(function (l) {
         if (l.classList.contains('hdr') || l.classList.contains('band')) return;
-        var w = natW(l);
+        var w = lineW(l);
         if (w > maxNat) maxNat = w;
       });
       if (maxNat > 0) {
-        var fs = 24 * cw / maxNat;
+        var fs = 24 * (cw - 2) / maxNat;   /* ٢px أمان: أوسع سطر ميتعدّاش عرض الصفحة */
         var byPitch = pitch * 0.96 / 1.35;             /* ارتفاع السطر جوّه خانته */
         if (fs > byPitch) fs = byPitch;
         fs = Math.floor(fs * 4) / 4;
@@ -175,11 +204,12 @@
         l.style.wordSpacing = '0px';
         void l.offsetWidth;
         if (n < 2) return;
-        var ls = 0;
-        for (var k = 0; k < 6; k++) {
-          var w = natW(l), d = cw - w;
+        var ls = 0, LSMAX = 2.6;                 /* سقف التمديد: السطر القصير يفضل في نص الصفحة بدل ما يتفجّر */
+        for (var k = 0; k < 8; k++) {
+          var w = lineW(l), d = (cw - 1) - w;      /* ١px أمان ضد تقريب المتصفح */
           if (Math.abs(d) < 0.4) break;
           ls = Math.max(0, ls + d / n);
+          if (ls > LSMAX) { ls = LSMAX; l.style.letterSpacing = ls.toFixed(3) + 'px'; break; }
           l.style.letterSpacing = ls.toFixed(3) + 'px';
           void l.offsetWidth;
         }
@@ -197,9 +227,42 @@
         h.style.height = px(bandH);
         h.style.width = 'auto';
       }
+      fixPageNo(pg);
+      fixSub(pg);
     } finally {
       pg.removeAttribute('data-vf');
     }
+  }
+
+  /* عدد الآيات اللي على الصفحة فعلاً: بنعدّ مفاتيح الآيات المرسومة نفسها،
+     مش معادلة على بيانات السورة. */
+  function ayahCount(pg) {
+    var seen = {}, n = 0, els = pg.querySelectorAll('[data-ayah]');
+    for (var i = 0; i < els.length; i++) {
+      var k = els[i].getAttribute('data-ayah');
+      if (k && k.indexOf(':') > 0 && !seen[k]) { seen[k] = 1; n++; }
+    }
+    return n;
+  }
+  function toAr(s) {
+    return String(s == null ? '' : s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; });
+  }
+  /* رقم الصفحة اللي جوه الصفحة عربي زي المطبوع — بره الصفحة (سطر البطاقة) لاتيني */
+  function fixPageNo(pg) {
+    /* رقم الصفحة شقيق للـ.mpage جوه #qtext — مش جوّاه */
+    var pn = (pg.parentNode && pg.parentNode.querySelector('.mpageno')) || pg.querySelector('.mpageno');
+    if (!pn) return;
+    var ar = toAr(pn.textContent.trim());
+    if (ar && pn.textContent !== ar) pn.textContent = ar;
+  }
+  function fixSub(pg) {
+    var sub = $('readerSub');
+    if (!sub) return;
+    var m = /(\d+)/.exec(sub.textContent || '');
+    if (!m) return;
+    var c = ayahCount(pg);
+    var want = 'صفحة ' + m[1] + (c ? ' · ' + c + ' آية' : '');
+    if (sub.textContent !== want) sub.textContent = want;
   }
 
   /* ---------- لفّ دوال app.js عشان التخطيط بتاعنا يشتغل بعدها ---------- */
@@ -216,14 +279,51 @@
     window[name] = w;
   }
 
+  /* شبكة أمان: الصفحة ممكن تترسم في لحظة تكون فيها الحاوية لسه مش مقاسة،
+     فبنعيد الضبط لحد ما تاخد مقاساتها (من غير ما نلمس أي حاجة في app.js). */
+  function ensure() {
+    var o = pageParts();
+    if (!o) return;
+    if (!o.pg.style.getPropertyValue('--vf-pt')) { fit(); return; }
+    fixPageNo(o.pg);
+    fixSub(o.pg);
+  }
+
   function boot() {
     wrap('sizePage');
     wrap('fitPage');
     fit();
+    watchSub();
+    ensure();
+    setInterval(ensure, 400);
+    var host = $('qtext');
+    if (host && window.MutationObserver) {
+      var t = 0;
+      new MutationObserver(function () {
+        clearTimeout(t);
+        t = setTimeout(function () { fit(); fixSubSafe(); }, 120);
+      }).observe(host, { childList: true, subtree: false });
+    }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { fit(); });
     }
     [60, 250, 600, 1200, 2400].forEach(function (t) { setTimeout(fit, t); });
+  }
+
+  function fixSubSafe() {
+    var o = pageParts();
+    if (o) { fixPageNo(o.pg); fixSub(o.pg); }
+  }
+  function watchSub() {
+    var sub = $('readerSub');
+    if (!sub || sub.__vfw) return;
+    sub.__vfw = 1;
+    var o = pageParts();
+    if (!o) return;
+    var pg = o.pg;
+    var sync = function () { fixPageNo(pg); fixSub(pg); };
+    if (window.MutationObserver) new MutationObserver(sync).observe(sub, { childList: true, characterData: true, subtree: true });
+    setInterval(sync, 1500);
   }
 
   window.addEventListener('resize', function () { setTimeout(fit, 120); });
@@ -1156,6 +1256,152 @@
     }
     offMeasure();
   }, 20000);
+
+
+  /* ======================================================================
+     وضع نصي للمصحف — الصفحة بتترسم من النص العثماني بخط الويب
+     ====================================================================== */
+  var TP = { on: false, ready: false, busy: false, text: null, pages: null, names: null, flat: null, idx: null };
+
+  function tpPage() {
+    var sub = $('readerSub');
+    if (!sub) return 0;
+    var m = String(sub.textContent || '').match(/[\d\u0660-\u0669]+/);
+    if (!m) return 0;
+    var d = m[0].replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); });
+    return Number(d) || 0;
+  }
+  function tpAr(n) {
+    return String(n).replace(/\d/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[Number(c)]; });
+  }
+  function tpLoad(cb) {
+    if (TP.ready) { cb(); return; }
+    if (TP.busy) { setTimeout(function () { tpLoad(cb); }, 250); return; }
+    TP.busy = true;
+    var left = 3;
+    function done() { if (--left > 0) return; TP.ready = true; TP.busy = false; cb(); }
+    fetch('quran/pages.json').then(function (r) { return r.json(); }).then(function (j) { TP.pages = j; done(); }).catch(done);
+    fetch('quran/surahs.json').then(function (r) { return r.json(); }).then(function (j) { TP.names = j; done(); }).catch(done);
+    fetch('quran/text/uthmani.json').then(function (r) { return r.json(); }).then(function (j) { TP.text = j; done(); }).catch(done);
+  }
+  function tpFlat() {
+    if (TP.flat) return TP.flat;
+    var out = [], su = (TP.text && TP.text.surahs) || {};
+    for (var s = 1; s <= 114; s++) {
+      var vs = (su[s] || su[String(s)] || {}).verses || [];
+      for (var i = 0; i < vs.length; i++) out.push({ s: s, a: i + 1, t: vs[i].text_uthmani || '' });
+    }
+    TP.flat = out;
+    TP.idx = {};
+    for (var j = 0; j < out.length; j++) TP.idx[out[j].s + ':' + out[j].a] = j;
+    return out;
+  }
+  function tpName(s) {
+    var list = TP.names || [];
+    for (var i = 0; i < list.length; i++) if (Number(list[i].number) === Number(s)) return list[i].name;
+    return 'سورة ' + s;
+  }
+  function tpAyahs(page) {
+    var flat = tpFlat(), st = (TP.pages && TP.pages.starts) || [];
+    var from = st[page - 1], to = st[page] || null;
+    if (!from) return [];
+    var i0 = TP.idx[from[0] + ':' + from[1]];
+    var i1 = to ? TP.idx[to[0] + ':' + to[1]] - 1 : flat.length - 1;
+    if (i0 == null || i1 == null || i1 < i0) return [];
+    return flat.slice(i0, i1 + 1);
+  }
+  function tpFit(box) {
+    var avail = box.clientHeight;
+    if (avail < 80) return;
+    /* الصندوق مثبت بـ top/bottom، فـ scrollHeight بيقفل عند clientHeight لما المحتوى يبقى جوه.
+       بنبدأ من كبير وبننزل نص درجة لحد ما يدخل. */
+    var fs = 23;
+    box.style.fontSize = fs + 'px';
+    for (var k = 0; k < 26 && fs > 10.5; k++) {
+      if (box.scrollHeight <= avail + 1) break;
+      fs -= 0.5;
+      box.style.fontSize = fs + 'px';
+    }
+    box.style.fontSize = fs + 'px';
+    /* لو ارتفع الصندوق بعد كده (شريط علوي أطول مثلًا) نعيد الضبط */
+    if (window.ResizeObserver) {
+      if (box.__vfro) box.__vfro.disconnect();
+      var ro = new ResizeObserver(function () {
+        if (!TP.on || !box.isConnected) return;
+        var a = box.clientHeight;
+        if (a < 80) return;
+        if (box.scrollHeight > a + 1) {
+          var f = parseFloat(box.style.fontSize) || 17;
+          while (box.scrollHeight > a + 1 && f > 10.5) { f -= 0.5; box.style.fontSize = f + 'px'; }
+        }
+      });
+      box.__vfro = ro;
+      ro.observe(box);
+    }
+  }
+  function tpRender() {
+    var o = pageParts();
+    if (!o) return;
+    var pg = o.pg;
+    var box = pg.querySelector('.vf-tp');
+    pg.classList.toggle('vf-tp-on', !!TP.on);
+    document.body.classList.toggle('vf-tp-mode', !!TP.on);
+    if (!TP.on) { if (box) box.remove(); return; }
+    tpLoad(function () {
+      var page = tpPage();
+      if (!page) return;
+      var list = tpAyahs(page);
+      if (!list.length) return;
+      box = pg.querySelector('.vf-tp');
+      if (!box) { box = document.createElement('div'); box.className = 'vf-tp'; pg.appendChild(box); }
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        if (it.a === 1) {
+          html += '<div class="vf-tp-sura">سُورَةُ ' + tpName(it.s) + '</div>';
+          if (it.s !== 1 && it.s !== 9) html += '<div class="vf-tp-bsm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+        }
+        html += '<span class="vf-tp-aya">' + it.t + ' <span class="vf-tp-num">﴿' + tpAr(it.a) + '﴾</span></span> ';
+      }
+      box.innerHTML = html;
+      tpFit(box, pg);
+    });
+  }
+  function paintTpBtn() {
+    var b = $('vfTpBtn');
+    if (!b) return;
+    b.classList.toggle('on', !!TP.on);
+    b.textContent = TP.on ? 'مصحف' : 'نصي';
+    b.setAttribute('aria-label', TP.on ? 'الرجوع لصفحة المصحف' : 'وضع نصي للصفحة');
+  }
+  function buildTpBtn() {
+    var qb = document.querySelector('#view-quran .qbar.fixedbar');
+    if (!qb || $('vfTpBtn')) return;
+    var b = document.createElement('button');
+    b.id = 'vfTpBtn';
+    b.type = 'button';
+    b.textContent = 'نصي';
+    b.addEventListener('click', function () {
+      TP.on = !TP.on;
+      setPref('textmode', TP.on ? 'on' : 'off');
+      paintTpBtn();
+      tpRender();
+    });
+    var taf = $('qTaf');
+    if (taf) qb.insertBefore(b, taf); else qb.appendChild(b);
+    paintTpBtn();
+  }
+  setTimeout(buildTpBtn, 1600);
+  setInterval(function () { if (!$('vfTpBtn')) buildTpBtn(); }, 3000);
+
+  if (prefs().textmode === 'on') TP.on = true;
+  var tpLast = 0;
+  setInterval(function () {
+    if (!TP.on) { tpLast = 0; return; }
+    var p = tpPage();
+    if (p && p !== tpLast) { tpLast = p; tpRender(); }
+  }, 700);
+  setTimeout(function () { if (TP.on) tpRender(); }, 2600);
 
   setTimeout(buildPicker, 300);
   setTimeout(function () { addReciters(); }, 1500);

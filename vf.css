@@ -324,3 +324,68 @@ body.offline #offbar.on{transform:translateY(0)}
 .vf-toast{position:fixed;inset-inline:16px;bottom:calc(var(--nav-h) + var(--mini-h) + env(safe-area-inset-bottom) + 14px);background:#0b1524;border:1px solid rgba(194,173,120,.45);color:#f4eee1;font-weight:600;border-radius:14px;padding:12px 16px;font-size:12.5px;text-align:center;opacity:0;pointer-events:none;transition:.25s;z-index:100}
 .vf-toast.on{opacity:1}
 body.vf-quiet #toast{opacity:0!important}
+
+/* ===== وضع نصي للمصحف: الصفحة بخط الويب بدل حروف QCF ===== */
+/* زرار الوضع النصي جوه شريط الأدوات تحت (مش في ترويسة القارئ — الترويسة تفضل سطر واحد) */
+#vfTpBtn{display:none;font-family:'Cairo',sans-serif;font-weight:700}
+#view-quran.reading #vfTpBtn{display:flex}
+#vfTpBtn.on{background:#0b3f42;border-color:#0b3f42;color:#f4eee1}
+html[data-dark] #vfTpBtn.on{background:#c2ad78;border-color:#c2ad78;color:#0b1524}
+/* سطر البطاقة في الترويسة: سطر واحد دايمًا، والنص الزايد يتقصّ بنقط */
+#view-quran.reading .readerbar .ttl span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#qtext .mpage.vf-tp-on .mline,
+#qtext .mpage.vf-tp-on .mhead{display:none!important}
+.vf-tp{
+  position:absolute;overflow:hidden;direction:rtl;text-align:justify;text-align-last:center;
+  left:var(--vf-px,12px);right:var(--vf-px,12px);
+  top:calc(var(--vf-pt,30px) + 2px);bottom:var(--vf-pb,10px);
+  font-family:'Amiri Quran',serif;color:inherit;font-size:17px;line-height:1.95;
+  -webkit-font-smoothing:antialiased;
+}
+html[data-vf-font="nirooz"] .vf-tp{font-family:"Nirooz","Amiri Quran",serif}
+.vf-tp-sura{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;margin:.34em 0 .22em;padding:.2em 0;box-sizing:border-box;
+  border-top:1.3px solid #0e797f;border-bottom:1.3px solid #0e797f;
+  background:linear-gradient(180deg,#fbf7ee,#f6efdf);
+  text-align:center;font-size:13px;color:#0b3f42;font-family:'Cairo',sans-serif;font-weight:700;letter-spacing:0;
+}
+.vf-tp-sura::before,.vf-tp-sura::after{
+  content:"";width:17px;height:17px;flex:0 0 auto;border-radius:50%;
+  border:1.2px solid #c2ad78;
+  background:radial-gradient(circle at 50% 50%,#e9dcb6 0 34%,#fdfaf3 35% 100%);
+}
+html[data-dark] .vf-tp-sura{background:linear-gradient(180deg,#1b2f33,#16292d);border-color:rgba(194,173,120,.55)}
+html[data-dark] .vf-tp-sura{color:#d9c48c}
+.vf-tp-bsm{text-align:center;margin:0 0 6px;font-size:.86em;color:#8a7333}
+html[data-dark] .vf-tp-bsm{color:#d9c48c}
+.vf-tp-aya{display:inline}
+.vf-tp-num{font-family:'Cairo',sans-serif;font-size:.58em;color:#8a7333;padding:0 .12em;white-space:nowrap}
+html[data-dark] .vf-tp-num{color:#d9c48c}
+
+/* ===== أرقام الآيات: مساحة محجوزة للوردة + شريط السورة بعرض الصفحة ===== */
+#qtext .mpage.mlines.qcf .mline .num,
+#qtext .mpage.mlines.qcf .mline .qcfnum{
+  letter-spacing:0!important;word-spacing:0!important;
+  margin:0!important;padding:0 .16em!important;
+}
+/* شريط السورة: عرض الصفحة كله، الاسم في النص والزخرفة على الجناب (زي تنزيل) */
+#qtext .mpage.mlines.qcf .mline.band{padding-left:0!important;padding-right:0!important}
+#qtext .mpage.mlines.qcf .mband2{width:100%!important;max-width:none!important}
+#qtext .mpage.mlines.qcf .mband2 .bnm{min-width:0!important;max-width:none!important;flex:1 1 auto!important}
+#qtext .mpage.mlines.qcf .mband2 .bnm .bw{font-size:calc(var(--qsize,17px) * .92)}
+#qtext .mpage.mlines.qcf .mband2 .bmed{flex:0 0 auto}
+/* شريط السورة الطاير فوق الصفحة بيتشال — الاسم بقى جوه النص */
+#qtext .mpage.mlines.qcf .mhead .msname{display:none!important}
+
+/* ===== إطار الصفحة: خط رفيع هادي ١px زي تنزيل — من غير زخارف أركان ===== */
+#qtext .mpage.mlines.qcf{box-shadow:inset 0 0 0 1px rgba(194,173,120,.45)}
+html[data-dark] #qtext .mpage.mlines.qcf{box-shadow:inset 0 0 0 1px rgba(194,173,120,.34)}
+/* رقم الصفحة جوه الصفحة بخط عربي زي المطبوع */
+#qtext .mpageno{font-family:'Amiri Quran','Cairo',serif;letter-spacing:0}
+
+/* ترويسة القارئ: سطر واحد من غير قص — نضغط زرار القارئ والفراغات شوية */
+#view-quran.reading .readerbar{gap:6px!important}
+#view-quran.reading .readerbar #vfRecBtn{max-width:106px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-quran.reading .readerbar .ttl span{font-size:10px}

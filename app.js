@@ -212,10 +212,11 @@ function fmtTimeAr(t){                       /* 05:15 -> 5:15 ص — أرقام 
   var h12 = h % 12; if(h12 === 0) h12 = 12;
   return h12 + ":" + m + " " + half;
 }
-function toAr(n){
+function toArNum(n){
   var d = "٠١٢٣٤٥٦٧٨٩";
   return String(n).replace(/[0-9]/g, function(c){ return d[Number(c)]; });
 }
+function toAr(n){ return String(n); }   /* أرقام لاتينية في كل الواجهة */
 /* أرقام لاتينية للأوقات والعدادات: ٥ و٠ في خط Cairo نفس الشكل، فالتوقيت كان بيتقرأ غلط */
 function toEn(v){
   return String(v == null ? "" : v).replace(/[٠-٩]/g, function(c){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(c)); }).replace(/٫/g, ".");
@@ -401,7 +402,7 @@ function renderSurahPicker(){
   surahList.forEach(function(s){
     var o = document.createElement("option");
     o.value = String(s.number);
-    o.textContent = arNum(s.number) + " — " + s.name;
+    o.textContent = s.number + " — " + s.name;
     sel.appendChild(o);
   });
   sel.value = String(surahNo());
@@ -3047,7 +3048,7 @@ function paintQcf(d, n){
     flush();
     html += "</div>";
   });
-  html += '</div><div class="mpageno">' + toAr(pno) + "</div>";
+  html += '</div><div class="mpageno">' + toArNum(pno) + "</div>";
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost", "qcfhost");
   document.getElementById("view-quran").classList.add("reading");
@@ -3127,7 +3128,7 @@ function paintLines(lines, n){
     }
     html += '</div>';
   }
-  html += '</div><div class="mpageno">صفحة ' + toAr(n) + '</div>';
+  html += '</div><div class="mpageno">صفحة ' + toArNum(n) + '</div>';
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost");
   sizePage(host);
