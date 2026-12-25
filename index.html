@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<script>try{var _t=JSON.parse(localStorage.getItem("qr_v2")||"null");var _th=_t&&_t.theme;if(_th!=="teal"&&_th!=="navy"&&_th!=="green")_th="teal";document.documentElement.setAttribute("data-theme",_th);if(_th!=="teal")document.documentElement.setAttribute("data-dark","");}catch(e){}</script>
+<script>try{var _t=JSON.parse(localStorage.getItem("qr_v2")||"null");var _th=_t&&_t.theme;if(_th!=="teal"&&_th!=="navy"&&_th!=="green")_th=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"navy":"teal";document.documentElement.setAttribute("data-theme",_th);if(_th!=="teal")document.documentElement.setAttribute("data-dark","");}catch(e){}</script>
 <link rel="stylesheet" href="./styles.css?v=50">
 <link rel="stylesheet" href="./v2.css?v=1">
 <link rel="stylesheet" href="./v3.css?v=3">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="./v7.css?v=75">
 <link rel="stylesheet" href="./v8.css?v=2">
 <link rel="stylesheet" href="./v9.css?v=3">
-<link rel="stylesheet" href="./b10.css?v=1">
+<link rel="stylesheet" href="./b10.css?v=2">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -228,10 +228,10 @@
           <span class="tlabel" id="totalTime">٠:٠٠</span>
         </div>
         <div class="skiprow">
-          <button class="skipbtn" id="skipBack" aria-label="رجوع 10 ثوان"><span class="arw">↺</span><span class="u">١٠ ث</span></button>
+          <button class="skipbtn" id="skipBack" aria-label="رجوع 10 ثوان"><span class="arw">↺</span><span class="u">10 ث</span></button>
           <button class="skipbtn" id="surahPrev" aria-label="السورة السابقة">السابقة</button>
           <button class="skipbtn" id="surahNext" aria-label="السورة التالية">التالية</button>
-          <button class="skipbtn" id="skipFwd" aria-label="تقديم 10 ثوان"><span class="u">١٠ ث</span><span class="arw">↻</span></button>
+          <button class="skipbtn" id="skipFwd" aria-label="تقديم 10 ثوان"><span class="u">10 ث</span><span class="arw">↻</span></button>
         </div>
         <div class="surahrow">
           <select id="surahPick" aria-label="اختر السورة"></select>
@@ -279,14 +279,14 @@
     <div class="card">
       <div class="shead"><div class="stitle">ورد اليوم</div><div class="smeta" id="wirdStreak">—</div></div>
       <div class="wirdtop">
-        <div class="wirdnum"><span id="wirdCount">٠</span><small>صفحة</small></div>
+        <div class="wirdnum"><span id="wirdCount">0</span><small>صفحة</small></div>
         <div class="ring" id="ring"><i id="ringLabel">٠٪</i></div>
       </div>
       <div class="wirdbtns">
         <button class="wbtn primary" id="wirdPlus">+ صفحة</button>
         <button class="wbtn" id="wirdMinus">− صفحة</button>
       </div>
-      <div class="wirdfoot"><div>الهدف: <b id="wirdTarget">٢٠</b> صفحة</div><div id="wirdTotal">إجمالي الأيام: <b>٠</b></div></div>
+      <div class="wirdfoot"><div>الهدف: <b id="wirdTarget">20</b> صفحة</div><div id="wirdTotal">إجمالي الأيام: <b>0</b></div></div>
     </div>
   </div>
 
@@ -313,7 +313,7 @@
         <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
         <input id="surahSearch" placeholder="دوّر على سورة…" aria-label="بحث في السور">
       </div>
-      <div class="card"><div id="surahList"><div class="empty">جارٍ تحميل السور…</div></div></div>
+      <div class="card"><div id="surahList"></div></div>
     </div>
 
     <div id="readerView" style="display:none">
@@ -323,6 +323,9 @@
         </button>
         <div class="ttl"><b id="readerTitle">—</b><span id="readerSub">—</span></div>
         <select id="reciterSel" aria-label="القارئ"></select>
+        <button class="rshare" id="shareAyah" aria-label="مشاركة الآية">
+          <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="19" r="2.3"/><path d="M8.1 10.9 15.9 6.2M8.1 13.1l7.8 4.7"/></svg>
+        </button>
       </div>
       <div class="card">
         <div class="qtext" id="qtext"></div>
@@ -332,12 +335,12 @@
           <button class="pri" id="qPlayBtn">
             <svg id="qPlayIcon" viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px" fill="currentColor"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>
             <svg id="qPauseIcon" viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;display:none" fill="currentColor"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
-            تشغيل
+            <span id="qPlayLbl">تشغيل</span>
           </button>
           <button id="qNext">التالي</button>
       </div>
       <div class="card">
-        <div class="srow2"><label>حجم خط المصحف</label><span class="smeta" id="fontVal">٢١px</span></div>
+        <div class="srow2"><label>حجم خط المصحف</label><span class="smeta" id="fontVal">21px</span></div>
         <input type="range" id="fontRange" min="17" max="32" value="21" aria-label="حجم الخط" style="--p:60%">
       </div>
     </div>
@@ -355,7 +358,7 @@
       <button data-period="evening">أذكار المساء</button>
     </div>
     <div class="card">
-      <div class="shead"><div class="stitle">خلصت <span id="adhkarProgress">٠ من ٠</span></div><button class="chip" id="adhkarReset">تصفير</button></div>
+      <div class="shead"><div class="stitle">خلصت <span id="adhkarProgress">0 من 0</span></div><button class="chip" id="adhkarReset">تصفير</button></div>
       <div style="height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden">
         <div id="adhkarBar" style="height:100%;width:0;background:var(--gold);transition:width .3s"></div>
       </div>
@@ -416,6 +419,17 @@
     </div>
 
     <div class="card">
+      <div class="shead"><div class="stitle">إحصائيات القراءة</div><div class="smeta" id="statsMeta">—</div></div>
+      <div class="statgrid">
+        <div class="stat"><b id="statPagesToday">0</b><span>صفحة النهاردة</span></div>
+        <div class="stat"><b id="statPagesTotal">0</b><span>إجمالي الصفحات</span></div>
+        <div class="stat"><b id="statAyahs">0</b><span>آية اتلوت</span></div>
+        <div class="stat"><b id="statStreak">0</b><span>يوم متتابع</span></div>
+      </div>
+      <div class="statfoot" id="statFoot">أول ما تفتح صفحة من المصحف، الحساب يبدأ من هنا.</div>
+    </div>
+
+    <div class="card">
       <div class="shead"><div class="stitle">المدينة وطريقة الحساب</div></div>
       <div class="srow2"><label>المدينة</label><select id="citySel" aria-label="المدينة"></select></div>
       <div class="srow2"><label>طريقة حساب المواقيت</label><select id="methodSel" aria-label="طريقة الحساب"></select></div>
@@ -452,6 +466,8 @@
     </footer>
   </div>
 </div>
+
+<div id="offbar" role="status">مفيش نت — التطبيق شغال من النسخة المحفوظة على جهازك</div>
 
 <button id="toTop" aria-label="أعلى الصفحة"><svg viewBox="0 0 24 24"><path d="M12 19V6"/><path d="M6.4 11.2 12 5.6l5.6 5.6"/></svg></button>
 
@@ -501,6 +517,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=2"></script>
-<script src="./app.js?v=79"></script>
+<script src="./app.js?v=80"></script>
 </body>
 </html>
