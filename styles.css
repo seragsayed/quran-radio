@@ -607,3 +607,6 @@ input,select,textarea,button{touch-action:manipulation}
 .mini #miniOpen{background:none;border:0;color:var(--muted);width:44px;height:44px;display:flex;
   align-items:center;justify-content:center;cursor:pointer;margin-inline-start:auto}
 .mini #miniOpen svg{width:18px;height:18px;fill:currentColor;transform:rotate(180deg)}
+
+/* ===== شريط التقديم في المشغل: التوقيتات كانت مأخوذة من قاعدة الـhero المطلق فطلعت بره الصف ===== */
+.scrubrow .tlabel{position:static;inset:auto;bottom:auto;display:block;flex:0 0 auto;width:auto;min-width:46px}
