@@ -359,3 +359,6 @@ body:has(#view-quran.reading){overflow:hidden;overscroll-behavior:none}
 /* أرقام الآيات (الوردات): كانت نازلة تحت السطر بـvertical-align:-.2em — تترفع لمستوى الكلام */
 .mlines.qcf .qcfnum{vertical-align:-.06em !important}
 .mline .num{vertical-align:-.14em !important}
+
+/* شريط المصحف: الزراير ما تتكسرش على سطرين */
+#view-quran.reading .qbar button{white-space:nowrap;min-width:0;font-size:12px;padding:0 6px}
