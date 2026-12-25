@@ -4,24 +4,22 @@
    الجسور مع app.js: window.QR فقط (openSurah / surahName / showView / toast / state)
    مفيش أي تعديل في app.js ولا في vf.js ولا في شكل صفحة المصحف نفسها.
 
-   البنود:
+   البنود (كلها من زرار «أدوات» جوه شريط أدوات الصفحة الموجود):
     ٢٢-١  آية عشوائية
-    ٢٢-٢  آخر ٥ آيات قرأتها (قايمة في «المزيد»، محفوظة محليًا)
     ٢٢-٣  وضع التركيز (يخفي كل حاجة إلا صفحة المصحف)
-    ٢٢-٤  مسبحة (العدّاد محفوظ)
     ٢٢-٥  مشاركة الصفحة كصورة
-   الأربعة الأول/الرابع/الخامس بيتفتحوا من زرار «أدوات» جوه شريط أدوات
-   الصفحة الموجود — مفيش صف جديد، ومقاس صفحة المصحف مبيتغيرش.
+
+   المسبحة وآخر ٥ آيات مسار ٢٣ هما اللي ماسكينهم — مش موجودين هنا عمدًا
+   عشان مايبقاش فيه عدّادين ولا صفين متكررين.
 
    نص القرآن كله بيتقرا من quran/text/uthmani.json و quran/qcf — مفيش آية
-   مكتوبة بإيد هنا، ولا حتى جزء منها.
+   مكتوبة بإيد هنا، ولا حتى جزء منها. مفيش أي لون مكتوب بالكود: كل الألوان
+   من متغيرات التطبيق (وهوية التيل بتغيّرها من teal-identity.css).
    ================================================================ */
 (function () {
   "use strict";
 
   var QR = window.QR || {};
-  var K_RECENT = "qr22_recent";     /* آخر ٥ آيات */
-  var K_TASBIH = "qr22_tasbih";     /* عدّاد المسبحة */
 
   /* ---------------- أدوات صغيرة ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -33,28 +31,12 @@
   }
   function num(n) { return String(n); }          /* كل الأرقام لاتينية */
   function toast(m) { try { if (QR.toast) QR.toast(m); } catch (e) { } }
-  function readJSON(k, d) {
-    try { var v = JSON.parse(localStorage.getItem(k) || "null"); return (v === null || v === undefined) ? d : v; }
-    catch (e) { return d; }
-  }
-  function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function appState() { try { return QR.state() || {}; } catch (e) { return {}; } }
   function sName(n) {
     try { var t = QR.surahName(+n); if (t) return t.indexOf("سورة") === 0 ? t : "سورة " + t; } catch (e) { }
     return "سورة " + num(n);
   }
-  function relTime(ts) {
-    if (!ts) return "";
-    var m = Math.floor((Date.now() - ts) / 60000);
-    if (m < 1) return "دلوقتي";
-    if (m < 60) return "من " + num(m) + " دقيقة";
-    var h = Math.floor(m / 60);
-    if (h < 24) return "من " + num(h) + " ساعة";
-    var d = Math.floor(h / 24);
-    if (d === 1) return "امبارح";
-    if (d < 30) return "من " + num(d) + " يوم";
-    return "";
-  }
+  function go(view) { try { if (QR.showView) QR.showView(view); } catch (e) { } }
 
   /* ---------------- نص المصحف (نفس ملف التطبيق) ---------------- */
   var TEXT = null, TEXT_WAIT = [], TEXT_ASKED = false, TOTAL = 0, CUM = [];
@@ -81,137 +63,6 @@
       w.forEach(function (f) { try { f(null); } catch (e) { } });
     });
   }
-  function verseOf(key) {
-    var p = String(key || "0:0").split(":"), s = +p[0], a = +p[1];
-    var vs = TEXT && TEXT[s] && TEXT[s].verses;
-    if (!vs) return "";
-    for (var i = 0; i < vs.length; i++) {
-      var n = +String(vs[i].verse_key || "").split(":")[1] || (i + 1);
-      if (n === a) return String(vs[i].text_uthmani || "").replace(/^\uFEFF/, "");
-    }
-    return "";
-  }
-  function ayahCountOf(s) {
-    var vs = TEXT && TEXT[s] && TEXT[s].verses;
-    return vs ? vs.length : 0;
-  }
-
-  /* ---------------- بدايات الصفحات (عشان نعرف أول آية في كل صفحة) ---------------- */
-  var PAGES = null, PAGES_WAIT = [], PAGES_ASKED = false;
-  function loadPages(cb) {
-    if (PAGES) { cb(PAGES); return; }
-    PAGES_WAIT.push(cb);
-    if (PAGES_ASKED) return;
-    PAGES_ASKED = true;
-    fetch("quran/pages.json").then(function (r) { return r.json(); }).then(function (j) {
-      PAGES = (j && j.starts) ? j.starts : [];
-      PAGES_ASKED = false;
-      var w = PAGES_WAIT; PAGES_WAIT = [];
-      w.forEach(function (f) { try { f(PAGES); } catch (e) { } });
-    }).catch(function () {
-      PAGES_ASKED = false;
-      var w = PAGES_WAIT; PAGES_WAIT = [];
-      w.forEach(function (f) { try { f(null); } catch (e) { } });
-    });
-  }
-
-  /* ================================================================
-     ٢٢-٢) آخر ٥ آيات قرأتها
-     ================================================================ */
-  function recentList() {
-    var l = readJSON(K_RECENT, []);
-    if (!Array.isArray(l)) return [];
-    return l.filter(function (e) { return e && /^\d+:\d+$/.test(String(e.k || "")); }).slice(0, 5);
-  }
-  /* remember: بنسجّل الآية ونرفعها لفوق. لو كانت آخر حاجة مسجّلة هي أول آية
-     في نفس الصفحة اللي المستخدم لمس آية فيها، بنشيلها عشان القايمة متتكررش. */
-  function remember(key, replaceKey) {
-    if (!/^\d+:\d+$/.test(String(key || ""))) return;
-    var pg = pageOfAyah(key);
-    var list = recentList();
-    if (replaceKey && list.length && list[0].k === replaceKey && replaceKey !== key) list.shift();
-    list = list.filter(function (e) { return e.k !== key; });
-    list.unshift({ k: key, ts: Date.now(), p: pg });
-    if (list.length > 5) list.length = 5;
-    writeJSON(K_RECENT, list);
-    renderRecent();
-  }
-
-  /* صفحة الآية من بدايات الصفحات (نفس quran/pages.json) */
-  function pageOfAyah(key) {
-    if (!PAGES || !PAGES.length) return 0;
-    var p = String(key).split(":"), s = +p[0], a = +p[1];
-    var lo = 0, hi = PAGES.length - 1, best = 0;
-    while (lo <= hi) {
-      var mid = (lo + hi) >> 1, st = PAGES[mid];
-      if (st[0] < s || (st[0] === s && st[1] <= a)) { best = mid; lo = mid + 1; }
-      else hi = mid - 1;
-    }
-    return best + 1;
-  }
-
-  var lastPage = 0, curPageStart = "";
-  function pageWatch() {
-    var st = appState();
-    var p = Number(st.page) || 0;
-    if (!p || p === lastPage) return;
-    lastPage = p;
-    loadPages(function (starts) {
-      var s = starts && starts[p - 1];
-      if (!s) return;
-      curPageStart = s[0] + ":" + s[1];
-      /* لو آخر آية مسجّلة على نفس الصفحة (المستخدم دخلها بضغطة على آية)،
-         مش بنسجّل بداية الصفحة — الآية الأدق هي اللي تفضل فوق. */
-      var top = recentList()[0];
-      if (top && Number(top.p) === p) return;
-      remember(curPageStart, "");
-    });
-  }
-
-  var recentView = null;
-  function buildRecentView() {
-    if (recentView) return;
-    var v = mk("div", "view"); v.id = "view-recent";
-    var head = mk("div", "vhead");
-    head.innerHTML = '<button class="vback" id="m22RecentBack" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b>آخر ٥ آيات</b><span class="vsp"></span>';
-    v.appendChild(head);
-    var hero = mk("div", "s-hero");
-    hero.innerHTML = '<h2>آخر ٥ آيات قرأتها</h2><p>بتتسجّل محليًا على الجهاز أول ما تفتح صفحة أو تلمس آية. اضغط على أي آية تفتحها في المصحف.</p>';
-    v.appendChild(hero);
-    var list = mk("div"); list.id = "m22RecentList";
-    v.appendChild(list);
-    document.querySelector(".wrap").appendChild(v);
-    recentView = v;
-    if ($("m22RecentBack")) $("m22RecentBack").addEventListener("click", function () { go("more"); });
-    loadText(function () { renderRecent(); });
-    renderRecent();
-  }
-  function renderRecent() {
-    var list = $("m22RecentList");
-    if (!list) return;
-    var items = recentList();
-    list.innerHTML = "";
-    if (!items.length) {
-      list.appendChild(mk("div", "m22-empty", "لسه مفيش آيات مسجّلة. افتح المصحف واقرا صفحة، وهتلاقيها هنا."));
-      return;
-    }
-    items.forEach(function (it) {
-      var p = it.k.split(":"), s = +p[0], a = +p[1];
-      var b = mk("button", "m22-row");
-      b.type = "button";
-      b.setAttribute("aria-label", sName(s) + " — آية " + num(a));
-      var rh = mk("div", "m22-rh");
-      var t = mk("b", null, sName(s) + " · آية " + num(a));
-      rh.appendChild(t);
-      var ts = relTime(it.ts);
-      if (ts) rh.appendChild(mk("span", "m22-rs", ts));
-      b.appendChild(rh);
-      var tx = mk("div", "m22-rx", verseOf(it.k) || "…");
-      b.appendChild(tx);
-      b.addEventListener("click", function () { openAyah(s, a); });
-      list.appendChild(b);
-    });
-  }
 
   /* ================================================================
      ٢٢-١) آية عشوائية
@@ -231,7 +82,6 @@
     var key = s + ":" + a;
     try {
       if (QR.openSurah) QR.openSurah(s, a);
-      remember(key, curPageStart);
       markAyah(key, 0);
       /* الصفحة بتترسم وورا app.js فيه sizePage متأخر بيقيس بنسبة ١.٦٢ ويسيب
          الصفحة أقصر من مقاسها — رجة resize بتخلي طبقة الوفاء تعيد ضبطها
@@ -275,7 +125,7 @@
   });
 
   /* ================================================================
-     شيت عام (مسبحة / مشاركة الصفحة)
+     شيت عام (أدوات المصحف / المسبحة / مشاركة الصفحة)
      ================================================================ */
   var back = null, sheet = null, sheetOnClose = null;
   function sheetEl() {
@@ -313,61 +163,6 @@
   }
 
   /* ================================================================
-     ٢٢-٤) المسبحة
-     ================================================================ */
-  function tasbihGet() {
-    var v = readJSON(K_TASBIH, null);
-    var n = v && typeof v.n === "number" ? v.n : 0;
-    return { n: Math.max(0, Math.floor(n)) };
-  }
-  function tasbihSet(n) { writeJSON(K_TASBIH, { n: Math.max(0, Math.floor(n)) }); }
-
-  function openTasbih() {
-    openSheet("مسبحة", function (body) {
-      var count = tasbihGet().n;
-      var big = mk("button", "m22-count");
-      big.type = "button";
-      big.setAttribute("aria-label", "عدّ التسبيح");
-      var nEl = mk("b", null, num(count));
-      var hint = mk("span", null, "اضغط للتسبيح");
-      big.appendChild(nEl);
-      big.appendChild(hint);
-      var saveT = null;
-      function paint() { nEl.textContent = num(count); }
-      big.addEventListener("click", function () {
-        count++;
-        paint();
-        try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { }
-        clearTimeout(saveT);
-        saveT = setTimeout(function () { tasbihSet(count); }, 250);
-      });
-      body.appendChild(big);
-
-      var row = mk("div", "m22-btnrow");
-      var reset = mk("button", "m22-btn", "تصفير");
-      reset.type = "button";
-      reset.addEventListener("click", function () {
-        count = 0;
-        paint();
-        tasbihSet(0);
-        toast("العدّاد اتصفّر");
-      });
-      row.appendChild(reset);
-      body.appendChild(row);
-      body.appendChild(mk("div", "m22-note", "العدد محفوظ على الجهاز — بيفضل زي ما هو لما تقفل التطبيق وتفتحه تاني."));
-
-      /* الحفظ عند القفل: مستمع واحد بيتشال مع الشيت — مش مستمع لكل فتحة */
-      var onHide = function () { if (document.visibilityState === "hidden") { clearTimeout(saveT); tasbihSet(count); } };
-      document.addEventListener("visibilitychange", onHide);
-      sheetOnClose = function () {
-        clearTimeout(saveT);
-        tasbihSet(count);
-        document.removeEventListener("visibilitychange", onHide);
-      };
-    });
-  }
-
-  /* ================================================================
      ٢٢-٥) مشاركة الصفحة كصورة
      ================================================================ */
   var FONT_SEEN = {};
@@ -387,16 +182,17 @@
   function cssVar(name) {
     return (getComputedStyle(document.documentElement).getPropertyValue(name) || "").trim();
   }
+  /* لون الورق والحبر من الثيم الحالي نفسه — مفيش لون مكتوب هنا */
   function cardPaper() {
     var c = document.querySelector("#readerView > .card") || document.querySelector("#qtext .vf-frame");
     var col = c ? getComputedStyle(c).backgroundColor : "";
-    if (!col || col === "rgba(0, 0, 0, 0)" || col === "transparent") col = cssVar("--bg");
-    return col || "#fbf7ee";
+    if (!col || col === "rgba(0, 0, 0, 0)" || col === "transparent") col = cssVar("--card2") || cssVar("--bg") || "white";
+    return col;
   }
   function pageInk() {
     var el = document.querySelector("#qtext .qrun") || document.querySelector("#qtext .mline");
     var col = el ? getComputedStyle(el).color : "";
-    return col || cssVar("--text");
+    return col || cssVar("--text") || "black";
   }
   function wordWidth(g, w, F) {
     g.font = F.toFixed(2) + 'px "' + w.font + '", serif';
@@ -602,15 +398,11 @@
   /* ================================================================
      التركيب في الواجهة
      ================================================================ */
-  function go(view) { try { if (QR.showView) QR.showView(view); } catch (e) { } }
-
   var IC_RAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5h4v4"/><path d="M20.5 4.5 13 12"/><path d="M16.5 19.5h4v-4"/><path d="M20.5 19.5 4.5 4.5"/><path d="M4.5 19.5 9 15"/></svg>';
-  var IC_BEADS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="1.7"/><circle cx="18.4" cy="8.2" r="1.7"/><circle cx="18.4" cy="15.8" r="1.7"/><circle cx="12" cy="19.4" r="1.7"/><circle cx="5.6" cy="15.8" r="1.7"/><circle cx="5.6" cy="8.2" r="1.7"/><circle cx="12" cy="12" r="1.5"/></svg>';
   var IC_FOCUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>';
   var IC_SHOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5.4" width="16.8" height="13.2" rx="2.4"/><circle cx="12" cy="12" r="3.1"/><path d="M8.2 5.4 9.6 3.8h4.8l1.4 1.6"/></svg>';
   var IC_TOOLS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2.1"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2.1"/><path d="M4 17h9"/><path d="M17 17h3"/><circle cx="15" cy="17" r="2.1"/></svg>';
 
-  /* ---------- شيت «أدوات المصحف»: الأربعة في قايمة واحدة ---------- */
   function toolRow(body, icon, label, hint, fn) {
     var b = mk("button", "m22-tool");
     b.type = "button";
@@ -623,8 +415,7 @@
   function openTools() {
     openSheet("أدوات المصحف", function (body) {
       toolRow(body, IC_RAND, "آية عشوائية", "تفتح آية من أي مكان في المصحف", function () { closeSheet(); randomAyah(); });
-      toolRow(body, IC_BEADS, "مسبحة", "عدّاد تسبيح محفوظ على الجهاز", function () { openTasbih(); });
-      toolRow(body, IC_FOCUS, "وضع التركيز", "مفيش حاجة على الشاشة غير الصفحة", function () { closeSheet(); focusOn(); });
+      toolRow(body, IC_FOCUS, "وضع التركيز", "مفيش حاجة على الشاشة غير الصفحة", function () { closeSheet(); focusToggle(); });
       toolRow(body, IC_SHOT, "مشاركة الصفحة كصورة", "صورة نضيفة للصفحة الحالية", function () { openShot(); });
     });
   }
@@ -658,43 +449,12 @@
     document.body.appendChild(b);
   }
 
-  function mountMoreEntry() {
-    var list = document.querySelector("#view-more .morelist");
-    if (!list || list.querySelector('[data-m22="recent"]')) return;
-    var b = mk("button");
-    b.type = "button";
-    b.setAttribute("data-m22", "recent");
-    b.innerHTML = "آخر ٥ آيات" + '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>';
-    b.addEventListener("click", function () { buildRecentView(); go("recent"); });
-    var settings = list.querySelector('[data-view="settings"]');
-    if (settings) list.insertBefore(b, settings);
-    else list.appendChild(b);
-  }
-
   /* ---------------- تشغيل ---------------- */
   function boot() {
     mountToolbar();
     [300, 900, 1800, 3000].forEach(function (t) { setTimeout(placeToolsBtn, t); });
     mountExit();
-    mountMoreEntry();
-    loadPages(function () { pageWatch(); });
-    loadText(function () { });
-    setInterval(pageWatch, 900);
-
-    /* لمسة على آية = تسجيلها في آخر ٥ آيات */
-    var qt = $("qtext");
-    if (qt) {
-      qt.addEventListener("click", function (e) {
-        var el = e.target && e.target.closest ? e.target.closest("[data-ayah]") : null;
-        if (!el) return;
-        var k = el.getAttribute("data-ayah");
-        if (k) remember(k, curPageStart);
-      }, true);
-    }
-    /* أي صفحة جديدة تترسم = نحدّث آخر موضع */
-    if (window.MutationObserver && qt) {
-      new MutationObserver(function () { setTimeout(pageWatch, 60); }).observe(qt, { childList: true });
-    }
+    loadText(function () { });            /* نص المصحف جاهز قبل أول ضغطة على «آية عشوائية» */
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
