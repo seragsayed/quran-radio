@@ -1420,7 +1420,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "87";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "88";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -3455,6 +3455,7 @@ function netUI(){
   if(!o) return;
   var off = (navigator.onLine === false);
   o.classList.toggle("on", off);
+  document.body.classList.toggle("offline", off);
 }
 window.addEventListener("online", netUI);
 window.addEventListener("offline", netUI);

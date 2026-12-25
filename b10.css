@@ -179,3 +179,19 @@ html[data-theme="teal"] .qplay svg{fill:#b08d3f}
 .qrail{position:sticky;top:64px;width:22px;flex:0 0 22px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0}
 .qrail button{width:22px;min-height:17px;border:0;background:transparent;color:var(--muted2);font-family:inherit;font-size:9px;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
 .qrail button:active{color:var(--gold)}
+
+/* ===== v88: الحالات والحركة ===== */
+body.offline #view-stories .feat{top:34px}
+body.offline .vhead{top:34px}
+.view.active{animation:viewIn .22s cubic-bezier(.2,.7,.3,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.qcard,.trow,.strow,.ditem,.story,.dhikr,.morelist button,.btn,.stbtn,.qplay,.v2-t{
+  transition:transform .12s ease,background-color .18s ease,border-color .18s ease}
+.qcard:active,.trow:active,.strow:active,.ditem:active,.story:active,.morelist button:active,
+.btn:active,.stbtn:active,.qplay:active,.v2-t:active{transform:scale(.975)}
+.nav button svg{transition:transform .12s ease}
+.nav button:active svg{transform:scale(.9)}
+@media (prefers-reduced-motion: reduce){
+  .view.active{animation:none}
+  .qcard,.trow,.strow,.ditem,.story,.dhikr,.morelist button,.btn,.stbtn,.qplay,.v2-t{transition:none}
+}
