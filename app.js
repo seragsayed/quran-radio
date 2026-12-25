@@ -1958,10 +1958,14 @@ function renderPage(n, markAyah){
     curSurah = {number:fromS, name:meta.name, numberOfAyahs:meta.numberOfAyahs, revelationType:meta.revelationType};
     $("readerTitle").textContent = meta.name;
     $("readerSub").textContent = "صفحة "+arNum(n)+" · "+arNum(out.length)+" آية";
-    loadPageLines(n, function(lines){
+    loadQcf(n, function(qd){
       if(pageNo !== n) return;
-      if(lines && Object.keys(lines).length) paintLines(lines, n);
-      else paintPage(out, n);
+      if(qd && qd.lines && qd.lines.length){ paintQcf(qd, n); return; }
+      loadPageLines(n, function(lines){
+        if(pageNo !== n) return;
+        if(lines && Object.keys(lines).length) paintLines(lines, n);
+        else paintPage(out, n);
+      });
     });
     if(markAyah){
       var i = -1;
@@ -2175,6 +2179,75 @@ function sizePage(host){
   }
   applyFrame(pg);
   fitLines();
+}
+
+
+/* ===== وضع QCF4: خط الصفحة المطبوع نفسه ===== */
+var QCF_FONTS = {};
+function qcfFontFace(name){
+  if(QCF_FONTS[name]) return;
+  QCF_FONTS[name] = true;
+  var file = name === "QCF4_QBSML" ? "QCF4_QBSML.woff2" : name + "_W.woff2";
+  var st = document.createElement("style");
+  st.textContent = '@font-face{font-family:"' + name + '";src:url("fonts/qcf/' + file + '") format("woff2");font-display:block;}';
+  document.head.appendChild(st);
+}
+function paintQcf(d, n){
+  var host = $("qtext");
+  var lines = d.lines || [];
+  var used = {};
+  lines.forEach(function(ln){ ln.words.forEach(function(w){ used[w.font] = 1; }); });
+  var usedNames = Object.keys(used);
+  usedNames.forEach(qcfFontFace);
+  var html = '<div class="mpage mlines qcf" style="grid-template-rows:repeat(' + lines.length + ',1fr)">';
+  lines.forEach(function(ln){
+    var isLast = ln.line === lines.length;
+    var hdr = ln.words.length === 1 && (ln.words[0].type === "surah_header" || ln.words[0].type === "bismillah");
+    html += '<div class="mline' + (isLast ? " end" : "") + (hdr ? " hdr" : "") + '" data-ln="' + ln.line + '">';
+    var run = "", runFont = null, buf = "";
+    ln.words.forEach(function(w){
+      if(w.type === "end"){
+        if(buf){ html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>"; buf = ""; }
+        html += '<span class="num qcfnum" style="font-family:\'' + w.font + '\'">' + w.char + "</span>";
+      } else {
+        if(runFont && w.font !== runFont){
+          html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>";
+          buf = "";
+        }
+        runFont = w.font; buf += w.char;
+      }
+    });
+    if(buf) html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>";
+    html += "</div>";
+  });
+  html += '</div><div class="mpageno">صفحة ' + arNum(n) + "</div>";
+  host.innerHTML = html;
+  host.classList.add("mpagehost", "linehost", "qcfhost");
+  sizePage(host);
+  var waits = usedNames.map(function(fn){
+    try { return document.fonts.load('16px "' + fn + '"', '\u0627'); } catch(e){ return Promise.resolve(); }
+  });
+  Promise.all(waits).then(function(){
+    if(!document.fonts) return;
+    return document.fonts.ready;
+  }).then(function(){ sizePage(host); });
+  setTimeout(function(){ sizePage(host); }, 400);
+  if(!window.__lineResize){
+    window.__lineResize = true;
+    window.addEventListener("resize", function(){
+      var h = $("qtext"); if(h && h.querySelector(".mpage.mlines")) sizePage(h);
+    });
+  }
+  $$("#qtext .mline").forEach(function(el){
+    el.addEventListener("click", function(ev){ ev.stopPropagation(); userLetGo(); });
+  });
+}
+function loadQcf(n, cb){
+  var key = ("000" + n).slice(-3);
+  fetch("quran/qcf/" + key + ".json").then(function(r){
+    if(!r.ok) throw new Error("no qcf");
+    return r.json();
+  }).then(function(d){ cb(d); }).catch(function(){ cb(null); });
 }
 
 function paintLines(lines, n){

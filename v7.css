@@ -97,3 +97,8 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
   border-radius:999px;background:linear-gradient(180deg,#fdfaf3,#f6efdf);color:#0b3f42;
   font-size:.72em;line-height:1.6;box-shadow:inset 0 0 0 3px #fdfaf3,inset 0 0 0 4px rgba(194,173,120,.55)}
 .mlines .mbasm{font-size:.86em}
+
+/* QCF page mode */
+.mlines.qcf .mline{white-space:nowrap;overflow:hidden}
+.mlines.qcf .qrun{white-space:nowrap}
+.mlines.qcf .qcfnum{font-size:1em;vertical-align:baseline;width:auto;height:auto;margin:0 .06em;display:inline}
