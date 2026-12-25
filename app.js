@@ -2161,6 +2161,34 @@ function applyFrame(pg){
   pg.classList.add("framed");
 }
 
+
+/* شريط السورة: يتقاس على ارتفاع صفه، وبعده مسافة ثابتة قبل البسملة */
+function evenBands(host){
+  var pg = host && host.querySelector(".mpage.mlines");
+  if(!pg) return;
+  var rows = [].slice.call(pg.querySelectorAll(".mline.hdr"));
+  if(!rows.length) return;
+  var cs = getComputedStyle(document.documentElement);
+  var gapEm = parseFloat(cs.getPropertyValue("--mband-gap")) || 0.40;
+  var fitPct = parseFloat(cs.getPropertyValue("--mband-fit")) || 0.86;
+  var band = rows[0];
+  var run = band.querySelector(".qrun");
+  if(run){
+    var rh = band.clientHeight;
+    var gh = run.getBoundingClientRect().height;
+    if(rh > 0 && gh > rh * fitPct){
+      var cur = parseFloat(getComputedStyle(band).fontSize) || 16;
+      band.style.fontSize = (cur * (rh * fitPct / gh)).toFixed(2) + "px";
+    }
+  }
+  if(rows.length >= 2){
+    var qs = parseFloat(getComputedStyle(pg).fontSize) || 16;
+    var target = qs * gapEm;
+    var gap = rows[1].getBoundingClientRect().top - band.getBoundingClientRect().bottom;
+    var add = target - gap;
+    rows[1].style.transform = Math.abs(add) > 0.5 ? "translateY(" + add.toFixed(1) + "px)" : "";
+  }
+}
 function sizePage(host){
   var pg = host && host.querySelector(".mpage.mlines");
   if(!pg) return;
@@ -2170,7 +2198,8 @@ function sizePage(host){
   if(!limit || limit < pgTop + 200) limit = window.innerHeight - 140;
   var avail = limit - pgTop - 46;
   var w = Math.round(pg.clientWidth) || 344;
-  var ratio = 1.55;                    /* نسبة صفحة المصحف المطبوعة */
+  var cs = getComputedStyle(document.documentElement);
+  var ratio = parseFloat(cs.getPropertyValue("--mratio")) || 1.55;   /* نسبة صفحة المصحف */
   var target = Math.min(avail > 320 ? avail : 0, Math.round(w * ratio));
   if(target > 320){
     pg.style.height = target + "px";
@@ -2179,6 +2208,7 @@ function sizePage(host){
   }
   applyFrame(pg);
   fitLines();
+  evenBands(host);
 }
 
 
@@ -2223,6 +2253,7 @@ function paintQcf(d, n){
   html += '</div><div class="mpageno">صفحة ' + arNum(n) + "</div>";
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost", "qcfhost");
+  document.getElementById("view-quran").classList.add("reading");
   sizePage(host);
   var waits = usedNames.map(function(fn){
     try { return document.fonts.load('16px "' + fn + '"', '\u0627'); } catch(e){ return Promise.resolve(); }
