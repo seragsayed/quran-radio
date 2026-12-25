@@ -448,9 +448,8 @@ function armConnectTimeout(){
   }, 14000);
 }
 function startRadio(){
-  /* one source at a time: starting the radio/reciter stops the Quran reader and the story */
-  if(!qAudio.paused) stopQuranAudio();
-  if(stEl && !stEl.paused) stEl.pause();
+  /* one source at a time */
+  plStopOthers("radio");
   markStation();
   radioState.urls = currentStation().urls || [];
   radioState.idx = 0;
@@ -464,7 +463,7 @@ function startRadio(){
 }
 function stopRadio(){
   radioState.want = false;
-  audio.pause();
+  plPause("radio");
   try{ audio.removeAttribute("src"); audio.load(); }catch(e){}
   setRadioState("idle","اضغط للتشغيل");
 }
@@ -918,7 +917,7 @@ function playAyah(i, quiet){
   if(i >= curAyahs.length){ qAudio.pause(); playIdx = -1; toast("خلصت السورة"); return; }
   playIdx = i;
   /* one source at a time: starting a verse stops the radio/reciter player */
-  if(!audio.paused) stopRadio();
+  plStopOthers("quran");
   highlight(i);                 /* mark it at once, before the bytes arrive */
   msSet("ayah"); msHandlers(); msState("playing");
   var r = reciter();
@@ -940,13 +939,14 @@ function setQPlay(playing){
   if(lb) lb.textContent = playing ? "إيقاف" : "تشغيل";
 }
 function stopQuranAudio(){
-  qAudio.pause();
+  plPause("quran");
   playIdx = -1;
   setQPlay(false);
 }
 qAudio.addEventListener("ended", function(){ if(playIdx > -1) playAyah(playIdx+1); });
 qAudio.addEventListener("pause", function(){ if(playIdx > -1 && qAudio.ended === false) msState("paused"); setQPlay(false); });
-qAudio.addEventListener("playing", function(){ setQPlay(true); });
+qAudio.addEventListener("playing", function(){ setQPlay(true); plNote("quran"); });
+qAudio.addEventListener("pause", function(){ plPaused("quran"); });
 qAudio.addEventListener("timeupdate", function(){ msPosition(); });
 qAudio.addEventListener("error", function(){ if(playIdx > -1) setQPlay(false); });
 
@@ -1473,7 +1473,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "95";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "96";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1562,7 +1562,7 @@ function renderComp(){
   if($("compMeta")) $("compMeta").textContent = "الموسم الأول ٢٦ حلقة · الثاني ١١";
 }
 function openComp(ep, season){
-  if(!audio.paused) stopRadio();
+  plStopOthers("quran");
   if(!qAudio.paused) stopQuranAudio();
   var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + toAr(ep.n));
   $("compTitle").textContent = label + " — " + season.title;
@@ -1705,12 +1705,12 @@ function msHandlers(){
   });
   safe("pause", function(){
     var k = msActive();
-    if(k === "story"){ if(stEl && !stEl.paused) stEl.pause(); msState("paused"); return; }
+    if(k === "story"){ if(stEl && !stEl.paused) plPause("story"); msState("paused"); return; }
     if(k === "quran"){ stopQuranAudio(); return; }
-    if(!audio.paused) stopRadio();
+    plStopOthers("quran");
   });
   safe("stop", function(){
-    if(stEl && !stEl.paused) stEl.pause();
+    if(stEl && !stEl.paused) plPause("story");
     stopQuranAudio(); stopRadio(); msState("paused");
   });
   safe("seekbackward", function(d){ var a = msAudio(); if(!a) return; var step = (d && d.seekOffset) || 10;
@@ -1847,6 +1847,70 @@ var STORY_LIST = STORY_ORDER.map(function(p){
           live: !!(data && data.audio), duration: (data && data.duration) || ""};
 });
 var stEl = null;
+/* ===== مشغّل واحد بس: أي تشغيل جديد يوقف اللي قبله، ولما المستخدم يقفله يرجع اللي قبله ===== */
+var PL = { active: null, stack: [], busy: false, userPause: null };
+function plEl(kind){
+  if(kind === "story") return (typeof stEl !== "undefined" ? stEl : null);
+  if(kind === "quran") return qAudio;
+  return audio;
+}
+function plName(kind){ return kind === "story" ? "القصة" : kind === "quran" ? "التلاوة" : "الإذاعة"; }
+function plRemember(kind){
+  var o = plEl(kind); if(!o || o.paused) return;
+  PL.stack = PL.stack.filter(function(x){ return x.kind !== kind; });
+  PL.stack.unshift({kind:kind, t: o.currentTime || 0});
+}
+function plStopOthers(kind){
+  var was = PL.busy; PL.busy = true;
+  try{
+    ["story","quran","radio"].forEach(function(k){
+      if(k === kind) return;
+      var o = plEl(k); if(!o || o.paused) return;
+      plRemember(k);
+      try{ o.pause(); }catch(e){}
+    });
+  } finally { PL.busy = was; }
+}
+function plNote(kind){
+  if(PL.busy) return;
+  PL.busy = true;
+  try{
+    plStopOthers(kind);
+    PL.stack = PL.stack.filter(function(x){ return x.kind !== kind; });
+    PL.stack.unshift({kind:kind, t:0});
+    PL.stack = PL.stack.slice(0, 4);
+    PL.active = kind;
+  } finally { PL.busy = false; }
+}
+function plResumePrev(kind){
+  var prev = PL.stack.filter(function(x){ return x.kind !== kind; })[0];
+  PL.stack = PL.stack.filter(function(x){ return x.kind !== kind; });
+  PL.active = null;
+  if(!prev) return;
+  var el = plEl(prev.kind); if(!el) return;
+  PL.busy = true;
+  try{
+    if(prev.t > 0 && prev.kind !== "radio"){ try{ el.currentTime = prev.t; }catch(e){} }
+    var pr = el.play(); if(pr && pr.catch) pr.catch(function(){});
+    PL.active = prev.kind;
+  } finally { PL.busy = false; }
+}
+function plPause(kind){
+  var el = plEl(kind); if(!el) return;
+  PL.userPause = kind;
+  try{ el.pause(); }catch(e){ PL.userPause = null; }
+}
+function plPaused(kind){
+  if(PL.busy) return;
+  if(PL.active !== kind) return;
+  if(PL.userPause === kind){
+    PL.userPause = null;
+    setTimeout(function(){ plResumePrev(kind); }, 80);
+    return;
+  }
+  PL.active = null;
+}
+
 
 function storyById(id){
   for(var i=0;i<STORIES.length;i++) if(STORIES[i].id === id) return STORIES[i];
@@ -1867,6 +1931,8 @@ function storyAudio(){
     stEl.setAttribute("playsinline", "");
     document.body.appendChild(stEl);
     msBind(stEl);
+    stEl.addEventListener("playing", function(){ plNote("story"); });
+    stEl.addEventListener("pause", function(){ plPaused("story"); });
     stEl.addEventListener("play", function(){ stPaint(true); msSet("story"); msHandlers(); msState("playing"); msPosition(); });
     stEl.addEventListener("loadedmetadata", function(){ msPosition(); });
     stEl.addEventListener("pause", function(){ stPaint(false); if(!stEl.ended) msState("paused"); });
@@ -1943,8 +2009,7 @@ function stLoadAudio(play){
   var want = new URL(s.audio, location.href).href;
   if(a.src !== want){ a.src = s.audio; a.load(); }
   if(play){
-    if(!audio.paused) stopRadio();
-    if(!qAudio.paused) stopQuranAudio();
+    plStopOthers("story");
     var pr = a.play();
     if(pr && pr.catch) pr.catch(function(){ toast("الصوت مش جاهز — جرّب تاني"); });
   }
@@ -1952,7 +2017,7 @@ function stLoadAudio(play){
 }
 function stToggle(){
   var a = storyAudio();
-  if(!a.paused){ a.pause(); return; }
+  if(!a.paused){ plPause("story"); return; }
   stLoadAudio(true);
 }
 function openStory(id, play){
@@ -3006,7 +3071,7 @@ function playAyah(i, quiet){
   if(i < 0) i = 0;
   if(i >= curAyahs.length){ qAudio.pause(); playIdx = -1; toast("خلصت الصفحة"); return; }
   playIdx = i;
-  if(!audio.paused) stopRadio();
+  plStopOthers("quran");
   highlight(i);
   msSet("ayah"); msHandlers(); msState("playing");
   var r = reciter();
@@ -3636,4 +3701,10 @@ function skelPage(){
 renderStats();
 renderContinue();
 msHandlers();
-(function msBindAll(){ try{ msBind(qAudio); msBind(audio); }catch(e){} })();})();
+(function msBindAll(){ try{ msBind(qAudio); msBind(audio); }catch(e){} })();
+(function plWireRadio(){
+  try{
+    audio.addEventListener("playing", function(){ plNote("radio"); });
+    audio.addEventListener("pause", function(){ plPaused("radio"); });
+  }catch(e){}
+})();})();
