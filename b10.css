@@ -366,3 +366,14 @@ body:has(#view-quran.reading){overflow:hidden;overscroll-behavior:none}
 /* شريط السورة والبسملة: مسافاتهم في حدود السطر العادي زي تنزيل */
 #qtext .mpage .mline.hdr{margin:0 !important;padding:0 !important}
 #qtext .mpage .mband2{margin:0 !important}
+
+/* ===== شاشات ضيقة (أقل من ٤٠٠px): صف أدوات الصفحة والترويسة ميتقصّوش ===== */
+@media (max-width:400px){
+  .f-fabs{justify-content:stretch!important;gap:3px!important;padding:0 4px!important}
+  .f-fab{flex:1 1 0!important;min-width:0!important;padding:0 4px!important;font-size:11px!important;gap:3px!important;justify-content:center!important}
+  .f-fab svg{width:13px!important;height:13px!important}
+  .readerbar{gap:4px!important}
+  .readerbar .ttl{min-width:0!important;overflow:hidden!important}
+  .readerbar .ttl b,.readerbar .ttl span{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  .readerbar select{max-width:32vw!important;min-width:0!important}
+}

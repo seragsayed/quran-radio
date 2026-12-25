@@ -177,14 +177,14 @@
 
       /* حجم الخط: أكبر سطر يملأ عرض الصفحة، بشرط إن ١٥ سطر × ٢٫٣٢ يفضلوا جوّه الصفحة */
       var fsW = maxNat > 0 ? 24 * (cw - 2) / maxNat : 24;
-      var fsH = ch / (rows * LH);          /* السطور كلها لازم تدخل ارتفاع الصفحة */
+      var fsH = ch / (15 * LH);            /* ١٥ سطر (أطول صفحة) لازم يدخلوا: حجم خط موحّد لكل الصفحات */
       var fs = Math.min(fsW, fsH);
       fs = Math.floor(fs * 4) / 4;
       if (fs < 9) fs = 9;
       host.style.setProperty('--qsize', fs + 'px');
 
       var pitch = fs * LH;                       /* إيقاع السطر بمقاس المطبوع بالحرف */
-      var pageH = Math.round(padT + bandH + padB + rows * pitch);
+      var pageH = H;                             /* مقاس صفحة موحّد: ١٫٦٢ × العرض، والفراغ الزايد تحت */
       pg.style.height = px(pageH);
       pg.style.gridTemplateRows = 'repeat(' + rows + ',' + px(pitch) + ')';
       pg.style.setProperty('--mpitch', px(pitch));
