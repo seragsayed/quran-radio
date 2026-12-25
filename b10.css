@@ -353,3 +353,11 @@ html:has(#view-quran.reading),body:has(#view-quran.reading){height:100dvh;max-he
   overscroll-behavior:none;padding-bottom:0 !important}
 #view-quran.reading{height:100dvh;max-height:100dvh;overflow:hidden;padding-bottom:0 !important}
 #view-quran.reading #readerView{height:calc(100dvh - 82px);max-height:calc(100dvh - 82px);padding-bottom:0 !important;overflow:hidden}
+
+/* ===== مطابقة مقاسات صفحة تنزيل: كتلة النص تاخد عرض الكارت، والرقم لازق تحت السطر =====
+   أرقام تنزيل المرجعية: .page عرض 375px · font-size 19px · line-height 2.32em ·
+   .suraHeaderFrame ارتفاع 49px · .ayaNumber 0.9em */
+#view-quran.reading .mpage{padding:6px 6px 8px !important}
+#view-quran.reading #readerView > .card{padding:6px !important}
+#view-quran.reading #qtext{height:auto !important;min-height:0 !important;max-height:none !important;justify-content:flex-start !important}
+#view-quran.reading #readerView > .card{min-height:0 !important;height:auto !important}
