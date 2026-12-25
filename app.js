@@ -2033,6 +2033,91 @@ function loadPageLines(n, cb){
   });
 }
 
+
+/* ===== إطار المصحف (SVG) + ميدالية رقم الآية ===== */
+var GOLD = "#c2ad78";
+function rosettePath(lobes, rOut, rIn, cx, cy){
+  var d = "";
+  for(var i=0;i<lobes;i++){
+    var a0=(i/lobes)*2*Math.PI, a1=((i+1)/lobes)*2*Math.PI, am=(a0+a1)/2;
+    var x0=cx+rIn*Math.cos(a0), y0=cy+rIn*Math.sin(a0);
+    var x1=cx+rIn*Math.cos(a1), y1=cy+rIn*Math.sin(a1);
+    var cxx=cx+rOut*Math.cos(am), cyy=cy+rOut*Math.sin(am);
+    d += (i?"L":"M") + x0.toFixed(2)+" "+y0.toFixed(2) + "Q" + cxx.toFixed(2)+" "+cyy.toFixed(2)+" "+x1.toFixed(2)+" "+y1.toFixed(2);
+  }
+  return d + "Z";
+}
+function starPath(points, rOut, rIn, cx, cy, rot){
+  var d="";
+  for(var i=0;i<points*2;i++){
+    var r = i%2 ? rIn : rOut;
+    var a = (i/(points*2))*2*Math.PI + (rot||0);
+    d += (i?"L":"M") + (cx+r*Math.cos(a)).toFixed(2)+" "+(cy+r*Math.sin(a)).toFixed(2);
+  }
+  return d+"Z";
+}
+function medallionSVG(variant, size){
+  var s = size || 40;
+  var shape = variant === "b"
+    ? '<path d="'+starPath(8,18,11,20,20,-Math.PI/8)+'" fill="#f6f2e8" stroke="'+GOLD+'" stroke-width="1.5" stroke-linejoin="round"/>'
+      + '<path d="'+starPath(8,12.5,12.5,20,20,0)+'" fill="none" stroke="'+GOLD+'" stroke-width="0.9"/>'
+    : '<path d="'+rosettePath(12,18.5,12.5,20,20)+'" fill="#f6f2e8" stroke="'+GOLD+'" stroke-width="1.4"/>'
+      + '<circle cx="20" cy="20" r="9.4" fill="none" stroke="'+GOLD+'" stroke-width="0.8"/>';
+  return '<svg class="rosette" viewBox="0 0 40 40" width="'+s+'" height="'+s+'" aria-hidden="true">'+shape+'</svg>';
+}
+function bandPattern(variant){
+  if(variant === "b"){
+    return '<pattern id="mband" width="22" height="22" patternUnits="userSpaceOnUse">'
+      + '<path d="M11 1 L21 11 L11 21 L1 11 Z" fill="none" stroke="'+GOLD+'" stroke-width="0.85"/>'
+      + '<path d="M4 4 L18 18 M18 4 L4 18" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.75"/>'
+      + '<circle cx="11" cy="11" r="1.5" fill="'+GOLD+'" opacity="0.9"/>'
+      + '</pattern>';
+  }
+  return '<pattern id="mband" width="30" height="30" patternUnits="userSpaceOnUse">'
+    + '<path d="M0 15 C7 4 23 4 30 15 C23 26 7 26 0 15" fill="none" stroke="'+GOLD+'" stroke-width="0.9"/>'
+    + '<path d="M15 6 C10 11 10 19 15 24 C20 19 20 11 15 6" fill="none" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.85"/>'
+    + '<circle cx="15" cy="15" r="1.2" fill="'+GOLD+'"/>'
+    + '<circle cx="0" cy="15" r="1.1" fill="'+GOLD+'" opacity="0.8"/>'
+    + '</pattern>';
+}
+function frameSVG(w, h, variant){
+  var b = 21;            /* سماكة الشريط */
+  var corner = variant === "b" ? 26 : 30;
+  var corners = "";
+  var pos = [[b/2+2,b/2+2],[w-b/2-2,b/2+2],[b/2+2,h-b/2-2],[w-b/2-2,h-b/2-2]];
+  pos.forEach(function(p){
+    if(variant === "b"){
+      corners += '<path d="'+starPath(8,corner*0.52,corner*0.3,p[0],p[1],-Math.PI/8)+'" fill="#f6f2e8" stroke="'+GOLD+'" stroke-width="1.3" stroke-linejoin="round"/>';
+    } else {
+      corners += '<path d="'+rosettePath(8,corner*0.5,corner*0.32,p[0],p[1])+'" fill="#f6f2e8" stroke="'+GOLD+'" stroke-width="1.2"/>'
+              + '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(corner*0.15)+'" fill="none" stroke="'+GOLD+'" stroke-width="0.8"/>';
+    }
+  });
+  return '<svg class="mframe" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" aria-hidden="true">'
+    + '<defs>'+bandPattern(variant)+'</defs>'
+    + '<rect x="1" y="1" width="'+(w-2)+'" height="'+(h-2)+'" rx="10" fill="none" stroke="'+GOLD+'" stroke-width="1.6"/>'
+    + '<rect x="5" y="5" width="'+(w-10)+'" height="'+(h-10)+'" rx="8" fill="none" stroke="'+GOLD+'" stroke-width="1"/>'
+    + '<rect x="7" y="7" width="'+(w-14)+'" height="'+(h-14)+'" rx="7" fill="url(#mband)" opacity="0.9"/>'
+    + '<rect x="'+(b+2)+'" y="'+(b+2)+'" width="'+(w-2*b-4)+'" height="'+(h-2*b-4)+'" rx="6" fill="#fdfaf3" stroke="'+GOLD+'" stroke-width="1.2"/>'
+    + '<rect x="'+(b+6)+'" y="'+(b+6)+'" width="'+(w-2*b-12)+'" height="'+(h-2*b-12)+'" rx="5" fill="none" stroke="'+GOLD+'" stroke-width="0.6" opacity="0.85"/>'
+    + corners
+    + '</svg>';
+}
+function frameVariant(){
+  var m = (location.search.match(/[?&]frame=([ab])/) || [])[1];
+  return m || S.frame || "a";
+}
+function applyFrame(pg){
+  if(!pg) return;
+  var v = frameVariant();
+  pg.setAttribute("data-frame", v);
+  var old = pg.querySelector(".mframe"); if(old) old.remove();
+  var w = Math.round(pg.clientWidth), h = Math.round(pg.clientHeight);
+  if(w < 40 || h < 40) return;
+  pg.insertAdjacentHTML("afterbegin", frameSVG(w, h, v));
+  pg.classList.add("framed");
+}
+
 function paintLines(lines, n){
   var host = $("qtext");
   var firstSurah = curAyahs.length ? curAyahs[0].surah : 1;
@@ -2058,7 +2143,7 @@ function paintLines(lines, n){
       var buf = "";
       lines[ln].forEach(function(w){
         var t = escHtml(w.t);
-        if(w.e) buf += '<span class="num"><i>' + t + '</i></span>';
+        if(w.e) buf += '<span class="num">' + medallionSVG(frameVariant(), 40) + '<b>' + t + '</b></span>';
         else buf += (buf ? " " : "") + t;
       });
       html += buf;
@@ -2073,6 +2158,7 @@ function paintLines(lines, n){
     var top = host.getBoundingClientRect().top;
     var avail = window.innerHeight - top - 150;
     if(avail > 320) pg.style.height = Math.round(avail) + "px";
+    applyFrame(pg);
   }
   var ay = 0;
   $$("#qtext .mline").forEach(function(el){
