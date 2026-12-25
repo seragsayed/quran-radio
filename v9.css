@@ -33,3 +33,7 @@ html[data-theme="teal"] .feat .stbtn{background:rgba(255,255,255,.12);border-col
 html[data-theme="teal"] .feat .pb{background:#c2ad78}
 html[data-theme="teal"] .feat .pb svg{fill:#0b3f42}
 html[data-theme="teal"] .feat .gl{opacity:.35}
+
+/* رابط الإسناد داخل الإعدادات: بلون الهوية مش أزرق المتصفح */
+.noterow a{color:var(--teal,#0e797f);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.noterow a:active{opacity:.8}
