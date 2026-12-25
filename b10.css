@@ -324,35 +324,29 @@ body:has(#view-quran.reading){overflow:hidden;overscroll-behavior:none}
 #view-quran.reading #qtext{overflow:hidden;overscroll-behavior:none;touch-action:pinch-zoom}
 
 
-/* ===== تقليب ورق 3D — transform/opacity بس، وبيحترم prefers-reduced-motion ===== */
-#qtext{perspective:1400px;perspective-origin:50% 50%}
+/* ===== تقليب ورق حقيقي — rotateY بس، مفيش أي scale (كان بيبان كأن الصفحة بتكبر) ===== */
+#qtext{perspective:1600px;perspective-origin:50% 50%}
 #qtext .mpage{backface-visibility:hidden;transform-style:preserve-3d;will-change:transform,opacity}
-#qtext.flip-out-next .mpage{transform-origin:left center;animation:flipOutNext .18s ease-in forwards}
-#qtext.flip-out-prev .mpage{transform-origin:right center;animation:flipOutPrev .18s ease-in forwards}
-#qtext.flip-in-next .mpage{transform-origin:right center;animation:flipInNext .3s ease-out both}
-#qtext.flip-in-prev .mpage{transform-origin:left center;animation:flipInPrev .3s ease-out both}
-@keyframes flipOutNext{to{transform:rotateY(-72deg) translateZ(-30px);opacity:.15}}
-@keyframes flipOutPrev{to{transform:rotateY(72deg) translateZ(-30px);opacity:.15}}
-@keyframes flipInNext{from{transform:rotateY(62deg) translateZ(-26px);opacity:.2}to{transform:none;opacity:1}}
-@keyframes flipInPrev{from{transform:rotateY(-62deg) translateZ(-26px);opacity:.2}to{transform:none;opacity:1}}
-/* ظل الورقة وهي بتدور — تدرّج CSS، مفيش صور */
+#qtext.flip-out-next .mpage{transform-origin:left center;animation:flipOutNext .22s cubic-bezier(.4,0,.7,.5) forwards}
+#qtext.flip-out-prev .mpage{transform-origin:right center;animation:flipOutPrev .22s cubic-bezier(.4,0,.7,.5) forwards}
+#qtext.flip-in-next .mpage{transform-origin:left center;animation:flipInNext .26s cubic-bezier(.2,.7,.3,1) both}
+#qtext.flip-in-prev .mpage{transform-origin:right center;animation:flipInPrev .26s cubic-bezier(.2,.7,.3,1) both}
+/* rotateY بحت — الصفحة بتلف حول حرفها زي ورقة الكتاب، من غير تصغير */
+@keyframes flipOutNext{from{transform:rotateY(0deg)}to{transform:rotateY(-92deg)}}
+@keyframes flipOutPrev{from{transform:rotateY(0deg)}to{transform:rotateY(92deg)}}
+@keyframes flipInNext{from{transform:rotateY(84deg)}to{transform:rotateY(0deg)}}
+@keyframes flipInPrev{from{transform:rotateY(-84deg)}to{transform:rotateY(0deg)}}
+/* ظل الورقة وهي بتتقوس — تدرّج CSS بس، بيتحرك مع الدوران */
+#qtext .mpage{position:relative}
 #qtext.flip-out-next .mpage::after,#qtext.flip-out-prev .mpage::after,
 #qtext.flip-in-next .mpage::after,#qtext.flip-in-prev .mpage::after{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,0) 45%,rgba(0,0,0,.12))}
+  background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 55%)}
+#qtext.flip-out-prev .mpage::after,#qtext.flip-in-prev .mpage::after{
+  background:linear-gradient(270deg,rgba(0,0,0,.35),rgba(0,0,0,0) 55%)}
 @media (prefers-reduced-motion: reduce){
   #qtext .mpage{animation:none !important}
 }
-
-/* صفحة المصحف: مفيش سحب رأسي خالص — التقليب أفقي بس */
-#view-quran.reading #qtext{touch-action:none}
-#view-quran.reading #readerView{overscroll-behavior:none}
-
-/* الصفحة نفسها ممنوعة من السكرول: html وbody بارتفاع الشاشة بالظبط في وضع القراءة */
-html:has(#view-quran.reading),body:has(#view-quran.reading){height:100dvh;max-height:100dvh;overflow:hidden !important;
-  overscroll-behavior:none;padding-bottom:0 !important}
-#view-quran.reading{height:100dvh;max-height:100dvh;overflow:hidden;padding-bottom:0 !important}
-#view-quran.reading #readerView{height:calc(100dvh - 82px);max-height:calc(100dvh - 82px);padding-bottom:0 !important;overflow:hidden}
 
 /* ===== مطابقة مقاسات صفحة تنزيل: كتلة النص تاخد عرض الكارت، والرقم لازق تحت السطر =====
    أرقام تنزيل المرجعية: .page عرض 375px · font-size 19px · line-height 2.32em ·
