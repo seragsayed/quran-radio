@@ -256,3 +256,9 @@ body:has(.mini.show) .selbar{bottom:calc(var(--nav-h) + var(--mini-gap) + var(--
   border:1px solid var(--gold);background:var(--gold);color:#0b3f42;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .selbar .selx{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
   border:1px solid var(--line2);background:transparent;color:var(--muted);cursor:pointer}
+
+/* شريط اختيار الآية: مفيش قطع ولا سطرين على 390px */
+.selbar{gap:8px;padding:6px 8px 6px 12px}
+.selinfo{max-width:44vw}
+.selbar .selplay{white-space:nowrap;flex:0 0 auto}
+.selbar .selx{flex:0 0 auto}
