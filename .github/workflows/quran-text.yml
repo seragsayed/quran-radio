@@ -6,6 +6,14 @@ name: Quran text bundle
 #   3. the app painting all 604 pages from the bundle, diffed against it
 on:
   push:
+    paths:
+      - 'quran/**'
+      - 'scripts/**'
+      - 'verify/**'
+      - 'app.js'
+      - 'index.html'
+      - '*.css'
+      - '.github/workflows/quran-text.yml'
   workflow_dispatch:
 
 jobs:
