@@ -854,12 +854,12 @@ function paintCmpQuick(){
   var host = $("axCmpQuick");
   if(!host) return;
   var list = [
-    {s:1, a:1, label:"الفاتحة ١"},
+    {s:1, a:1, label:"الفاتحة 1"},
     {s:2, a:255, label:"آية الكرسي"},
-    {s:36, a:1, label:"يس ١"},
-    {s:55, a:1, label:"الرحمن ١"},
-    {s:67, a:1, label:"الملك ١"},
-    {s:112, a:1, label:"الإخلاص ١"}
+    {s:36, a:1, label:"يس 1"},
+    {s:55, a:1, label:"الرحمن 1"},
+    {s:67, a:1, label:"الملك 1"},
+    {s:112, a:1, label:"الإخلاص 1"}
   ];
   host.innerHTML = "";
   list.forEach(function(p){

@@ -179,12 +179,13 @@
       var fsW = maxNat > 0 ? 24 * (cw - 2) / maxNat : 24;   /* أكبر خط يملأ عرض الصفحة */
       var fsH = ch / (rows * LH);                            /* وأكبر خط يدخّل سطور الصفحة دي في ارتفاعها */
       var fs = Math.min(fsW, fsH);                           /* زي تنزيل: الخط بيتحسب لكل صفحة */
-      fs = Math.floor(fs * 4) / 4;
+      /* لو الارتفاع هو القيد بناخد الرقم بالظبط، عشان النسبة تطلع ٢٫٣٢ مش ٢٫٣٤ */
+      fs = (fsW <= fsH) ? Math.floor(fsW * 4) / 4 : Math.floor(fsH * 100) / 100;
       if (fs < 9) fs = 9;
       host.style.setProperty('--qsize', fs + 'px');
 
-      var pitch = fs * LH;                       /* إيقاع السطر بمقاس المطبوع بالحرف */
-      var pageH = H;                             /* مقاس صفحة موحّد: ١٫٦٢ × العرض، والفراغ الزايد تحت */
+      var pitch = ch / rows;                     /* الصفوف متوزّعة على ارتفاع الصفحة؛ ولو ده أقل من ٢٫٣٢×الخط الخط بيصغر فوق */
+      var pageH = H;                             /* مقاس صفحة موحّد ١٫٨٩ × العرض */
       pg.style.height = px(pageH);
       pg.style.gridTemplateRows = 'repeat(' + rows + ',' + px(pitch) + ')';
       pg.style.setProperty('--mpitch', px(pitch));
