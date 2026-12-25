@@ -381,3 +381,6 @@ html[data-dark] #qtext .num{
 }
 html[data-dark] #qtext .mhead{color:#0a5c61 !important;opacity:.95 !important}
 html[data-dark] #qtext .mpageno{color:#0a5c61 !important;opacity:1 !important}
+
+/* الوضع الليلي: ورقة المصحف تفضل كريمية والنص غامق (زي المطبوع) */
+html[data-dark] #qtext .mpage{background:#FBF7EA !important}
