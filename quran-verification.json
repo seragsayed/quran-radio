@@ -1,6 +1,6 @@
 {
  "schema": "quran-text-verification/1",
- "generated_at": "2026-12-25T00:27:15.475Z",
+ "generated_at": "2026-12-25T00:34:32.006Z",
  "app": {
   "live_url": "https://seragsayed.github.io/quran-radio/",
   "repo": "seragsayed/quran-radio",
@@ -50,8 +50,11 @@
   "ayahs_identical_to_qurancom": 6236,
   "ayahs_identical_to_qurancom_byte_for_byte": 6126,
   "ayahs_identical_to_qurancom_after_collapsing_one_leading_space": 110,
-  "ayahs_identical_to_tanzil_letters": 6234,
-  "ayahs_identical_to_tanzil_diacritics": 2717,
+  "ayahs_identical_to_pinned_tanzil_file_letters": 6236,
+  "ayahs_byte_identical_to_pinned_tanzil_file": 6126,
+  "ayahs_differing_from_pinned_tanzil_file_by_one_leading_space": 110,
+  "ayahs_identical_to_tanzil_as_served_by_alquran_cloud_letters": 6234,
+  "ayahs_identical_to_tanzil_as_served_by_alquran_cloud_diacritics": 2717,
   "word_count_differences_vs_tanzil": 3,
   "letter_level_differences_vs_tanzil": 2,
   "app_basmala_matches_1_1_both_sources": true,
@@ -65,11 +68,12 @@
     "12:41"
    ],
    "page": 240,
-   "type": "carrier glyph for the superscript alef",
+   "type": "carrier glyph for the superscript alef (against the alquran.cloud copy, not against Tanzil itself)",
    "app_text": "يَـٰصَـٰحِبَىِ ٱلسِّجْنِ",
-   "tanzil_text": "يَٰصَىٰحِبَىِ ٱلسِّجْنِ",
+   "alquran_cloud_text": "يَٰصَىٰحِبَىِ ٱلسِّجْنِ",
+   "pinned_tanzil_text": "same as the app",
    "detail": "Tanzil writes U+0649 ALEF MAKSURA as the carrier before U+0670 SUPERSCRIPT ALEF in صَاحِبَيِ; the app text carries the same superscript alef on U+0640 TATWEEL. Same consonants, same order, same reading.",
-   "corroboration": "KFGQPC QPC Hafs reads يَٰصَٰحِبَيِ (no carrier letter); quran-unicode and quran-uthmani-quran-academy editions also use the tatweel carrier. The app agrees with the KFG print text.",
+   "corroboration": "The pinned Tanzil v1.1 file downloaded from tanzil.net writes the tatweel carrier, exactly like the app. KFGQPC QPC Hafs reads يَٰصَٰحِبَيِ with no carrier letter, and quran-unicode and quran-uthmani-quran-academy use the tatweel carrier too. Only alquran.cloud's older copy carries the alef maksura.",
    "app_is_correct": true
   },
   {
@@ -83,8 +87,8 @@
     177,
     254
    ],
-   "type": "word segmentation only",
-   "detail": "Tanzil joins بَعْدَمَا as one token; the app text (and quran.com) writes بَعْدَ مَا as two tokens. Identical letters in identical order; no word is added, dropped or changed.",
+   "type": "word segmentation only (against the alquran.cloud copy, not against Tanzil itself)",
+   "detail": "The alquran.cloud copy joins بَعْدَمَا as one token; the app text, quran.com and the pinned Tanzil v1.1 file all write بَعْدَ مَا as two. Identical letters in identical order; no word is added, dropped or changed.",
    "app_is_correct": true
   }
  ],
