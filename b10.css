@@ -140,3 +140,13 @@ html[data-theme="teal"] .skn,html[data-theme="teal"] .skb i,html[data-theme="tea
 html[data-theme="teal"] .feat .stepchip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
 html[data-theme="teal"] .feat .stepchip.on{background:#c2ad78;border-color:#c2ad78;color:#0b3f42}
 #storyList .trow.cur{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+
+/* v85: زر الرجوع يتثبت على حرف الشاشة — قاعدة اللمس كانت بتحوّله relative فكان بيقعد جنب العنوان */
+.vhead .vback{position:absolute;inset-inline-start:0;top:0;inset-inline-end:auto}
+
+/* v85: أيقونات الرجوع SVG بدل الحرف «‹» — نفس الحجم في كل الثيمات */
+.vhead .vback svg,.v2-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vhead .vback{display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--fieldbg)}
+.dcard .dh span svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
+/* نص تنبيه قسم القصص كان بلون فاتح على خلفية كريمي — صعب يتقرأ */
+.snote{color:var(--text);opacity:.84}

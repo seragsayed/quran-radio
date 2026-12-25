@@ -210,6 +210,10 @@ function toAr(n){
   var d = "٠١٢٣٤٥٦٧٨٩";
   return String(n).replace(/[0-9]/g, function(c){ return d[Number(c)]; });
 }
+/* أرقام لاتينية للأوقات والعدادات: ٥ و٠ في خط Cairo نفس الشكل، فالتوقيت كان بيتقرأ غلط */
+function toEn(v){
+  return String(v == null ? "" : v).replace(/[٠-٩]/g, function(c){ return String("٠١٢٣٤٥٦٧٨٩".indexOf(c)); }).replace(/٫/g, ".");
+}
 function sleepRemain(){
   if(!S.sleepEnd) return 0;
   var r = S.sleepEnd - Date.now();
@@ -1290,7 +1294,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "84";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "85";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1600,7 +1604,7 @@ function storyById(id){
 function stClock(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
   var m = Math.floor(sec/60), s = Math.floor(sec%60);
-  return toAr(m) + ":" + (s < 10 ? "٠" : "") + toAr(s);
+  return m + ":" + (s < 10 ? "0" : "") + s;
 }
 function storyAudio(){
   if(stEl) return stEl;
@@ -1706,7 +1710,7 @@ function openStory(id, play){
     var d = document.createElement("div"); d.textContent = line; src.appendChild(d);
   });
   host.innerHTML = '<div class="shead"><div class="stitle">' + s.name + '</div>' +
-    '<div class="smeta">' + s.epithet + (s.duration ? ' · ' + s.duration : '') + '</div></div>';
+    '<div class="smeta">' + s.epithet + (s.duration ? ' · ' + toEn(s.duration) : '') + '</div></div>';
   host.appendChild(body);
   host.appendChild(src);
   host.setAttribute("data-story", s.id);
@@ -1781,13 +1785,13 @@ function stHeroRender(){
   var base = String(stCur).replace(/-\d+$/, "");
   var eps = storyEpisodes(base);
   var idx = eps.indexOf(stCur); if(idx < 0) idx = 0;
-  var epLine = eps.length > 1 ? ('الحلقة ' + toAr(idx+1) + ' من ' + toAr(eps.length)) : 'الحلقة ١';
+  var epLine = eps.length > 1 ? ('الحلقة ' + (idx+1) + ' من ' + eps.length) : 'الحلقة 1';
   var chips = "";
   if(eps.length > 1){
     chips = '<div class="steps">' + eps.map(function(eid, i){
       var e = storyById(eid) || {};
-      return '<button class="stepchip' + (eid === stCur ? ' on' : '') + '" data-ep="' + eid + '" aria-label="الحلقة ' + toAr(i+1) + '">' +
-        'الحلقة ' + toAr(i+1) + '<i>' + (e.duration || '—') + '</i></button>';
+      return '<button class="stepchip' + (eid === stCur ? ' on' : '') + '" data-ep="' + eid + '" aria-label="الحلقة ' + (i+1) + '">' +
+        'الحلقة ' + (i+1) + '<i>' + toEn(e.duration || '—') + '</i></button>';
     }).join('') + '</div>';
   }
   feat.innerHTML = '<section class="feat"><div class="gl"></div><div class="in">' +
@@ -1802,7 +1806,7 @@ function stHeroRender(){
       '<button class="stbtn" id="storyBack">↺ ١٠ ث</button>' +
       '<button class="stbtn" id="storyTxt">النص</button>' +
       '<button class="stbtn" id="storyFwd">١٠ ث ↻</button>' +
-      '<span id="storyDur">' + (s.duration || "—") + '</span></div>' +
+      '<span id="storyDur">' + toEn(s.duration || "—") + '</span></div>' +
     '</section>';
   var sp = $("storyPlay");
   if(sp) sp.addEventListener("click", stToggle);
@@ -1826,14 +1830,14 @@ function renderStories(){
   stHeroRender();
   var html = "";
   STORY_LIST.forEach(function(p, i){
-    var dur = p.duration || (storyById(p.first) || {}).duration || "";
+    var dur = toEn(p.duration || (storyById(p.first) || {}).duration || "");
     var sub = p.live
-      ? ('صوت · ' + (dur || "—") + (p.eps > 1 ? ' · ' + toAr(p.eps) + ' حلقات' : ''))
+      ? ('صوت · ' + (dur || "—") + (p.eps > 1 ? ' · ' + p.eps + ' حلقات' : ''))
       : (p.eps > 1 ? (toAr(p.eps) + ' حلقات · قريبًا') : 'قريبًا');
     html += '<div class="trow' + (p.live ? " on" : " soon") + '" data-story="' + p.id + '">' +
       '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
       '<div class="tt"><b>' + p.name + '</b><span>' + sub + '</span></div>' +
-      '<div class="td">' + toAr(i+1) + '</div></div>';
+      '<div class="td">' + (i+1) + '</div></div>';
   });
   list.innerHTML = html;
   Array.prototype.forEach.call(list.querySelectorAll("[data-story]"), function(el){
@@ -1895,7 +1899,7 @@ function renderHomeShelves(){
       el.className = "story";
       el.innerHTML = '<div class="gl"></div>' + (p.live ? '<div class="new">جديد</div>' : '') +
         '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
-        '<div class="tx"><b>' + p.name + '</b><span>' + (p.live ? 'صوت · ' + (p.duration || '—') : 'قريبًا') + '</span></div>';
+        '<div class="tx"><b>' + p.name + '</b><span>' + (p.live ? 'صوت · ' + toEn(p.duration || '—') : 'قريبًا') + '</span></div>';
       el.addEventListener("click", function(){
         showView("stories");
         if(p.live) setTimeout(function(){ openStory(p.id, true); }, 80);

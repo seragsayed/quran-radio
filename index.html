@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="./v7.css?v=75">
 <link rel="stylesheet" href="./v8.css?v=2">
 <link rel="stylesheet" href="./v9.css?v=3">
-<link rel="stylesheet" href="./b10.css?v=4">
+<link rel="stylesheet" href="./b10.css?v=5">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -78,8 +78,8 @@
     </div>
 
     <div class="duo">
-      <div class="dcard"><div class="dh"><b>مؤخرًا</b><span>‹</span></div><div id="homeRecent"></div></div>
-      <div class="dcard"><div class="dh"><b>المفضلة</b><span>‹</span></div><div id="homeFavs"></div></div>
+      <div class="dcard"><div class="dh"><b>مؤخرًا</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></div><div id="homeRecent"></div></div>
+      <div class="dcard"><div class="dh"><b>المفضلة</b><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span></div><div id="homeFavs"></div></div>
     </div>
 
     <div class="v2-tiles">
@@ -136,20 +136,20 @@
 
   <!-- ============ RECITERS ============ -->
   <div class="view" id="view-reciters">
-    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>رواد الإذاعة</b><span class="vsp"></span></div>
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b>رواد الإذاعة</b><span class="vsp"></span></div>
     <div class="rnote">نبذة عن كل قارئ وتلاواته — اضغط على الاسم تفتح التفاصيل.</div>
     <div id="reciterList"></div>
   </div>
 
   <!-- ============ RECITER DETAIL ============ -->
   <div class="view" id="view-reciter">
-    <div class="vhead"><button class="vback" id="reciterBack" aria-label="رجوع">‹</button><b id="reciterHead">رواد الإذاعة</b><span class="vsp"></span></div>
+    <div class="vhead"><button class="vback" id="reciterBack" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b id="reciterHead">رواد الإذاعة</b><span class="vsp"></span></div>
     <div id="reciterDetail"></div>
   </div>
 
   <!-- ============ STORIES ============ -->
   <div class="view" id="view-stories">
-    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>قصص الأنبياء</b><span class="vsp"></span></div>
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b>قصص الأنبياء</b><span class="vsp"></span></div>
     <div class="snote">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.2v.1M12 11v5"/></svg>
       <div>قصص الأنبياء بصوت هادي، من غير أي صور. النص من القرآن الكريم وماشي على تفسير معتمد، ومفيش تفاصيل من برّه.</div>
@@ -161,13 +161,13 @@
 
   <!-- ============ FAVORITES ============ -->
   <div class="view" id="view-favorites">
-    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>المفضلة</b><span class="vsp"></span></div>
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b>المفضلة</b><span class="vsp"></span></div>
     <div id="favList"></div>
   </div>
 
   <!-- ============ MORE ============ -->
   <div class="view" id="view-more">
-    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>المزيد</b><span class="vsp"></span></div>
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b>المزيد</b><span class="vsp"></span></div>
     <div class="morelist">
       <button data-view="adhkar">الأذكار<span>›</span></button>
       <button data-view="qibla">القبلة<span>›</span></button>
@@ -179,7 +179,7 @@
 
   <!-- ============ SEARCH ============ -->
   <div class="view" id="view-search">
-    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>البحث</b><span class="vsp"></span></div>
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><b>البحث</b><span class="vsp"></span></div>
     <div class="sbox2">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.4 20.4"/></svg>
       <input id="uniSearch" type="search" autocomplete="off" placeholder="اكتب اسم سورة، آية، قارئ، ذكر أو قصة…" aria-label="بحث موحّد">
@@ -349,7 +349,7 @@
   <!-- ============ ADHKAR ============ -->
   <div class="view" id="view-adhkar">
     <div class="v2-phead">
-      <button class="v2-back" data-view="home" aria-label="رجوع">‹</button>
+      <button class="v2-back" data-view="home" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <b>الأذكار</b>
       <span class="v2-cnt" id="adhkarChip">الصباح والمساء</span>
     </div>
@@ -517,6 +517,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=3"></script>
-<script src="./app.js?v=84"></script>
+<script src="./app.js?v=85"></script>
 </body>
 </html>
