@@ -320,7 +320,7 @@ body:has(#view-quran.reading) .nav{display:none}
 /* ===== المصحف: مفيش سكرول رأسي — الصفحة تتركّب في الشاشة والتقليب أفقي بس ===== */
 body:has(#view-quran.reading){overflow:hidden;overscroll-behavior:none}
 #view-quran.reading{overflow:hidden}
-#view-quran.reading #qtext{overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+#view-quran.reading #qtext{overflow:hidden;overscroll-behavior:none;touch-action:pinch-zoom}
 
 
 /* ===== تقليب ورق 3D — transform/opacity بس، وبيحترم prefers-reduced-motion ===== */
@@ -342,3 +342,13 @@ body:has(#view-quran.reading){overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion: reduce){
   #qtext .mpage{animation:none !important}
 }
+
+/* صفحة المصحف: مفيش سحب رأسي خالص — التقليب أفقي بس */
+#view-quran.reading #qtext{touch-action:none}
+#view-quran.reading #readerView{overscroll-behavior:none}
+
+/* الصفحة نفسها ممنوعة من السكرول: html وbody بارتفاع الشاشة بالظبط في وضع القراءة */
+html:has(#view-quran.reading),body:has(#view-quran.reading){height:100dvh;max-height:100dvh;overflow:hidden !important;
+  overscroll-behavior:none;padding-bottom:0 !important}
+#view-quran.reading{height:100dvh;max-height:100dvh;overflow:hidden;padding-bottom:0 !important}
+#view-quran.reading #readerView{height:calc(100dvh - 82px);max-height:calc(100dvh - 82px);padding-bottom:0 !important;overflow:hidden}
