@@ -13,16 +13,17 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<script>try{var _t=JSON.parse(localStorage.getItem("qr_v2")||"null");if(_t&&_t.theme)document.documentElement.setAttribute("data-theme",_t.theme==="navy"?"navy":"teal");}catch(e){}</script>
+<script>try{var _t=JSON.parse(localStorage.getItem("qr_v2")||"null");var _th=_t&&_t.theme;if(_th!=="teal"&&_th!=="navy"&&_th!=="green")_th="teal";document.documentElement.setAttribute("data-theme",_th);if(_th!=="teal")document.documentElement.setAttribute("data-dark","");}catch(e){}</script>
 <link rel="stylesheet" href="./styles.css?v=50">
 <link rel="stylesheet" href="./v2.css?v=1">
 <link rel="stylesheet" href="./v3.css?v=3">
 <link rel="stylesheet" href="./v4.css?v=4">
 <link rel="stylesheet" href="./v5.css?v=2">
 <link rel="stylesheet" href="./v6.css?v=2">
-<link rel="stylesheet" href="./v7.css?v=74">
-<link rel="stylesheet" href="./v8.css?v=1">
+<link rel="stylesheet" href="./v7.css?v=75">
+<link rel="stylesheet" href="./v8.css?v=2">
 <link rel="stylesheet" href="./v9.css?v=3">
+<link rel="stylesheet" href="./b10.css?v=1">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -65,6 +66,16 @@
         <div class="hlive"><i></i><span id="homeNowState">متوقف</span></div>
       </div>
     </section>
+
+    <button class="hsearch" id="homeSearchBtn" aria-label="بحث">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.4 20.4"/></svg>
+      <span>دوّر على سورة، آية، قارئ، ذكر أو قصة…</span>
+    </button>
+
+    <div class="contcard" id="contCard" style="display:none">
+      <div class="conthd"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4.6V9h4.4"/><path d="M12 8.4V12l2.6 1.6"/></svg><span>كمّل من حيث ما وقفت</span></div>
+      <div id="contRows"></div>
+    </div>
 
     <div class="duo">
       <div class="dcard"><div class="dh"><b>مؤخرًا</b><span>‹</span></div><div id="homeRecent"></div></div>
@@ -164,6 +175,26 @@
       <button data-view="stories">قصص الأنبياء<span>›</span></button>
       <button data-view="settings">الإعدادات<span>›</span></button>
     </div>
+  </div>
+
+  <!-- ============ SEARCH ============ -->
+  <div class="view" id="view-search">
+    <div class="vhead"><button class="vback" data-view="home" aria-label="رجوع">‹</button><b>البحث</b><span class="vsp"></span></div>
+    <div class="sbox2">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.4 20.4"/></svg>
+      <input id="uniSearch" type="search" autocomplete="off" placeholder="اكتب اسم سورة، آية، قارئ، ذكر أو قصة…" aria-label="بحث موحّد">
+      <button id="uniClear" aria-label="مسح البحث">×</button>
+    </div>
+    <div class="ufilters" id="uniFilters">
+      <button data-f="all" class="on">الكل</button>
+      <button data-f="surah">سور</button>
+      <button data-f="ayah">آيات</button>
+      <button data-f="adhkar">أذكار</button>
+      <button data-f="reciter">قرّاء</button>
+      <button data-f="station">إذاعات</button>
+      <button data-f="story">قصص</button>
+    </div>
+    <div id="uniResults" class="uresults"></div>
   </div>
 
   <!-- ============ RADIO ============ -->
@@ -422,6 +453,8 @@
   </div>
 </div>
 
+<button id="toTop" aria-label="أعلى الصفحة"><svg viewBox="0 0 24 24"><path d="M12 19V6"/><path d="M6.4 11.2 12 5.6l5.6 5.6"/></svg></button>
+
 <nav class="nav">
   <button data-view="home" aria-label="الرئيسية">
     <svg viewBox="0 0 24 24"><path d="M12 3.4 3.1 11.3h2.6v9.3h5.1v-5.3h2.4v5.3h5.1v-9.3h2.6z"/></svg>
@@ -468,6 +501,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=2"></script>
-<script src="./app.js?v=78"></script>
+<script src="./app.js?v=79"></script>
 </body>
 </html>

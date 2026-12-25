@@ -1,0 +1,92 @@
+/* b10 — دفعة 3: كمّل من حيث ما وقفت · زر أعلى الصفحة · بحث موحّد · ثيم أخضر/ذهبي */
+
+/* ================= ثيم أخضر وذهبي ================= */
+html[data-theme="green"]{
+  --accent-rgb:212,175,55;
+  --gold:#d4af37; --gold-soft:#efdda6;
+  --bg:#05170f; --bg2:#08211a; --card:#0b2b21; --card2:#0f3529;
+  --text:#f1f6ef; --muted:#8fae9d; --muted2:#5f8170;
+  --line:rgba(var(--accent-rgb),.22); --line2:rgba(255,255,255,.06);
+  --fieldbg:rgba(255,255,255,.05);
+  --accentsoft:rgba(var(--accent-rgb),.12); --accentsoft2:rgba(var(--accent-rgb),.2);
+  --glow1:#0e3f2c; --glow2:#07251b; --btn1:#134330; --btn2:#07211a;
+  --navbg:rgba(5,23,15,.97); --minibg:rgba(11,43,33,.97); --toastbg:#123a2b; --stickyg:rgba(5,23,15,.97);
+  --knob:#f2f6ee; --shadow:rgba(0,0,0,.9);
+}
+
+/* ================= شريط البحث في الرئيسية ================= */
+.hsearch{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;margin:0 0 12px;padding:0 14px;
+  border-radius:14px;border:1px solid var(--line);background:var(--fieldbg);color:var(--muted);
+  font:inherit;font-size:12.5px;cursor:pointer;text-align:start}
+.hsearch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;flex:0 0 auto;opacity:.85}
+.hsearch span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ================= كمّل من حيث ما وقفت ================= */
+.contcard{margin:0 0 14px;padding:11px 11px 3px;border-radius:18px;
+  border:1px solid var(--line);background:linear-gradient(180deg,var(--accentsoft2),var(--accentsoft))}
+.conthd{display:flex;align-items:center;gap:7px;margin:0 2px 9px;font-size:12px;font-weight:700;color:var(--gold-soft)}
+.conthd svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.9}
+.crow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0 0 8px;padding:7px 9px;
+  border-radius:13px;border:1px solid var(--line2);background:var(--card);color:var(--text);
+  font:inherit;cursor:pointer;text-align:start}
+.crow:active{transform:scale(.985)}
+.crow .cic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--accentsoft2);color:var(--gold-soft)}
+.crow .cic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.crow .ctxt{flex:1;min-width:0}
+.crow .ctxt b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .ctxt span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .cgo{flex:0 0 auto;color:var(--gold);font-size:15px;opacity:.8}
+
+/* ================= زر أعلى الصفحة ================= */
+#toTop{position:fixed;inset-inline-start:14px;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+  z-index:28;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);background:var(--minibg);color:var(--gold-soft);
+  box-shadow:0 10px 24px -14px var(--shadow);backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s,transform .18s,visibility .18s;cursor:pointer}
+#toTop.on{opacity:1;visibility:visible;transform:translateY(0)}
+body.minion #toTop{bottom:calc(var(--nav-h) + var(--mini-h) + 16px + env(safe-area-inset-bottom))}
+#toTop svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ================= البحث الموحّد ================= */
+.sbox2{display:flex;align-items:center;gap:8px;margin:0 2px 10px;padding:0 12px;height:46px;
+  border-radius:14px;border:1px solid var(--line);background:var(--fieldbg)}
+.sbox2 svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.7;flex:0 0 auto}
+.sbox2 input{flex:1;min-width:0;height:44px;border:0;background:none;color:var(--text);font:inherit;font-size:13px;outline:none}
+.sbox2 input::placeholder{color:var(--muted2)}
+.sbox2 #uniClear{width:30px;height:30px;flex:0 0 auto;border:0;border-radius:50%;background:var(--accentsoft2);
+  color:var(--gold-soft);font-size:16px;line-height:1;cursor:pointer;display:none}
+.sbox2 #uniClear.on{display:block}
+.ufilters{display:flex;flex-wrap:wrap;gap:6px;padding:0 2px 10px}
+.ufilters button{flex:0 0 auto;min-height:33px;padding:0 9px;border-radius:999px;border:1px solid var(--line);
+  background:var(--fieldbg);color:var(--muted);font:inherit;font-size:11px;cursor:pointer}
+.ufilters button.on{background:var(--accentsoft2);border-color:var(--gold);color:var(--gold-soft);font-weight:600}
+.ugrp{margin:0 2px 8px;font-size:11.5px;color:var(--gold-soft);display:flex;align-items:center;gap:8px}
+.ugrp:after{content:"";flex:1;height:1px;background:var(--line2)}
+.ures{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:52px;margin:0 0 7px;padding:9px 10px;
+  border-radius:13px;border:1px solid var(--line2);background:var(--card);color:var(--text);
+  font:inherit;cursor:pointer;text-align:start}
+.ures:active{transform:scale(.99)}
+.ures .uic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--accentsoft2);color:var(--gold-soft);font-size:11px;font-weight:700}
+.ures .uic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.ures .utx{flex:1;min-width:0}
+.ures .utx b{display:block;font-size:12.5px;font-weight:600}
+.ures .utx .usub{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.ures .utx .uayah{display:block;font-family:"Amiri Quran",serif;font-size:15px;line-height:1.9;
+  margin-top:4px;color:var(--text);word-break:break-word}
+.ures .utx mark{background:rgba(var(--accent-rgb),.34);color:inherit;border-radius:5px;padding:0 1px;box-shadow:inset 0 -2px 0 rgba(var(--accent-rgb),.55)}
+.ures .ugo{flex:0 0 auto;color:var(--gold);opacity:.75;font-size:15px;align-self:center}
+.uniempty{margin:18px 4px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.9}
+.unihint{margin:6px 4px 14px;font-size:11.5px;color:var(--muted2);line-height:1.9}
+.dhikr.flash{box-shadow:0 0 0 3px var(--gold),0 0 26px -4px var(--gold);background:var(--accentsoft)}
+
+/* ثيمات فردية: آخر زر لو فردي ياخد الصف كله */
+.themes .themebtn:last-child:nth-child(odd){grid-column:1/-1}
+html[data-dark] .mpageno{color:var(--muted2)}
+
+/* ألوان الكروت اللي كانت متثبتة على الكحلي */
+html[data-theme="green"] .hero{background:linear-gradient(180deg,#0c3324 0%,#07231a 55%,#061a13 100%)}
+html[data-theme="green"] .feat{background:linear-gradient(150deg,#10402d 0%,#0a2a1e 62%,#072016 100%)}
+html[data-dark] .mhead{color:var(--muted)}
+html[data-dark] .mlines.qcf .mpageno,html[data-dark] .mpageno{color:var(--muted2)}

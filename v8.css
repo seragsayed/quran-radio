@@ -29,8 +29,8 @@
   box-shadow:0 0 0 3px rgba(14,121,127,.14);display:block}
 
 /* ثيم كحلي */
-html[data-theme="navy"] .strow{background:var(--card);border-color:var(--line)}
-html[data-theme="navy"] .sttxt b{color:var(--text)}
-html[data-theme="navy"] .sttxt span{color:var(--muted)}
-html[data-theme="navy"] .stlive{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);color:var(--gold)}
-html[data-theme="navy"] .stlive i{background:var(--gold);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+html[data-dark] .strow{background:var(--card);border-color:var(--line)}
+html[data-dark] .sttxt b{color:var(--text)}
+html[data-dark] .sttxt span{color:var(--muted)}
+html[data-dark] .stlive{background:rgba(var(--accent-rgb),.12);border-color:rgba(var(--accent-rgb),.35);color:var(--gold)}
+html[data-dark] .stlive i{background:var(--gold);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}

@@ -60,13 +60,13 @@ body:has(.mini.show) .qbar.fixedbar{bottom:calc(var(--nav-h) + var(--mini-gap) +
   letter-spacing:.06em}
 
 /* ثيم كحلي: نفس الشكل بألوانه الأصلية */
-html[data-theme="navy"] .qbar.fixedbar{background:var(--card);border-color:var(--line)}
-html[data-theme="navy"] .qbar.fixedbar::after{background:var(--card)}
-html[data-theme="navy"] .mpage{color:var(--text)}
-html[data-theme="navy"] .mpage .ayah.cur{background:rgba(var(--accent-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.45)}
-html[data-theme="navy"] .mpage .ayah .num{color:var(--gold);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.10)}
-html[data-theme="navy"] .msurah{color:var(--gold);border-color:rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.06)}
-html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
+html[data-dark] .qbar.fixedbar{background:var(--card);border-color:var(--line)}
+html[data-dark] .qbar.fixedbar::after{background:var(--card)}
+html[data-dark] .mpage{color:var(--text)}
+html[data-dark] .mpage .ayah.cur{background:rgba(var(--accent-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.45)}
+html[data-dark] .mpage .ayah .num{color:var(--gold);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.10)}
+html[data-dark] .msurah{color:var(--gold);border-color:rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.06)}
+html[data-dark] .mbasm{color:var(--gold-soft)}
 
 
 /* ===== تخطيط سطور المصحف (١٥ سطر) ===== */
