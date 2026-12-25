@@ -288,7 +288,9 @@ function surahNo(){ return S.reciterSurah || 1; }
 function surahFile(n){ return currentStation().base + ("00"+n).slice(-3) + ".mp3"; }
 /* Arabic-Indic digits for every number the user reads in the UI */
 function arNum(n){
-  return String(n).replace(/[0-9]/g, function(d){ return "٠١٢٣٤٥٦٧٨٩"[Number(d)]; });
+  /* v101: أرقام لاتينية — نفس قاعدة الأوقات والعدادات (٥ و٠ في خط Cairo بيتشابهوا).
+     أرقام المصحف نفسها جاية من خط QCF، مش من هنا. */
+  return String(n == null ? "" : n);
 }
 function surahMeta(n){
   if(surahList) for(var i=0;i<surahList.length;i++) if(surahList[i].number === n) return surahList[i];
@@ -296,7 +298,7 @@ function surahMeta(n){
 }
 function surahName(n){
   var m = surahMeta(n);
-  return m ? m.name : "سورة "+toAr(n);
+  return m ? m.name : "سورة "+n;
 }
 function fmtTime(sec){
   if(!isFinite(sec) || sec < 0) sec = 0;
@@ -1474,7 +1476,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "100";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "102";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -3535,7 +3537,7 @@ function runSearch(){
       var skQ = skelAr(nq);
       var addAyah = function(it){
         seen[it.s + ":" + it.a] = 1; n++;
-        h += uniRes("ayah", "آية", "سورة " + surahName(it.s) + " — الآية " + arNum(it.a),
+        h += uniRes("ayah", "آية", surahName(it.s) + " — الآية " + arNum(it.a),
           "افتح الموضع في المصحف", "", 'data-s="' + it.s + '" data-a="' + it.a + '"',
           markWords(it.raw, qWords, skQ));
       };
