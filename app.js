@@ -760,7 +760,11 @@ function qSegSet(v){
   if(si) si.setAttribute("placeholder", qSeg === "juz" ? "بحث برقم الجزء أو اسم السورة" : "بحث باسم السورة");
   if(qSeg === "juz") juzLoad();
   renderSurahList();
-  var lv = $("surahListView"); if(lv && lv.scrollIntoView) lv.scrollIntoView({block:"start"});
+  var segEl = $("qSeg");
+  if(segEl){
+    var top = segEl.getBoundingClientRect().top + (window.pageYOffset || 0) - 8;
+    window.scrollTo(0, top < 0 ? 0 : top);
+  }
 }
 /* تشغيل التلاوة من الفهرس: يفتح السورة وبعدين يبدأ من الآية المطلوبة */
 function qPlayFrom(s, a){
@@ -810,6 +814,13 @@ function renderSurahList(){
     '</div>';
   });
   host.innerHTML = html || '<div class="empty">مفيش نتائج</div>';
+  var rail = $("qRail");
+  if(rail){
+    var marks = (qSeg === "juz") ? [1,5,10,15,20,25,30] : [1,10,20,30,40,50,60,70,80,90,100,114];
+    rail.innerHTML = marks.map(function(m){
+      return '<button data-jump="' + m + '" aria-label="اذهب إلى ' + m + '">' + m + '</button>';
+    }).join("");
+  }
 }
 /* أحداث الفهرس — مرة واحدة، تفويض على العناصر */
 (function(){
@@ -817,6 +828,13 @@ function renderSurahList(){
   if(seg) seg.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("[data-qseg]") : null;
     if(b) qSegSet(b.getAttribute("data-qseg"));
+  });
+  var railEl = $("qRail");
+  if(railEl) railEl.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-jump]") : null;
+    if(!b) return;
+    var card = document.querySelector('.qcard[data-k="' + b.getAttribute("data-jump") + '"]');
+    if(card && card.scrollIntoView) card.scrollIntoView({behavior:"smooth", block:"center"});
   });
   var host = $("surahList");
   if(host) host.addEventListener("click", function(e){
@@ -1408,7 +1426,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "90";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "91";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
