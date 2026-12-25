@@ -4,9 +4,8 @@
    ============================================================================ */
 
 /* صف الأقسام: الأربعة بنفس حجمهم، والخامس بيتسحب عليه */
-.v2-tiles{grid-auto-flow:column;grid-auto-columns:calc((100% - 24px) / 4);
-  grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;
-  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.v2-tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;
+  gap:8px;overflow:visible;padding-bottom:2px}
 .v2-tiles::-webkit-scrollbar{display:none}
 .v2-tiles .v2-t{scroll-snap-align:start}
 .v2-tiles .i5 svg{stroke:#0e797f;fill:none}

@@ -2152,6 +2152,11 @@ function frameVariant(){
 }
 function applyFrame(pg){
   if(!pg) return;
+  if(pg.getAttribute("data-noframe") === "1"){
+    var of = pg.querySelector(".mframe"); if(of) of.remove();
+    pg.classList.remove("framed");
+    return;
+  }
   var v = frameVariant();
   pg.setAttribute("data-frame", v);
   var old = pg.querySelector(".mframe"); if(old) old.remove();
@@ -2207,6 +2212,11 @@ function sizePage(host){
     pg.style.marginRight = "auto";
   }
   applyFrame(pg);
+  var pcs = getComputedStyle(pg);
+  var padT = parseFloat(pcs.paddingTop)||0, padB = parseFloat(pcs.paddingBottom)||0;
+  var innerH = (pg.clientHeight - padT - padB);
+  var pitch = Math.max(12, innerH / 15);            /* شبكة 15 سطر مطبوعة */
+  pg.style.setProperty("--mpitch", (Math.round(pitch*100)/100) + "px");
   fitLines();
   evenBands(host);
 }
@@ -2222,6 +2232,22 @@ function qcfFontFace(name){
   st.textContent = '@font-face{font-family:"' + name + '";src:url("fonts/qcf/' + file + '") format("woff2");font-display:block;}';
   document.head.appendChild(st);
 }
+var JUZ_STARTS = null;
+function loadJuz(cb){
+  if(JUZ_STARTS) return cb(JUZ_STARTS);
+  fetch("quran/juz.json").then(function(r){ return r.json(); }).then(function(j){
+    JUZ_STARTS = j; cb(j);
+  }).catch(function(){ cb(null); });
+}
+function juzOf(surah, ayah){
+  if(!JUZ_STARTS) return 1;
+  var best = 1;
+  for(var i=0;i<JUZ_STARTS.length;i++){
+    var j = JUZ_STARTS[i];
+    if(j.surah < surah || (j.surah === surah && j.ayah <= ayah)) best = j.juz;
+  }
+  return best;
+}
 function paintQcf(d, n){
   var host = $("qtext");
   var lines = d.lines || [];
@@ -2229,12 +2255,37 @@ function paintQcf(d, n){
   lines.forEach(function(ln){ ln.words.forEach(function(w){ used[w.font] = 1; }); });
   var usedNames = Object.keys(used);
   usedNames.forEach(qcfFontFace);
-  var html = '<div class="mpage mlines qcf" style="grid-template-rows:repeat(' + lines.length + ',1fr)">';
+
+  /* أول آية في الصفحة: منها نعرف الجزء واسم السورة */
+  var firstKey = null;
+  for(var li=0; li<lines.length && !firstKey; li++){
+    for(var wi=0; wi<lines[li].words.length; wi++){
+      if(lines[li].words[wi].verse_key){ firstKey = lines[li].words[wi].verse_key; break; }
+    }
+  }
+  var sNo = firstKey ? parseInt(firstKey.split(":")[0],10) : ((d.surahs && d.surahs[0] && d.surahs[0].id) || 1);
+  var sAyah = firstKey ? parseInt(firstKey.split(":")[1],10) : 1;
+  var jz = juzOf(sNo, sAyah);
+  var sm = surahMeta(sNo) || {name: ""};
+
+  var html = '<div class="mhead"><span class="mjuz">الجزء ' + arNum(jz) + '</span>'
+           + '<span class="msep"></span>'
+           + '<span class="msname">' + escHtml(sm.name || "") + '</span></div>';
+  html += '<div class="mpage mlines qcf" data-noframe="1" data-nlines="' + lines.length + '" style="grid-template-rows:repeat(15,var(--mpitch,34px))">';
   lines.forEach(function(ln){
     var isLast = ln.line === lines.length;
+    var isBand = ln.words.length === 1 && ln.words[0].type === "surah_header";
     var hdr = ln.words.length === 1 && (ln.words[0].type === "surah_header" || ln.words[0].type === "bismillah");
-    html += '<div class="mline' + (isLast ? " end" : "") + (hdr ? " hdr" : "") + '" data-ln="' + ln.line + '">';
-    var run = "", runFont = null, buf = "";
+    html += '<div class="mline' + (isLast ? " end" : "") + (hdr ? " hdr" : "") + (isBand ? " band" : "") + '" data-ln="' + ln.line + '">';
+    if(isBand){
+      var bNo = ln.words[0].sura || sNo;
+      var bm = surahMeta(bNo) || sm;
+      html += '<span class="mband2"><i class="bmd">' + medallionSVG("a", 40) + '</i>'
+            + '<b class="bnm">سورة ' + escHtml(bm.name || "") + '</b>'
+            + '<i class="bmd">' + medallionSVG("a", 40) + '</i></span></div>';
+      return;
+    }
+    var runFont = null, buf = "";
     ln.words.forEach(function(w){
       if(w.type === "end"){
         if(buf){ html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>"; buf = ""; }
@@ -2250,25 +2301,18 @@ function paintQcf(d, n){
     if(buf) html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>";
     html += "</div>";
   });
-  html += '</div><div class="mpageno">صفحة ' + arNum(n) + "</div>";
+  html += '</div><div class="mpageno">' + arNum(n) + "</div>";
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost", "qcfhost");
   document.getElementById("view-quran").classList.add("reading");
+  loadJuz(function(){ var el = host.querySelector(".mjuz"); if(el) el.textContent = "الجزء " + arNum(jzOf(sNo, sAyah)); });
   sizePage(host);
   var waits = usedNames.map(function(fn){
     try { return document.fonts.load('16px "' + fn + '"', '\u0627'); } catch(e){ return Promise.resolve(); }
   });
-  Promise.all(waits).then(function(){
-    if(!document.fonts) return;
-    return document.fonts.ready;
-  }).then(function(){ sizePage(host); });
+  Promise.all(waits).then(function(){ if(document.fonts) return document.fonts.ready; })
+    .then(function(){ sizePage(host); });
   setTimeout(function(){ sizePage(host); }, 400);
-  if(!window.__lineResize){
-    window.__lineResize = true;
-    window.addEventListener("resize", function(){
-      var h = $("qtext"); if(h && h.querySelector(".mpage.mlines")) sizePage(h);
-    });
-  }
   $$("#qtext .mline").forEach(function(el){
     el.addEventListener("click", function(ev){ ev.stopPropagation(); userLetGo(); });
   });
@@ -2388,6 +2432,12 @@ function fitLines(){
       host.style.setProperty("--qsize", mid + "px");
       if(fitsAt(rows, mid)){ best = mid; lo = mid; } else { hi = mid; }
     }
+  }
+  var pg = host.querySelector(".mpage.mlines");
+  var pitch = pg ? parseFloat(pg.style.getPropertyValue("--mpitch")) : 0;
+  if(pitch > 0){
+    var maxByPitch = Math.floor((pitch * 0.94 / 1.38) * 2) / 2;   /* ارتفاع السطر لازم يفضل جوّه الخانة */
+    if(best > maxByPitch) best = maxByPitch;
   }
   best = Math.max(10, Math.floor(best * 2) / 2);
   host.style.setProperty("--qsize", best + "px");
