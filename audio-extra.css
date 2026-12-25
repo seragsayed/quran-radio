@@ -1,0 +1,147 @@
+/* =========================================================================
+   المحتوى الصوتي — تنسيقات الملف الإضافي audio-extra.js
+   بيستخدم متغيرات الثيم نفسها (--gold, --card, --line…) عشان يفضل ماشي
+   مع كل الثيمات من غير ما نكرر ألوان.
+   ========================================================================= */
+
+/* ---- شريط المداخل في صفحة الإذاعات ---- */
+.ax-nav{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.ax-nav button{flex:1 1 30%;min-width:104px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--card2),var(--card));
+  color:var(--text);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;position:relative;padding:6px 8px}
+.ax-nav button:active{transform:scale(.985)}
+.ax-nav button .n{font-size:10px;color:var(--muted2);font-weight:400}
+.ax-nav .badge{position:absolute;top:-6px;inset-inline-start:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524;font-size:10.5px;font-weight:700;
+  display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.8)}
+.ax-nav .badge[hidden]{display:none}
+
+/* ---- ملاحظة تعريفية ---- */
+.ax-note{display:flex;gap:8px;padding:10px 12px;border-radius:14px;font-size:11px;line-height:1.75;color:var(--muted);
+  background:var(--accentsoft);border:1px solid var(--line);margin-bottom:12px}
+
+/* ---- شرائح سريعة ---- */
+.ax-quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.ax-quick .chip{font-size:11.5px;padding:9px 12px}
+#axSleepRow .chip.sel{background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524;border-color:transparent;font-weight:700}
+.ax-sleeplbl{font-size:10.5px;color:var(--muted);text-align:center;margin:8px 0 6px}
+.ax-sleeplbl span{color:var(--muted2)}
+
+/* ---- بحث القُرّاء ---- */
+.ax-sbox{display:flex;align-items:center;gap:8px;background:var(--fieldbg);border:1px solid var(--line2);
+  border-radius:14px;padding:0 12px;margin-bottom:12px;min-height:46px}
+.ax-sbox input{flex:1;background:none;border:0;outline:0;color:var(--text);font-family:inherit;font-size:13px;min-height:44px}
+.ax-sbox button{background:none;border:0;color:var(--muted);font-size:19px;line-height:1;cursor:pointer;padding:8px}
+.ax-sbox button[hidden]{display:none}
+
+/* ---- بطاقة قارئ ---- */
+.ax-rec{display:flex;align-items:center;gap:11px;padding:11px 12px;margin-bottom:8px;border-radius:16px;
+  background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2);cursor:pointer}
+.ax-rec.on{border-color:rgba(var(--accent-rgb),.45);background:linear-gradient(180deg,var(--accentsoft2),var(--accentsoft))}
+.ax-rp{width:44px;height:44px;border-radius:13px;overflow:hidden;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--accentsoft);border:1px solid var(--line);color:var(--gold-soft);font-size:17px}
+.ax-rp img{width:100%;height:100%;object-fit:cover}
+.ax-rm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ax-rm b{font-size:13px;font-weight:700}
+.ax-rm span{font-size:10.5px;color:var(--muted2)}
+.ax-chev{color:var(--muted2);font-size:12px;transition:transform .2s}
+.ax-rec.on .ax-chev{transform:rotate(-90deg)}
+
+/* ---- لوحة القارئ (اختيار السورة) ---- */
+.ax-panel{padding:2px 12px 12px;margin:-4px 0 10px;border:1px solid var(--line2);border-top:0;
+  border-radius:0 0 16px 16px;background:var(--card)}
+.ax-panel[hidden]{display:none}
+.ax-row{display:flex;gap:8px;align-items:center;margin-bottom:9px}
+.ax-ssel{flex:1;min-height:44px;background:var(--fieldbg);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:9px 10px;font-family:inherit;font-size:12.5px}
+.ax-qacts{display:flex;gap:8px;flex-wrap:wrap}
+.ax-btn{flex:1;min-height:44px;border:0;border-radius:12px;padding:0 14px;font-family:inherit;font-size:12.5px;font-weight:700;
+  cursor:pointer;background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524}
+.ax-btn:active{transform:scale(.985)}
+.ax-btn.ghost{background:var(--fieldbg);border:1px solid var(--line);color:var(--text);font-weight:600}
+.ax-btn[hidden]{display:none}
+
+/* ---- زر الإضافة السريع (بيتحقن في صفوف التطبيق) ---- */
+.ax-add{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:var(--fieldbg);border:1px solid var(--line);color:var(--gold-soft);font-size:16px;line-height:1;
+  cursor:pointer;padding:0;margin-inline-start:4px}
+.ax-add:active{transform:scale(.94)}
+.ax-add.done{background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524;border-color:transparent}
+
+/* ---- شريط المشغل العائم (بيظهر بس لما الصوت بتاع القائمة شغال) ---- */
+.ax-mini{position:fixed;inset-inline:0;bottom:calc(var(--nav-h) + var(--mini-gap,8px));z-index:30;display:none;
+  align-items:center;gap:10px;padding:8px 14px;min-height:var(--mini-h,58px);background:var(--card);
+  color:var(--text);border-top:1px solid var(--line);backdrop-filter:blur(14px);
+  box-shadow:0 -12px 26px -22px var(--shadow)}
+.ax-mini.show{display:flex}
+.ax-mini .ax-mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;cursor:pointer}
+.ax-mini .ax-mt b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-mini .ax-mt span{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-mini .ax-mb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--fieldbg);
+  color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;padding:0}
+.ax-mini .ax-mb svg{width:14px;height:14px;fill:currentColor}
+.ax-mini .ax-mb.play{background:linear-gradient(160deg,#e8cd94,var(--gold));border-color:transparent;color:#0b1524}
+.ax-mini .ax-mb.play svg{margin-right:-2px}
+.ax-mini .ax-prog{position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--line2)}
+.ax-mini .ax-prog i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* ---- مشغل القائمة الكامل ---- */
+.ax-now{display:flex;flex-direction:column;gap:10px}
+.ax-now .ax-nh{display:flex;align-items:center;gap:10px}
+.ax-now .ax-nh .ax-rp{width:48px;height:48px}
+.ax-now .ax-nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ax-now .ax-nt b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-now .ax-nt span{font-size:10.5px;color:var(--muted2)}
+.ax-now .ax-nctl{display:flex;gap:8px;align-items:center}
+.ax-now .ax-nctl .ax-mb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--fieldbg);
+  color:var(--gold-soft);display:grid;place-items:center;cursor:pointer;padding:0}
+.ax-now .ax-nctl .ax-mb svg{width:16px;height:16px;fill:currentColor}
+.ax-now .ax-nctl .ax-mb.play{width:52px;height:52px;background:linear-gradient(160deg,#e8cd94,var(--gold));border-color:transparent;color:#0b1524}
+.ax-now .ax-nctl .ax-mb.play svg{width:18px;height:18px;margin-right:-2px}
+.ax-now .ax-times{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ax-bar{position:relative;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.ax-bar i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:linear-gradient(90deg,#e8cd94,var(--gold))}
+.ax-bar.live{background:rgba(var(--accent-rgb),.16)}
+.ax-bar.live i{width:100%;opacity:.5}
+.ax-empty{font-size:11.5px;color:var(--muted2);text-align:center;padding:14px 6px;line-height:1.8}
+
+/* ---- صفوف قائمة الانتظار ---- */
+.ax-qrow{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--line2)}
+.ax-qrow:last-child{border-bottom:none}
+.ax-qrow .ax-qi{width:22px;text-align:center;font-size:10.5px;color:var(--muted2);font-variant-numeric:tabular-nums}
+.ax-qrow .ax-qt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;cursor:pointer}
+.ax-qrow .ax-qt b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ax-qrow .ax-qt span{font-size:9.5px;color:var(--muted2)}
+.ax-qrow.cur .ax-qt b{color:var(--gold-soft)}
+.ax-qrow .ax-x{background:none;border:0;color:var(--muted2);font-size:16px;cursor:pointer;padding:6px 4px;line-height:1}
+.ax-qrow .ax-mv{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:6px 3px;line-height:1}
+
+/* ---- المقارنة ---- */
+.ax-cmp-picks{display:flex;gap:8px;margin-bottom:10px}
+.ax-cmp-picks select{flex:1;min-height:44px;background:var(--fieldbg);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:9px 10px;font-family:inherit;font-size:12.5px}
+.ax-verse{margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:var(--accentsoft);
+  border:1px solid var(--line);font-family:"Amiri Quran",serif;font-size:17px;line-height:2.15;color:var(--text);text-align:right}
+.ax-verse[hidden]{display:none}
+.ax-verse .ax-ref{display:block;margin-top:8px;font-family:"Cairo",sans-serif;font-size:10.5px;color:var(--muted2)}
+.ax-cmp-list{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.ax-cmp-row{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:13px;
+  background:var(--fieldbg);border:1px solid var(--line2)}
+.ax-cmp-row.on{border-color:rgba(var(--accent-rgb),.45);background:var(--accentsoft)}
+.ax-cmp-row .ax-cn{flex:1;min-width:0;font-size:12.5px}
+.ax-cmp-row .ax-ck{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--card);
+  color:var(--gold);display:grid;place-items:center;font-size:13px;cursor:pointer;padding:0}
+.ax-cmp-row.on .ax-ck{background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524;border-color:transparent}
+.ax-cmp-row .ax-cp{width:34px;height:34px;border-radius:50%;border:0;background:linear-gradient(160deg,#e8cd94,var(--gold));
+  color:#0b1524;display:grid;place-items:center;cursor:pointer;padding:0}
+.ax-cmp-row .ax-cp svg{width:12px;height:12px;fill:currentColor;margin-right:-1px}
+
+/* ---- المؤقت الذكي والسرعة (بيتحقنوا جوه كارت المشغل) ---- */
+.ax-sleepnote{font-size:11.5px;color:var(--gold-soft);min-height:16px;text-align:center;margin-top:4px}
+.ax-sleepnote b{color:var(--text)}
+
+/* على شاشات ضيقة جدًا */
+@media (max-width:340px){
+  .ax-nav button{flex:1 1 100%}
+  .ax-cmp-row .ax-cn{font-size:11.5px}
+}

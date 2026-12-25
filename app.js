@@ -4220,4 +4220,21 @@ setTimeout(function(){
   var b4 = $("tafNext"); if(b4) b4.addEventListener("click", function(){ tafStep(1); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && panel.style.display !== "none") tafClose(); });
 })();
-})();})();
+})();
+/* =========================================================================
+   جسر المحتوى الصوتي (audio-extra.js) — أقل سطور ربط ممكنة.
+   الملف الخارجي بيقرا من هنا بس، ومفيش أي تغيير في سلوك التطبيق نفسه.
+   ========================================================================= */
+window.QRA = {
+  audio: audio, qAudio: qAudio, state: S, save: save,
+  toast: toast, toAr: toAr, arNum: arNum, fmtTime: fmtTime,
+  showView: showView, stations: function(){ return STATIONS; },
+  surahNo: surahNo, surahFile: surahFile, surahName: surahName,
+  stopRadio: stopRadio,
+  stopQuran: function(){ try{ stopQuranAudio(); }catch(e){} },
+  stopStory: function(){ try{ if(stEl && !stEl.paused) plPause("story"); }catch(e){} },
+  storyAudio: storyAudio, msHandlers: msHandlers,
+  cancelSleep: function(){ try{ sleepCancel(true); }catch(e){} },
+  rate: function(r){ S.rate = r; save(); try{ applyRate(); }catch(e){} }
+};
+})();
