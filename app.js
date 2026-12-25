@@ -296,6 +296,11 @@ function surahMeta(n){
   if(surahList) for(var i=0;i<surahList.length;i++) if(surahList[i].number === n) return surahList[i];
   return null;
 }
+function surahTitle(n){
+  var nm = surahName(n);
+  if(!nm) return "سورة " + n;
+  return nm.indexOf("سورة") === 0 ? nm : "سورة " + nm;
+}
 function surahName(n){
   var m = surahMeta(n);
   return m ? m.name : "سورة "+n;
@@ -1480,7 +1485,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "107";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "108";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1668,13 +1673,18 @@ function msSet(kind){
     }
     md = {title: nm, artist: sub, album: "قصص الأنبياء", artwork: MS_ART};
   } else if(kind === "ayah" && curSurah){
-    md = {title: "سورة " + curSurah.name, artist: reciter().name, album: "القرآن الكريم", artwork: MS_ART};
+    md = {title: surahTitle(curSurah.number || curSurah.name), artist: reciter().name, album: "القرآن الكريم", artwork: MS_ART};
   } else if(isReciter()){
-    md = {title: surahName(surahNo()), artist: currentStation().name, album: "القرآن الكريم", artwork: MS_ART};
+    md = {title: surahTitle(surahNo()), artist: currentStation().name, album: "القرآن الكريم", artwork: MS_ART};
   } else {
     md = {title: currentStation().name, artist: "بث مباشر", album: "القرآن الكريم", artwork: MS_ART};
   }
   try{ navigator.mediaSession.metadata = new MediaMetadata(md); }catch(e){}
+  if(!surahList && (kind === "ayah" || isReciter())){
+    /* أسماء السور لسه بتتحمّل — نعيد المحاولة بعد التحميل عشان ما نكتبش «سورة 4» */
+    ensureSurahList();
+    setTimeout(function(){ try{ msSet(kind); }catch(e){} }, 900);
+  }
 }
 function msState(s){
   if(!("mediaSession" in navigator)) return;
@@ -1910,6 +1920,55 @@ function plResumePrev(kind){
     PL.active = prev.kind;
   } finally { PL.busy = false; }
 }
+/* ===== استمرارية الموضع: iOS بيفرّغ الصوت لما التطبيق يروح للخلفية ===== */
+var PLS_KEY = "qr_resume_v1";
+function plSrcId(kind){
+  try{
+    if(kind === "story") return String(stCur || "");
+    if(kind === "quran"){ var a = curAyahs[playIdx]; return a ? (a.surah + ":" + a.numberInSurah) : ""; }
+    return String(S.station || "");
+  }catch(e){ return ""; }
+}
+function plSavePos(){
+  try{
+    var k = plPlayingKind();
+    if(!k) return;
+    var el = plEl(k); if(!el) return;
+    var t = el.currentTime || 0;
+    if(!(t > 1)) return;
+    localStorage.setItem(PLS_KEY, JSON.stringify({kind:k, src:plSrcId(k), t:t, at:Date.now()}));
+  }catch(e){}
+}
+setInterval(function(){ if(plPlayingKind()) plSavePos(); }, 3000);
+["pause","pagehide"].forEach(function(ev){
+  document.addEventListener(ev, plSavePos, {passive:true});
+});
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "hidden") plSavePos(); });
+function plRestore(){
+  try{
+    var d = JSON.parse(localStorage.getItem(PLS_KEY) || "null");
+    if(!d || !d.src || !(d.t > 1)) return;
+    if(Date.now() - d.at > 12 * 3600 * 1000) return;
+    if(d.kind === "story"){
+      var a = storyAudio(); if(!a) return;
+      if(!a.getAttribute("src")){ stCur = d.src; var s = stPlayable(); if(!s) return; a.preload = "metadata"; a.src = s.audio; a.load(); }
+      var setT = function(){ try{ if(isFinite(a.duration) && d.t < a.duration) a.currentTime = d.t; }catch(e){} msSet("story"); msPosition(); };
+      a.addEventListener("loadedmetadata", setT, {once:true});
+      a.addEventListener("canplay", setT, {once:true});
+      a.addEventListener("canplaythrough", setT, {once:true});
+      if(a.readyState >= 1) setT();
+      setTimeout(setT, 700); setTimeout(setT, 1800);
+    } else if(d.kind === "radio"){
+      var r = plEl("radio"); if(!r) return;
+      if(d.src && d.src === String(S.station || "") && isReciter()){
+        if(!r.getAttribute("src")){ try{ r.preload = "metadata"; r.src = surahFile(surahNo()); r.load(); }catch(e){} }
+        var setR = function(){ try{ if(isFinite(r.duration) && d.t < r.duration) r.currentTime = d.t; }catch(e){} msSet(); msPosition(); };
+        if(r.readyState >= 1) setR(); else r.addEventListener("loadedmetadata", setR, {once:true});
+      }
+    }
+  }catch(e){}
+}
+
 function plPause(kind){
   var el = plEl(kind); if(!el) return;
   PL.userPause = kind;
@@ -3847,6 +3906,7 @@ renderStats();
 renderContinue();
 msHandlers();
 (function msBindAll(){ try{ msBind(qAudio); msBind(audio); }catch(e){} })();
+setTimeout(function(){ try{ plRestore(); }catch(e){} }, 1200);
 (function plWireRadio(){
   try{
     audio.addEventListener("playing", function(){ plNote("radio"); });
