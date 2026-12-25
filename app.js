@@ -2568,14 +2568,14 @@ var PAGE_STARTS = null, pageNo = 1, surahAyahCache = {};
 function loadPageData(cb){
   if(PAGE_STARTS) return cb();
   try{
-    var c = JSON.parse(localStorage.getItem("qr_pages_v1")||"null");
+    var c = JSON.parse(localStorage.getItem("qr_pages_v2")||"null");
     if(c && c.length === 604) PAGE_STARTS = c;
   }catch(e){}
   if(PAGE_STARTS) return cb();
   fetch("quran/pages.json").then(function(r){ return r.json(); }).then(function(j){
     if(!j || !j.starts || j.starts.length !== 604) throw new Error("bad");
     PAGE_STARTS = j.starts;
-    try{ localStorage.setItem("qr_pages_v1", JSON.stringify(PAGE_STARTS)); }catch(e){}
+    try{ localStorage.setItem("qr_pages_v2", JSON.stringify(PAGE_STARTS)); }catch(e){}
     cb();
   }).catch(function(){ toast("تعذّر تحميل بيانات صفحات المصحف"); });
 }
