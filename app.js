@@ -770,9 +770,20 @@ window.addEventListener("keydown", function(e){
 });
 
 function highlight(i){
-  $$("#qtext .ayah").forEach(function(el){ el.classList.remove("cur"); });
-  var el = $("ay-"+i);
-  if(el){ el.classList.add("cur"); }
+  var host = $("qtext");
+  if(host){
+    var olds = host.querySelectorAll(".cur");
+    for(var k=0;k<olds.length;k++) olds[k].classList.remove("cur");
+  }
+  var el = null;
+  var a = (curAyahs && curAyahs[i]) ? curAyahs[i] : null;
+  if(host && a){
+    var key = a.surah + ":" + a.numberInSurah;
+    var marks = host.querySelectorAll('[data-ayah="' + key + '"]');
+    for(var m=0;m<marks.length;m++){ marks[m].classList.add("cur"); if(!el) el = marks[m]; }
+  }
+  if(!el) el = $("ay-"+i);              /* التخطيط القديم (غير QCF) */
+  if(el && !el.classList.contains("cur")) el.classList.add("cur");
   keepInView(el);
 }
 
@@ -1279,7 +1290,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "81";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "82";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2413,21 +2424,27 @@ function paintQcf(d, n){
             + '<i class="bmed" style="background-image:' + floralTile() + '">' + floralMedallionSVG() + '</i></span></div>';
       return;
     }
-    var runFont = null, buf = "";
+    var runFont = null, buf = "", bufKey = "";
+    /* كل مقطع كلمات بياخد data-ayah بتاع الآية اللي هو منها، والمقاطع بتتقسم عند حدود الآيات
+       كمان عند تغيّر الخط — الترتيب والجليفات زي ما هي بالحرف، الزيادة غلاف بس */
+    var flush = function(){
+      if(!buf) return;
+      html += '<span class="qrun" data-ayah="' + bufKey + '" style="font-family:\'' + runFont + '\'">' + buf + "</span>";
+      buf = "";
+    };
     /* v71: نطلع الكلمات بالعكس — أول كلمة في النص تبقى أقصى اليمين، وكل جليف بيتسلسل من الشمال لليمين */
     ln.words.slice().reverse().forEach(function(w){
+      var wkey = w.verse_key || bufKey || "";
       if(w.type === "end"){
-        if(buf){ html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>"; buf = ""; }
-        html += '<span class="num qcfnum" style="font-family:\'' + w.font + '\'">' + w.char + "</span>";
+        flush();
+        html += '<span class="num qcfnum" data-ayah="' + wkey + '" style="font-family:\'' + w.font + '\'">' + w.char + "</span>";
       } else {
-        if(runFont && w.font !== runFont){
-          html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>";
-          buf = "";
-        }
+        if(buf && (w.font !== runFont || wkey !== bufKey)) flush();
+        if(!buf) bufKey = wkey;
         runFont = w.font; buf += w.char;
       }
     });
-    if(buf) html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>";
+    flush();
     html += "</div>";
   });
   html += '</div><div class="mpageno">' + pno + "</div>";

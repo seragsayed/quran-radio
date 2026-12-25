@@ -124,3 +124,7 @@ html[data-dark] .mlines.qcf .mpageno,html[data-dark] .mpageno{color:var(--muted2
 .skpage{padding:18px 12px}
 .skline{height:14px;border-radius:8px;background:var(--fieldbg);margin:0 auto 14px;animation:skpulse 1.3s ease-in-out infinite}
 html[data-theme="teal"] .skn,html[data-theme="teal"] .skb i,html[data-theme="teal"] .skc,html[data-theme="teal"] .skline{background:rgba(18,63,66,.08)}
+
+/* تعليم الآية الحالية في صفحة المصحف (QCF) */
+.qrun.cur{background:rgba(var(--accent-rgb),.16);border-radius:4px;box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.30)}
+.qcfnum.cur{background:rgba(var(--accent-rgb),.30);border-radius:50%}
