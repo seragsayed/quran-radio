@@ -905,13 +905,14 @@
     [['fTafDup','تفسير','qTaf'],['fTpDup','نصي','vfTpBtn']].forEach(function(cfg){
       var src = document.getElementById(cfg[2]);
       if(!src || document.getElementById(cfg[0])) return;
+      if(document.getElementById(cfg[0])){ src.style.display = 'none'; return; }
       var b = document.createElement('button');
       b.id = cfg[0]; b.type = 'button'; b.className = 'f-fab'; b.textContent = cfg[1];
       b.addEventListener('click', function(){ src.click(); });
       fabs.appendChild(b);
       src.style.display = 'none';
     });
-    if(document.getElementById('fTafDup') && (document.getElementById('fTpDup') || !document.getElementById('vfTpBtn'))) clearInterval(iv);
+    if(document.getElementById('fTafDup') && document.getElementById('fTpDup')) clearInterval(iv);
     if(++tries > 40) clearInterval(iv);
   }, 250);
 })();
