@@ -1,0 +1,36 @@
+/* ============================================================================
+   v9 — قصص الأنبياء: خامس مربع في شبكة الأقسام (سكرول أفقي من غير ما الأربعة يصغروا)
+   وقائمة القصص في هوية التيل.
+   ============================================================================ */
+
+/* صف الأقسام: الأربعة بنفس حجمهم، والخامس بيتسحب عليه */
+.v2-tiles{grid-auto-flow:column;grid-auto-columns:calc((100% - 24px) / 4);
+  grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+.v2-tiles::-webkit-scrollbar{display:none}
+.v2-tiles .v2-t{scroll-snap-align:start}
+.v2-tiles .i5 svg{stroke:#0e797f;fill:none}
+
+/* قائمة القصص */
+html[data-theme="teal"] .trow{background:#fff;border:1px solid rgba(194,173,120,.5)}
+html[data-theme="teal"] .trow .tt b{color:#0a3f42}
+html[data-theme="teal"] .trow .tt span{color:#5d7a78}
+html[data-theme="teal"] .trow .td{color:#a98d4e}
+html[data-theme="teal"] .trow.on{border-color:rgba(14,121,127,.45)}
+html[data-theme="teal"] .trow.soon{opacity:1}
+html[data-theme="teal"] .trow.soon .pb{background:rgba(14,121,127,.07);border-color:rgba(14,121,127,.2)}
+html[data-theme="teal"] .trow.soon .pb svg{fill:#0e797f;opacity:.5}
+html[data-theme="teal"] .trow.soon .tt span{color:#a98d4e;font-weight:600}
+
+/* كارت الحلقة الجديدة */
+html[data-theme="teal"] .feat{background:linear-gradient(160deg,#0e797f,#0a5c61);border-color:rgba(194,173,120,.5)}
+html[data-theme="teal"] .feat .k b{background:#c2ad78;color:#0b3f42}
+html[data-theme="teal"] .feat h2{color:#fff}
+html[data-theme="teal"] .feat .k span, html[data-theme="teal"] .feat #storyState{color:rgba(255,255,255,.75)}
+html[data-theme="teal"] .feat .stbar{background:rgba(255,255,255,.18)}
+html[data-theme="teal"] .feat .stfill{background:#c2ad78}
+html[data-theme="teal"] .feat .strow2{color:rgba(255,255,255,.8)}
+html[data-theme="teal"] .feat .stbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff}
+html[data-theme="teal"] .feat .pb{background:#c2ad78}
+html[data-theme="teal"] .feat .pb svg{fill:#0b3f42}
+html[data-theme="teal"] .feat .gl{opacity:.35}
