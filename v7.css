@@ -122,13 +122,13 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 .mpage.mlines.qcf .mline.band{align-self:center}
 .mband2{display:flex;align-items:center;justify-content:space-between;width:100%;height:32px;
   border-radius:4px;padding:0 5px;box-sizing:border-box;position:relative;
-  background-color:#0f6b47;background-repeat:repeat;background-size:26px 26px;
+  background-color:var(--teal,#0e797f);background-image:none;background-repeat:repeat;background-size:26px 26px;
   border:1px solid #c2ad78;
-  box-shadow:inset 0 0 0 2px rgba(233,220,182,.55),inset 0 0 0 3px rgba(6,52,36,.65),0 1px 2px rgba(11,63,66,.16)}
+  box-shadow:inset 0 0 0 2px rgba(233,220,182,.6),inset 0 0 0 3px rgba(10,92,97,.6),0 1px 2px rgba(11,63,66,.16)}
 .mband2 .bend{width:16px;height:26px;display:block;line-height:0;position:relative;z-index:1}
 .mband2 .bend svg{display:block}
 #qtext .mpage .mband2 .bnm,.mband2 .bnm{position:relative;z-index:1;font-family:'Amiri Quran',serif;font-size:13px;color:#fbf7ee!important;-webkit-text-fill-color:#fbf7ee;
   font-weight:400;letter-spacing:0;padding:1px 16px;border-radius:10px;
-  background:rgba(6,52,36,.9);border:1px solid rgba(233,220,182,.85);
-  box-shadow:inset 0 0 0 1.5px rgba(6,52,36,.9),inset 0 0 0 2.5px rgba(233,220,182,.45)}
+  background:rgba(11,63,66,.92);border:1px solid rgba(233,220,182,.9);
+  box-shadow:inset 0 0 0 1.5px rgba(11,63,66,.95),inset 0 0 0 2.5px rgba(233,220,182,.5)}
 .mlines.qcf .mpageno,.mpageno{font-size:12px;color:#0a5c61;opacity:.75;text-align:center;padding-top:8px}

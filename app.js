@@ -1267,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "35";
+var APPVER = "36";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
@@ -2072,12 +2072,12 @@ function medallionSVG(variant, size){
 /* ===== زخرفة شريط السورة: أرضية وردات + بانل طرف + كارتوش الاسم ===== */
 function floralTile(){
   var s = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">'
-    + '<g fill="none" stroke="#e9b9c8" stroke-width="1.05">'
+    + '<g fill="none" stroke="#f6ecd8" stroke-width="1.05">'
     + '<circle cx="14" cy="6.6" r="2.2"/><circle cx="20.4" cy="11.3" r="2.2"/>'
     + '<circle cx="18" cy="18.9" r="2.2"/><circle cx="10" cy="18.9" r="2.2"/>'
     + '<circle cx="7.6" cy="11.3" r="2.2"/></g>'
-    + '<circle cx="14" cy="13.6" r="1.75" fill="#fdf7f9"/>'
-    + '<path d="M2.2 24.6c1.9-1.1 3.9-1.1 5.8 0" fill="none" stroke="#a9d8c2" stroke-width="0.9" opacity="0.75"/>'
+    + '<circle cx="14" cy="13.6" r="1.75" fill="#f7c9d6"/>'
+    + '<path d="M2.2 24.6c1.9-1.1 3.9-1.1 5.8 0" fill="none" stroke="#f7c9d6" stroke-width="0.9" opacity="0.8"/>'
     + '<circle cx="24.4" cy="24.8" r="0.9" fill="#fdf7f9" opacity="0.85"/>'
     + '</svg>';
   return "url('data:image/svg+xml," + encodeURIComponent(s).replace(/'/g, "%27") + "')";
