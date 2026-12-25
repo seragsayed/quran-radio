@@ -1958,7 +1958,11 @@ function renderPage(n, markAyah){
     curSurah = {number:fromS, name:meta.name, numberOfAyahs:meta.numberOfAyahs, revelationType:meta.revelationType};
     $("readerTitle").textContent = meta.name;
     $("readerSub").textContent = "صفحة "+arNum(n)+" · "+arNum(out.length)+" آية";
-    paintPage(out, n);
+    loadPageLines(n, function(lines){
+      if(pageNo !== n) return;
+      if(lines && Object.keys(lines).length) paintLines(lines, n);
+      else paintPage(out, n);
+    });
     if(markAyah){
       var i = -1;
       for(var k=0;k<out.length;k++) if(out[k].surah === fromS && out[k].numberInSurah === markAyah){ i = k; break; }
@@ -2000,6 +2004,141 @@ function paintPage(list, n){
   setQuranFont();
   if(window.scrollY > 0) window.scrollTo({top:0});
 }
+/* ============================================================================
+   تخطيط سطور المصحف: كل صفحة ١٥ سطر زي المطبوع، والسطور ممدودة على عرض الإطار.
+   أرقام السطور من api.quran.com /v4/verses/by_page/{page} (word_fields=line_number)
+   ============================================================================ */
+var LINE_CACHE = {};
+function loadPageLines(n, cb){
+  if(LINE_CACHE[n]) return cb(LINE_CACHE[n]);
+  fetch("quran/lines/"+n+".json").then(function(r){
+    if(!r.ok) throw new Error("no local lines");
+    return r.json();
+  }).then(function(lines){
+    LINE_CACHE[n] = lines; cb(lines);
+  }).catch(function(){
+  fetch("https://api.quran.com/api/v4/verses/by_page/"+n+"?words=true&word_fields=text_uthmani,line_number&per_page=50")
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var lines = {}, seen = {};
+      (d.verses||[]).forEach(function(v){
+        (v.words||[]).forEach(function(w){
+          var ln = Number(w.line_number) || 1;
+          (lines[ln] = lines[ln] || []).push({t: w.text_uthmani || w.text, e: w.char_type_name === "end", k: v.verse_key});
+        });
+      });
+      LINE_CACHE[n] = lines;
+      cb(lines);
+    }).catch(function(){ cb(null); });
+  });
+}
+
+function paintLines(lines, n){
+  var host = $("qtext");
+  var firstSurah = curAyahs.length ? curAyahs[0].surah : 1;
+  var meta = surahMeta(firstSurah) || {name:"سورة "+firstSurah};
+  var startsSurah = curAyahs.length && curAyahs[0].numberInSurah === 1;
+  var lastUsed = 0;
+  for(var k in lines) if(lines[k] && lines[k].length) lastUsed = Math.max(lastUsed, Number(k));
+
+  var html = '<div class="mpage mlines">';
+  for(var ln = 1; ln <= 15; ln++){
+    var isLast = (ln === lastUsed);
+    var hdr0 = (ln === 1 && startsSurah) || (ln === 2 && startsSurah && firstSurah !== 1 && firstSurah !== 9);
+    html += '<div class="mline' + (isLast ? ' end' : '') + (hdr0 ? ' hdr' : '') + '" data-ln="' + ln + '">';
+    var hdr = (ln === 1 && startsSurah) || (ln === 2 && startsSurah && firstSurah !== 1 && firstSurah !== 9);
+    if(hdr) html += '<span class="' + (ln === 1 ? 'msurah' : 'mbasm') + '">' + (ln === 1 ? meta.name : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</span>';
+    else if(lines[ln] && lines[ln].length){
+      var buf = "";
+      lines[ln].forEach(function(w){
+        var t = escHtml(w.t);
+        if(w.e) buf += '<span class="num"><i>' + t + '</i></span>';
+        else buf += (buf ? " " : "") + t;
+      });
+      html += buf;
+    }
+    html += '</div>';
+  }
+  html += '</div><div class="mpageno">صفحة ' + arNum(n) + '</div>';
+  host.innerHTML = html;
+  host.classList.add("mpagehost", "linehost");
+  var ay = 0;
+  $$("#qtext .mline").forEach(function(el){
+    el.addEventListener("click", function(ev){
+      var r = host.getBoundingClientRect(), x = ev.clientX - r.left;
+      if(x < r.width * 0.12){ ev.stopPropagation(); flipPage(-1); return; }
+      if(x > r.width * 0.88){ ev.stopPropagation(); flipPage(1); return; }
+      ev.stopPropagation(); userLetGo();
+      var nums = el.querySelectorAll(".num i");
+      if(!nums.length) return;
+      var idx = -1, numTxt = nums[nums.length-1].textContent.trim();
+      var numVal = arToNum(numTxt);
+      for(var i=0;i<curAyahs.length;i++){
+        if(curAyahs[i].numberInSurah === numVal && curAyahs[i].surah === firstSurah) { idx = i; break; }
+      }
+      if(idx < 0 && curAyahs.length) idx = 0;
+      if(idx > -1) playAyah(idx);
+    });
+  });
+  document.getElementById("view-quran").classList.add("reading");
+  setTimeout(fitLines, 30);
+}
+
+/* تصغير الخط لحد ما كل سطر يفضل سطر واحد بالظبط (من غير لف ولا قص) */
+function natWidth(el){
+  var rg = document.createRange();
+  rg.selectNodeContents(el);
+  var rects = rg.getClientRects(), maxR = 0, minL = 1e9;
+  for(var i=0;i<rects.length;i++){
+    var x = rects[i];
+    if(x.width <= 0 || x.height <= 0) continue;
+    if(x.right > maxR) maxR = x.right;
+    if(x.left < minL) minL = x.left;
+  }
+  return maxR >= minL ? (maxR - minL) : 0;
+}
+function fitLines(){
+  var host = $("qtext"); if(!host) return 21;
+  var rows = [].slice.call(host.querySelectorAll(".mline")); if(!rows.length) return 21;
+  var max = Number(S.quran.fontSize) || 21;
+  host.classList.add("measuring");
+  host.style.setProperty("--qsize", max + "px");
+  var need = 0;
+  rows.forEach(function(el){
+    if(el.classList.contains("hdr") || !el.textContent.trim()) return;
+    var w = natWidth(el), avail = el.clientWidth;
+    if(w > avail && avail > 0) need = Math.max(need, w / avail);
+  });
+  var size = need > 1 ? max / need * 0.995 : max;
+  size = Math.max(10, Math.floor(size * 2) / 2);
+  host.style.setProperty("--qsize", size + "px");
+  var guard = 0;
+  while(size > 10 && guard++ < 60){
+    var over = false;
+    for(var k=0;k<rows.length;k++){
+      var el2 = rows[k];
+      if(el2.classList.contains("hdr") || !el2.textContent.trim()) continue;
+      if(natWidth(el2) > el2.clientWidth + 1){ over = true; break; }
+    }
+    if(!over) break;
+    size = Math.max(10, size - 0.5);
+    host.style.setProperty("--qsize", size + "px");
+  }
+  host.classList.remove("measuring");
+  host.setAttribute("data-qsize", size);
+  return size;
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function arToNum(s){
+  var map = {"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9}, out = "";
+  for(var i=0;i<s.length;i++){ if(map[s[i]] !== undefined) out += map[s[i]]; }
+  return out === "" ? NaN : Number(out);
+}
+
 function flipPage(d){
   var t = pageNo + d;
   if(t < 1){ toast("دي أول صفحة"); return; }

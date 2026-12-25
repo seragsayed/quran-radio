@@ -67,3 +67,18 @@ html[data-theme="navy"] .mpage .ayah.cur{background:rgba(var(--accent-rgb),.14);
 html[data-theme="navy"] .mpage .ayah .num{color:var(--gold);border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.10)}
 html[data-theme="navy"] .msurah{color:var(--gold);border-color:rgba(var(--accent-rgb),.35);background:rgba(var(--accent-rgb),.06)}
 html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
+
+
+/* ===== تخطيط سطور المصحف (١٥ سطر) ===== */
+.mpage.mlines{display:grid;grid-template-rows:repeat(15,1fr);height:100%;width:100%;
+  text-align:justify;text-align-last:justify;align-items:center;column-gap:0;row-gap:0}
+.mpage.mlines .mline{min-width:0}
+.mline{display:block;line-height:1.35;white-space:normal;align-self:center;
+  font-size:var(--qsize,21px);overflow:hidden}
+.mpagehost.measuring .mline{white-space:nowrap;overflow:visible;text-align:left!important;text-align-last:left!important}
+.mline.hdr{text-align:center;text-align-last:center}
+.mline.end{text-align-last:right}
+.mline .mw{display:inline}
+.mline .num{vertical-align:-.28em}
+.mline .msurah{margin:0 auto;font-size:calc(var(--qsize,21px) * .62)}
+.mline .mbasm{font-size:calc(var(--qsize,21px) * .82);margin:0 auto;display:block;text-align:center;text-align-last:center}
