@@ -139,7 +139,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 /* صفحة أقل من 15 سطر مطبوع: السطور متوسطة زي المطبوع */
 .mlines.qcf.sparse{align-content:center}
 .mlines.qcf.sparse .mline{text-align:center;text-align-last:center}
-.mlines.qcf:not(.sparse) .mline{text-align:right;text-align-last:right}
+.mlines.qcf:not(.sparse) .mline{text-align:center;text-align-last:center}
 
 .mhead .msname{display:inline-flex;align-items:center;gap:6px}
 .mhead .hic{display:block;line-height:0}
