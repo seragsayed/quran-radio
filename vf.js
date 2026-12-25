@@ -46,31 +46,11 @@
   }
 
   function frameSVG(W, H, padX, bandY) {
-    var inset = Math.max(3, W * 0.012);
-    var gap = Math.max(2.6, W * 0.009);
-    var s = Math.max(5, W * 0.019);
-    var x0 = inset, y0 = inset, x1 = W - inset, y1 = H - inset;
-    var g = '';
-    /* الإطار المزدوج */
-    g += '<rect x="' + x0 + '" y="' + y0 + '" width="' + (x1 - x0) + '" height="' + (y1 - y0) + '" rx="2.5" fill="none" stroke="' + GOLD + '" stroke-width="1.5"/>';
-    g += '<rect x="' + (x0 + gap) + '" y="' + (y0 + gap) + '" width="' + (x1 - x0 - gap * 2) + '" height="' + (y1 - y0 - gap * 2) + '" rx="1.5" fill="none" stroke="' + GOLD2 + '" stroke-width="0.8"/>';
-    /* خط فاصل تحت الترويسة */
-    if (bandY) {
-      g += '<path d="M' + (x0 + gap * 2) + ' ' + bandY + ' H' + (x1 - gap * 2) + '" stroke="' + GOLD + '" stroke-width="0.9"/>';
-      g += '<path d="M' + (x0 + gap * 2) + ' ' + (bandY + 2) + ' H' + (x1 - gap * 2) + '" stroke="' + GOLD2 + '" stroke-width="0.6"/>';
-      g += rosette(W / 2, bandY + 1, s * 0.95);
-    }
-    /* زخرفة الزوايا: مربع بورد داخلي */
-    g += corner(x0 + gap, y0 + gap, 1, 1, s);
-    g += corner(x1 - gap, y0 + gap, -1, 1, s);
-    g += corner(x0 + gap, y1 - gap, 1, -1, s);
-    g += corner(x1 - gap, y1 - gap, -1, -1, s);
-    /* معيّنات صغيرة في منتصف كل ضلع */
-    g += diamond(W / 2, y0, s * 0.8);
-    g += diamond(W / 2, y1, s * 0.8);
-    g += diamond(x0, H / 2, s * 0.8);
-    g += diamond(x1, H / 2, s * 0.8);
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none" aria-hidden="true">' + g + '</svg>';
+    /* مفيش برواز: صفحة تنزيل نضيفة على خلفية الورق — بس خط رفيع جدًا تحت الترويسة */
+    if (!bandY) return '';
+    var inset = Math.max(6, Math.round(W * 0.03));
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="M' + inset + ' ' + bandY + ' H' + (W - inset) + '" stroke="' + GOLD + '" stroke-opacity=".28" stroke-width=".6"/></svg>';
   }
 
   /* وردة: دايرة + ٨ أوراق، مرسومة بالمسارات */
@@ -163,8 +143,11 @@
       pg.style.alignContent = 'start';
 
       /* حجم الخط: أكبر سطر يملأ عرض الصفحة بالظبط */
-      host.style.setProperty('--qsize', '24px');
       var lines = [].slice.call(pg.querySelectorAll('.mline'));
+      lines.forEach(function (l) { l.style.letterSpacing = '0px'; l.style.wordSpacing = '0px'; });
+      void pg.offsetWidth;
+      host.style.setProperty('--qsize', '24px');
+      void pg.offsetWidth;
       var maxNat = 0;
       lines.forEach(function (l) {
         if (l.classList.contains('hdr') || l.classList.contains('band')) return;
@@ -180,17 +163,25 @@
         host.style.setProperty('--qsize', fs + 'px');
       }
 
-      /* توسيع كل سطر عشان يلمس الحدين (letter-spacing على قد الفرق) */
+      /* تبرير كل سطر: بنقيس ونعدّل لحد ما السطر يلمس الحدين (٣ محاولات كفاية) */
       lines.forEach(function (l) {
         if (l.classList.contains('hdr') || l.classList.contains('band')) {
           l.style.letterSpacing = '';
+          l.style.wordSpacing = '';
           return;
         }
-        var w = natW(l), d = cw - w, n = (l.textContent || '').length;
-        if (d > 0.4 && d < cw * 0.05 && n > 3) {         /* فرق صغير بس — السطر القصير بيفضل قصير زي المطبوع */
-          l.style.letterSpacing = Math.min(0.9, d / n).toFixed(3) + 'px';
-        } else {
-          l.style.letterSpacing = '';
+        var n = (l.textContent || '').length;
+        l.style.letterSpacing = '0px';
+        l.style.wordSpacing = '0px';
+        void l.offsetWidth;
+        if (n < 2) return;
+        var ls = 0;
+        for (var k = 0; k < 6; k++) {
+          var w = natW(l), d = cw - w;
+          if (Math.abs(d) < 0.4) break;
+          ls = Math.max(0, ls + d / n);
+          l.style.letterSpacing = ls.toFixed(3) + 'px';
+          void l.offsetWidth;
         }
       });
 
@@ -236,6 +227,11 @@
   }
 
   window.addEventListener('resize', function () { setTimeout(fit, 120); });
+  if (document.fonts && document.fonts.addEventListener) {
+    document.fonts.addEventListener('loadingdone', function () {
+      [80, 260, 700].forEach(function (t) { setTimeout(function () { fit(); }, t); });
+    });
+  }
   window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -386,11 +382,20 @@
     return !!(p && getComputedStyle(p).display !== 'none');
   }
 
+  function isDash(s) { s = String(s || '').trim(); return !s || s === '—' || s === '-' || s === '–'; }
+
   function carRefresh() {
     if (!CAR || !CAR.classList.contains('on')) return;
     var t = $('readerTitle'), sub = $('readerSub');
-    CAR.querySelector('.t1').textContent = (t && t.textContent) || 'المصحف';
-    CAR.querySelector('.t2').textContent = (sub && sub.textContent) || '';
+    var t1 = t ? t.textContent : '', s1 = sub ? sub.textContent : '';
+    /* العنوان ما يطلعش شرطة: لو المصحف لسه ما رسمش صفحة بناخد اسم اللي شغال، وإلا «المصحف» */
+    if (isDash(t1)) {
+      var alt = $('miniName') || $('homeNowName') || $('qName');
+      t1 = (alt && !isDash(alt.textContent)) ? alt.textContent.trim() : 'المصحف';
+    }
+    if (isDash(s1)) s1 = '';
+    CAR.querySelector('.t1').textContent = t1;
+    CAR.querySelector('.t2').textContent = s1;
     var playing = carState();
     CAR.querySelector('.play svg').innerHTML = playing
       ? '<path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/>'
@@ -690,6 +695,467 @@
     if (document.getElementById('themeRow') && !document.getElementById('vfTintCard')) buildDesign();
     if (document.getElementById('vfChart')) paintStats();
   }, 3000);
+
+
+  /* ================= مسار ٥: بيانات وخصوصية ================= */
+
+  var APP_KEY = 'qr_v2';
+  function appState() { try { return JSON.parse(localStorage.getItem(APP_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function setAppState(o) { try { localStorage.setItem(APP_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+
+  /* ---- نافذة تأكيد ---- */
+  function ask(title, body, okText, onOk, danger) {
+    var back = document.createElement('div');
+    back.className = 'vf-sheet on';
+    back.innerHTML = '<div class="bd"></div><div class="pn" style="max-height:70vh">' +
+      '<div class="hd"><b>' + title + '</b><button type="button" data-x="1">إلغاء</button></div>' +
+      '<div style="padding:14px;font-family:Cairo,sans-serif;font-size:13px;line-height:1.8;color:var(--text)">' + body + '</div>' +
+      '<div style="padding:0 14px 16px;display:flex;gap:10px">' +
+      '<button type="button" data-ok="1" style="flex:1;height:46px;border-radius:12px;border:0;background:' + (danger ? '#b3261e' : '#c2ad78') + ';color:' + (danger ? '#fff' : '#0b1a1d') + ';font-family:Cairo,sans-serif;font-weight:700;font-size:14px">' + okText + '</button>' +
+      '<button type="button" data-x="1" style="flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);font-family:Cairo,sans-serif;font-weight:700;font-size:14px">إلغاء</button>' +
+      '</div></div>';
+    document.body.appendChild(back);
+    back.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]') || e.target.classList.contains('bd')) { back.remove(); return; }
+      if (e.target.closest('[data-ok]')) { back.remove(); if (onOk) onOk(); }
+    });
+    return back;
+  }
+
+  /* ---- ٢٢) نسخ احتياطي ---- */
+  function doExport() {
+    var st = appState();
+    var payload = { app: 'quran-radio', kind: 'backup', version: 1, exportedAt: new Date().toISOString(), data: st };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'quran-radio-backup-' + dayKey(new Date()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) { } a.remove(); }, 800);
+  }
+
+  function validateBackup(o) {
+    if (!o || typeof o !== 'object') return 'الملف مش JSON صالح.';
+    if (o.app !== 'quran-radio') return 'الملف ده مش نسخة احتياطية من التطبيق.';
+    var d = o.data;
+    if (!d || typeof d !== 'object' || Array.isArray(d)) return 'الملف ناقص البيانات.';
+    if (d.stats != null && (typeof d.stats !== 'object' || Array.isArray(d.stats))) return 'الإحصائيات في الملف بايظة.';
+    if (d.stats && d.stats.days != null && (typeof d.stats.days !== 'object' || Array.isArray(d.stats.days))) return 'أيام الإحصائيات بايظة.';
+    if (d.favs != null && !Array.isArray(d.favs)) return 'المفضلة في الملف بايظة.';
+    if (d.quran != null && (typeof d.quran !== 'object' || Array.isArray(d.quran))) return 'آخر موضع في الملف بايظ.';
+    if (d.quran && d.quran.page != null && !(typeof d.quran.page === 'number' || typeof d.quran.page === 'string')) return 'رقم الصفحة بايظ.';
+    return '';
+  }
+
+  function doImport(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var obj = null;
+      try { obj = JSON.parse(String(fr.result || '')); } catch (e) { obj = null; }
+      var err = validateBackup(obj);
+      if (err) { ask('الملف مرفوض', '<span class="vf-warn">' + err + '</span><br>مفيش أي حاجة اتغيرت في التطبيق.', 'تمام', null); return; }
+      var d = obj.data;
+      var pages = 0, days = 0, k;
+      if (d.stats && d.stats.days) { for (k in d.stats.days) { days++; pages += (((d.stats.days[k] || {}).pages) || []).length; } }
+      var favs = (d.favs || []).length;
+      var pos = (d.quran && d.quran.page) ? ('صفحة ' + d.quran.page) : 'مش محدد';
+      ask('استرجاع النسخة', 'هيتم استبدال الإعدادات والإحصائيات والمفضلة وآخر موضع باللي في الملف:<br>' +
+        '• إحصائيات: ' + days + ' يوم · ' + pages + ' صفحة<br>' +
+        '• المفضلة: ' + favs + '<br>• آخر موضع: ' + pos +
+        '<br><br>مفيش أي حاجة هتتغير غير لما تدوس «استرجاع».', 'استرجاع', function () {
+          if (setAppState(d)) location.reload();
+          else ask('مش قادر', 'التخزين ممتلئ أو مقفول في المتصفح. مفيش حاجة اتغيرت.', 'تمام', null);
+        });
+    };
+    fr.onerror = function () { ask('مش قادر أقرا الملف', 'جرّب تختار الملف تاني.', 'تمام', null); };
+    fr.readAsText(file);
+  }
+
+  /* ---- ٢٣) قفل PIN ---- */
+  var PIN_KEY = 'pinHash';
+  function pinHash(pin) {
+    var txt = 'vf|' + pin;
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)).then(function (buf) {
+        return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      });
+    }
+    var h = 5381;
+    for (var i = 0; i < txt.length; i++) h = ((h << 5) + h + txt.charCodeAt(i)) >>> 0;
+    return Promise.resolve('djb2-' + h.toString(16));
+  }
+  function getPin() { return prefs()[PIN_KEY] || ''; }
+  function setPin(h) { setPref(PIN_KEY, h); }
+
+  var pinBuf = '';
+  function buildLock() {
+    if ($('vfLock')) return;
+    var el = document.createElement('div');
+    el.className = 'vf-lock';
+    el.id = 'vfLock';
+    var keys = ['١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩', '،', '٠', '⌫'];
+    var pad = '';
+    for (var i = 0; i < keys.length; i++) {
+      if (i === 9) { pad += '<span></span>'; continue; }
+      var val = (i === 11) ? 'del' : String(i === 10 ? 0 : i + 1);
+      pad += '<button type="button" data-k="' + val + '">' + keys[i] + '</button>';
+    }
+    el.innerHTML = '<div class="ttl">قفل التطبيق</div><div class="sub">اكتب الرقم السري</div>' +
+      '<div class="dots"><i></i><i></i><i></i><i></i></div>' +
+      '<div class="pad">' + pad + '</div><div class="err" id="vfPinErr"></div>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]');
+      if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'del') pinBuf = pinBuf.slice(0, -1);
+      else if (pinBuf.length < 4) pinBuf += k;
+      paintDots();
+      if (pinBuf.length === 4) checkPin();
+    });
+  }
+  function paintDots() {
+    var el = $('vfLock');
+    if (!el) return;
+    var ds = el.querySelectorAll('.dots i');
+    for (var i = 0; i < ds.length; i++) ds[i].classList.toggle('f', i < pinBuf.length);
+  }
+  function checkPin() {
+    var entered = pinBuf;
+    pinHash(entered).then(function (h) {
+      if (h === getPin()) {
+        $('vfLock').classList.remove('on');
+        pinBuf = '';
+        paintDots();
+      } else {
+        var e = $('vfPinErr');
+        if (e) e.textContent = 'الرقم غلط — جرّب تاني';
+        pinBuf = '';
+        paintDots();
+      }
+    });
+  }
+  function lockApp() {
+    buildLock();
+    pinBuf = '';
+    paintDots();
+    var e = $('vfPinErr');
+    if (e) e.textContent = '';
+    $('vfLock').classList.add('on');
+  }
+
+  function promptPin() {
+    var back = document.createElement('div');
+    back.className = 'vf-sheet on';
+    back.innerHTML = '<div class="bd"></div><div class="pn" style="max-height:70vh"><div class="hd"><b>رقم سري من ٤ أرقام</b><button type="button" data-x="1">إلغاء</button></div>' +
+      '<div style="padding:14px"><input id="vfPinIn" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" style="width:100%;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--fieldbg);color:var(--text);text-align:center;font-size:22px;letter-spacing:10px"></div>' +
+      '<div style="padding:0 14px 16px"><button type="button" data-ok="1" style="width:100%;height:46px;border-radius:12px;border:0;background:#c2ad78;color:#0b1a1d;font-family:Cairo,sans-serif;font-weight:700;font-size:14px">حفظ الرقم</button></div></div>';
+    document.body.appendChild(back);
+    var inp = back.querySelector('#vfPinIn');
+    setTimeout(function () { try { inp.focus(); } catch (e) { } }, 80);
+    back.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]') || e.target.classList.contains('bd')) { back.remove(); return; }
+      if (e.target.closest('[data-ok]')) {
+        var v = (inp.value || '').replace(/\D/g, '');
+        if (v.length !== 4) { inp.style.borderColor = '#b3261e'; return; }
+        pinHash(v).then(function (h) { setPin(h); back.remove(); paintLockRow(); lockApp(); });
+      }
+    });
+  }
+  function changePinFlow() {
+    if (getPin()) {
+      ask('قفل التطبيق', 'القفل شغال. تقدر تغيّر الرقم.', 'تغيير الرقم', function () { promptPin(); });
+      return;
+    }
+    promptPin();
+  }
+  function removePin() {
+    ask('قفل التطبيق', 'هيتشال القفل، وأي حد يفتح التطبيق هيدخل على طول.', 'شيل القفل', function () {
+      var p = prefs();
+      delete p[PIN_KEY];
+      try { localStorage.setItem(VFK, JSON.stringify(p)); } catch (e) { }
+      paintLockRow();
+    }, true);
+  }
+  function paintLockRow() {
+    var nm = $('vfLockName');
+    if (nm) nm.textContent = getPin() ? 'مقفول برقم سري' : 'مفتوح';
+    var row = $('vfLockRow');
+    if (row) {
+      [].slice.call(row.querySelectorAll('button')).forEach(function (b) {
+        var on = (b.getAttribute('data-l') === 'on') === !!getPin();
+        b.classList.toggle('on', on);
+      });
+    }
+  }
+
+  /* ---- ٢٤) وضع الخصوصية ---- */
+  function applyPrivacy(on) {
+    if (on) document.documentElement.setAttribute('data-vf-privacy', 'on');
+    else document.documentElement.removeAttribute('data-vf-privacy');
+    setPref('privacy', on ? 'on' : 'off');
+    paintPrivRow();
+  }
+  function paintPrivRow() {
+    var row = $('vfPrivRow');
+    if (!row) return;
+    var on = document.documentElement.getAttribute('data-vf-privacy') === 'on';
+    [].slice.call(row.querySelectorAll('button')).forEach(function (b) {
+      b.classList.toggle('on', (b.getAttribute('data-p') === 'on') === on);
+    });
+  }
+  function buildVeil() {
+    if ($('vfVeil')) return;
+    var v = document.createElement('div');
+    v.className = 'vf-priv-veil';
+    v.id = 'vfVeil';
+    v.textContent = 'وضع الخصوصية شغال — المحتوى مخفي لحد ما ترجع للتطبيق.';
+    document.body.appendChild(v);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) document.body.classList.add('vf-hidden');
+      else setTimeout(function () { document.body.classList.remove('vf-hidden'); }, 120);
+    });
+  }
+
+  /* ---- ٢٥) مسح ---- */
+  function clearStats() {
+    ask('تصفير الإحصائيات', 'هيتمسح كل سجل القراءة (الصفحات والآيات والأيام). المفضلة وآخر موضع مش هيتأثروا.<br><br>مش هينفع ترجع بعد كده.', 'صفّر', function () {
+      var st = appState();
+      st.stats = { days: {} };
+      if (setAppState(st)) location.reload(); else ask('مش قادر', 'التخزين ممتلئ أو مقفول.', 'تمام', null);
+    }, true);
+  }
+  function clearPos() {
+    ask('مسح آخر موضع', 'هيترجع المصحف لأول صفحة، ومش هيفتح على آخر صفحة كنت فيها.<br><br>الإحصائيات والمفضلة مش هيتأثروا.', 'امسح', function () {
+      var st = appState();
+      if (!st.quran || typeof st.quran !== 'object') st.quran = {};
+      st.quran.page = 1; st.quran.ayah = 0;
+      if (setAppState(st)) location.reload(); else ask('مش قادر', 'التخزين ممتلئ أو مقفول.', 'تمام', null);
+    }, true);
+  }
+
+  function buildDataCards() {
+    var anchor = $('vfBgRow') ? $('vfBgRow').closest('.card') : $('vfTintCard');
+    if (!anchor || $('vfBackupCard')) return;
+
+    var c1 = document.createElement('div');
+    c1.className = 'card vf-card';
+    c1.id = 'vfBackupCard';
+    c1.innerHTML = '<div class="shead"><div class="stitle">نسخة احتياطية</div><div class="smeta">ملف على جهازك</div></div>' +
+      '<div class="vf-row"><button type="button" id="vfExp">تصدير نسخة</button><button type="button" id="vfImp">استيراد نسخة</button></div>' +
+      '<input type="file" id="vfImpFile" accept="application/json,.json" style="display:none">' +
+      '<div class="vf-mini">الملف فيه الإعدادات والإحصائيات والمفضلة وآخر موضع. بينزل على جهازك بس — مفيش أي حاجة بتترفع على نت.</div>';
+
+    var c2 = document.createElement('div');
+    c2.className = 'card vf-card';
+    c2.innerHTML = '<div class="shead"><div class="stitle">قفل التطبيق</div><div class="smeta" id="vfLockName">—</div></div>' +
+      '<div class="vf-row" id="vfLockRow"><button type="button" data-l="on">قفل برقم سري</button><button type="button" data-l="off">مفتوح</button></div>' +
+      '<div class="vf-mini">الرقم بيتخزن كـهاش (SHA-256) مش كنص. ده قفل بسيط للتطبيق، مش تشفير للبيانات.</div>';
+
+    var c3 = document.createElement('div');
+    c3.className = 'card vf-card';
+    c3.innerHTML = '<div class="shead"><div class="stitle">وضع الخصوصية</div><div class="smeta">إخفاء عند الخروج</div></div>' +
+      '<div class="vf-row" id="vfPrivRow"><button type="button" data-p="off">مقفول</button><button type="button" data-p="on">مفعّل</button></div>' +
+      '<div class="vf-mini">بيخفي المحتوى لما تسيب التطبيق (معاينة التطبيقات). <b>بصراحة:</b> على الويب مفيش طريقة تمنع لقطة الشاشة نفسها — المتصفح مش قادر يمنعها. اللي بنعمله هو الإخفاء عند الخروج.</div>';
+
+    var c4 = document.createElement('div');
+    c4.className = 'card vf-card';
+    c4.innerHTML = '<div class="shead"><div class="stitle">مسح البيانات</div><div class="smeta">بحذر</div></div>' +
+      '<div class="vf-row"><button type="button" id="vfClrStats">تصفير الإحصائيات</button><button type="button" id="vfClrPos">مسح آخر موضع</button></div>' +
+      '<div class="vf-mini">كل زرار بيسأل تأكيد الأول، ومش بيمسح حاجة تانية غيره.</div>';
+
+    var wrap = document.createElement('div');
+    wrap.appendChild(c1); wrap.appendChild(c2); wrap.appendChild(c3); wrap.appendChild(c4);
+    anchor.parentNode.insertBefore(wrap, anchor.nextSibling);
+
+    c1.querySelector('#vfExp').addEventListener('click', doExport);
+    c1.querySelector('#vfImp').addEventListener('click', function () { c1.querySelector('#vfImpFile').click(); });
+    c1.querySelector('#vfImpFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) doImport(f);
+      e.target.value = '';
+    });
+    c2.querySelector('#vfLockRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-l]');
+      if (!b) return;
+      if (b.getAttribute('data-l') === 'on') changePinFlow();
+      else if (getPin()) removePin();
+    });
+    c3.querySelector('#vfPrivRow').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-p]');
+      if (!b) return;
+      applyPrivacy(b.getAttribute('data-p') === 'on');
+    });
+    c4.querySelector('#vfClrStats').addEventListener('click', clearStats);
+    c4.querySelector('#vfClrPos').addEventListener('click', clearPos);
+
+    paintLockRow();
+    paintPrivRow();
+  }
+
+  function bootPrivacy() {
+    buildVeil();
+    if (prefs().privacy === 'on') applyPrivacy(true);
+    if (getPin()) setTimeout(lockApp, 60);
+  }
+
+  setTimeout(function () { buildDataCards(); bootPrivacy(); }, 1400);
+  setInterval(function () { if ($('vfBgRow') && !$('vfBackupCard')) buildDataCards(); }, 3000);
+
+
+  /* ======================================================================
+     ٣٧) شريط «مفيش نت» ما يغطيش المشغل ولا التنقل السفلي ولا الترويسة
+     الارتفاع بيتقاس من الشريط نفسه (مش رقم ثابت) والمحتوى بيتزق بمقداره.
+     ====================================================================== */
+  function offMeasure() {
+    var b = $('offbar');
+    if (!b) return;
+    var h = Math.round(b.offsetHeight || 0);
+    if (h > 0) document.documentElement.style.setProperty('--vf-offh', h + 'px');
+  }
+  function offSync() {
+    offMeasure();
+    setTimeout(function () { offMeasure(); try { fit(); } catch (e) { } }, 280);
+  }
+  ['online', 'offline'].forEach(function (ev) { window.addEventListener(ev, offSync); });
+  window.addEventListener('resize', offMeasure);
+  offMeasure();
+  setTimeout(offMeasure, 900);
+  setTimeout(offMeasure, 2600);
+
+  /* ======================================================================
+     ٣٦) البحث الموحّد: تحميل نص المصحف قبل أول بحث + «مفيش نتائج» واضحة
+     ====================================================================== */
+  var uniPre = false;
+  function preloadAyah() {
+    if (uniPre) return;
+    uniPre = true;
+    try { fetch('quran/text/uthmani.json', { cache: 'force-cache' }); } catch (e) { }
+  }
+  setTimeout(preloadAyah, 3000);
+  if (window.requestIdleCallback) { try { requestIdleCallback(preloadAyah, { timeout: 6000 }); } catch (e) { } }
+  var uniIn = $('uniSearch');
+  if (uniIn) uniIn.addEventListener('focus', preloadAyah, { once: true });
+  if ($('homeSearchBtn')) $('homeSearchBtn').addEventListener('click', preloadAyah, { once: true });
+
+  var uniHost = $('uniResults');
+  var uniT = null, uniTries = 0;
+  function uniState() {
+    if (!uniHost || !uniIn) return;
+    var q = (uniIn.value || '').trim();
+    if (!q || q.length < 3) return;
+    if (uniHost.querySelector('.ures')) return;                 /* فيه نتائج — مفيش شغل */
+    var busy = uniHost.textContent.indexOf('بيدوّر') > -1;
+    if (busy && uniTries < 20) { uniTries++; uniT = setTimeout(uniState, 200); return; }
+    if (busy) return;                                           /* لسه بيدوّر — نسيبه */
+    if (uniHost.querySelector('.vf-uni-empty')) return;
+    var chips = ['الصلاة', 'الجنة', 'الكهف', 'يس'];
+    var h = '<div class="vf-uni-empty">' +
+      '<b>مفيش نتائج لـ «' + q.replace(/[<>&]/g, '') + '»</b>' +
+      '<span>جرّب كلمة أقصر، أو من غير تشكيل، أو ابحث بجذر الكلمة (مثال: «صلا» بدل «الصلاة»).</span>' +
+      '<div class="vf-uni-chips">';
+    for (var i = 0; i < chips.length; i++) h += '<button data-q="' + chips[i] + '">' + chips[i] + '</button>';
+    h += '</div></div>';
+    uniHost.innerHTML = h;
+  }
+  if (uniHost) {
+    new MutationObserver(function () {
+      clearTimeout(uniT);
+      uniTries = 0;
+      uniT = setTimeout(uniState, 240);
+    }).observe(uniHost, { childList: true, subtree: true });
+  }
+
+  /* ======================================================================
+     ٣٥) تحديث تلقائي للمحتوى: مواقيت الصلاة والأذكار
+     المواقيت بتتجاب من aladhan وبتتخزن لكل يوم — لو التطبيق فاتح بعد نص الليل
+     كانت بتفضل قديمة. بنعيد نفس اللي التطبيق بيعمله لما تغيّر المدينة (نفس القيمة)
+     فمفيش أي تغيير في الحالة، وبنكتم التوست بتاعه وبنقول رسالتنا.
+     ====================================================================== */
+  function dayKey() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  var vfDay = dayKey();
+
+  function vfToast(msg) {
+    var t = $('vfToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'vfToast';
+      t.className = 'vf-toast';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, 3200);
+  }
+
+  function refreshPrayer(msg) {
+    var sel = $('citySel');
+    if (!sel) return false;
+    document.body.classList.add('vf-quiet');
+    try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { }
+    setTimeout(function () { document.body.classList.remove('vf-quiet'); }, 1400);
+    setTimeout(function () {
+      var pl = $('plist');
+      var ok = pl && pl.children.length > 0 && pl.textContent.indexOf('—') === -1;
+      paintPrayerStamp(ok);
+      if (msg) vfToast(ok ? msg : 'لسه مفيش نت — هنحاول تاني أول ما الشبكة ترجع');
+    }, 2200);
+    return true;
+  }
+
+  function paintPrayerStamp(ok) {
+    var stamp = $('vfPrayerStamp');
+    if (!stamp) return;
+    var d = new Date();
+    var hh = d.getHours(), mm = d.getMinutes();
+    var ap = hh < 12 ? 'ص' : 'م';
+    var h12 = hh % 12 || 12;
+    stamp.querySelector('span').textContent = ok === false ? 'محتاج نت للتحديث'
+      : 'آخر تحديث ' + h12 + ':' + ('0' + mm).slice(-2) + ' ' + ap;
+  }
+
+  function buildPrayerStamp() {
+    var pl = $('plist');
+    if (!pl || $('vfPrayerStamp')) return;
+    var row = document.createElement('div');
+    row.id = 'vfPrayerStamp';
+    row.className = 'vf-prayer-stamp';
+    row.innerHTML = '<span>آخر تحديث —</span><button type="button">تحديث المواقيت</button>';
+    row.querySelector('button').addEventListener('click', function () {
+      var b = this;
+      b.disabled = true;
+      b.textContent = 'بيحدّث…';
+      refreshPrayer('اتحدّثت المواقيت');
+      setTimeout(function () { b.disabled = false; b.textContent = 'تحديث المواقيت'; }, 2600);
+    });
+    pl.parentNode.insertBefore(row, pl.nextSibling);
+    paintPrayerStamp(true);
+  }
+  setTimeout(buildPrayerStamp, 2200);
+  setInterval(function () { if (!$('vfPrayerStamp')) buildPrayerStamp(); }, 4000);
+
+  window.addEventListener('online', function () {
+    var cd = $('countdown');
+    if (cd && cd.textContent.indexOf('تعذّر') > -1) refreshPrayer('رجعت الشبكة — اتحدّثت المواقيت');
+  });
+
+  setInterval(function () {
+    var k = dayKey();
+    if (k === vfDay) return;
+    vfDay = k;
+    refreshPrayer('يوم جديد — اتحدّثت مواقيت اليوم');
+    var seg = document.querySelector('#view-adhkar .seg button.on');
+    if (seg && document.querySelector('#view-adhkar').classList.contains('active')) {
+      try { seg.click(); } catch (e) { }
+    }
+    offMeasure();
+  }, 20000);
 
   setTimeout(buildPicker, 300);
   setTimeout(function () { addReciters(); }, 1500);
