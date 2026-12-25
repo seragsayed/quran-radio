@@ -1476,7 +1476,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "102";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "103";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2343,8 +2343,8 @@ function renderFavorites(){
 function ayahCount(n){
   if(n === 1) return "آية واحدة";
   if(n === 2) return "آيتان";
-  if(n >= 3 && n <= 10) return toAr(n) + " آيات";
-  return toAr(n) + " آية";
+  if(n >= 3 && n <= 10) return n + " آيات";
+  return n + " آية";
 }
 function openReciter(id){
   var st = null;
@@ -2392,7 +2392,20 @@ function openReciter(id){
       });
     });
   };
-  if(surahList && surahList.length) fill(); else setTimeout(fill, 1500);
+  if(surahList && surahList.length){ fill(); }
+  else{
+    /* قائمة السور بتتحمّل مرة واحدة؛ صفحة القارئ كانت بتفشل لو المستخدم
+       ما فتحش المصحف قبلها (surahList فاضية → «مش قادر يجيب السور»). */
+    var tries = 0;
+    var wait = function(){
+      tries++;
+      if(surahList && surahList.length){ fill(); return; }
+      if(tries === 1) ensureSurahList();
+      if(tries > 40) { fill(); return; }
+      setTimeout(wait, 250);
+    };
+    wait();
+  }
 }
 
 /* رواد الإذاعة: قائمة تفتح صفحة القارئ */
