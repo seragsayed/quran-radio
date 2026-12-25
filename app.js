@@ -937,9 +937,10 @@ function playAyah(i, quiet, single){
 }
 function setQPlay(playing){
   var i1 = $("qPlayIcon"), i2 = $("qPauseIcon"), lb = $("qPlayLbl");
+  var selOn = (typeof selKey !== "undefined") && !!selKey;
   if(i1) i1.style.display = playing ? "none" : "block";
   if(i2) i2.style.display = playing ? "block" : "none";
-  if(lb) lb.textContent = playing ? "إيقاف" : "تشغيل";
+  if(lb) lb.textContent = playing ? "إيقاف" : (selOn ? "اسمع الآية" : "تشغيل");
 }
 function stopQuranAudio(){
   plPause("quran");
@@ -1479,7 +1480,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "106";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "107";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -3198,7 +3199,8 @@ function selPaint(){
 function selClear(){
   selKey = null; selIdx = -1;
   selPaint();
-  var b = $("selBar"); if(b) b.hidden = true;
+  var clr = $("qSelClear"); if(clr) clr.style.display = "none";
+  var lb = $("qPlayLbl"); if(lb) lb.textContent = (playIdx > -1 && qAudio && !qAudio.paused) ? "إيقاف" : "تشغيل";
 }
 function selSetByKey(key){
   if(!key){ selClear(); return; }
@@ -3207,16 +3209,14 @@ function selSetByKey(key){
     if((curAyahs[i].surah + ":" + curAyahs[i].numberInSurah) === key){ selIdx = i; break; }
   }
   selPaint();
-  var bar = $("selBar"), info = $("selInfo");
-  if(!bar) return;
+  var clr = $("qSelClear"), lbl = $("qSelLbl");
   if(selIdx > -1){
     var a = curAyahs[selIdx];
-    var nm = (surahMeta(a.surah) || {}).name || "";
-    if(nm.indexOf("سورة") !== 0) nm = "سورة " + (nm || a.surah);
-    if(info) info.textContent = "الآية " + a.numberInSurah + " · " + nm;
-    bar.hidden = false;
-  } else {
-    bar.hidden = true;
+    if(lbl) lbl.textContent = "الآية " + a.numberInSurah;
+    if(clr) clr.style.display = "";
+    setQPlay(playIdx > -1 && qAudio && !qAudio.paused);
+  } else if(clr){
+    clr.style.display = "none";
   }
 }
 function playSelAyah(){
@@ -3235,9 +3235,8 @@ function playSelAyah(){
       selSetByKey(key);
     });
   }
-  var pb = $("selPlay"), cb = $("selClear");
-  if(pb) pb.addEventListener("click", function(e){ e.stopPropagation(); playSelAyah(); });
-  if(cb) cb.addEventListener("click", function(e){ e.stopPropagation(); selClear(); });
+  var cb2 = $("qSelClear");
+  if(cb2) cb2.addEventListener("click", function(e){ e.stopPropagation(); selClear(); });
 })();
 
 /* اللمس: النص نفسه مش زرار — الضغط على يمين الصفحة قدّام، والشمال ورا، والسحب كمان */
