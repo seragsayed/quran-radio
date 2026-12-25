@@ -570,7 +570,7 @@ input,select,textarea,button{touch-action:manipulation}
   box-shadow:inset 3px 0 0 var(--gold);padding-inline-start:9px;margin-inline-start:-9px}
 /* شريط التحكم بيثبت فوق وهو بيتنقل في النص */
 #view-stories #storyFeat{display:contents}
-#view-stories .feat{position:sticky;top:0;z-index:40;background:var(--card);backdrop-filter:blur(6px);border-radius:0 0 22px 22px}
+#view-stories .feat{position:sticky;top:0;z-index:40}
 .sth{font-size:12px;font-weight:700;color:var(--gold-soft);margin:18px 0 8px}
 .stp{font-size:13px;line-height:1.8;color:var(--text);margin:0 0 7px}
 .stv{font-family:'Amiri Quran',serif;font-size:17.5px;line-height:2;color:var(--gold-soft);margin:2px 0 0;text-align:center}
