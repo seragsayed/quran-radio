@@ -276,3 +276,10 @@ html[data-theme="navy"] .selinfo,html[data-dark] .selinfo{color:#f3e9cf}
 /* .view.active عندها animation/transform، وده بيكسر position:fixed جواها
    (شريط المصحف كان بيقع ورا التاب بار). نلغيها لصفحة المصحف بس. */
 #view-quran.active{animation:none !important;transform:none !important}
+
+/* ===== وضع القراءة: التاب بار بيتشال، وشريط التحكم يقعد مكانه ===== */
+body:has(#view-quran.reading) .nav{display:none}
+#view-quran.reading .qbar.fixedbar{bottom:0;border-radius:16px 16px 0 0;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#view-quran.reading #readerView{padding-bottom:96px}
+#view-quran.reading #qExit{flex:.8;color:var(--gold)}
