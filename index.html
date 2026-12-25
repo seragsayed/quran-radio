@@ -31,7 +31,7 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
 <link rel="stylesheet" href="./v7.css?v=75">
 <link rel="stylesheet" href="./v8.css?v=2">
 <link rel="stylesheet" href="./v9.css?v=3">
-<link rel="stylesheet" href="./b10.css?v=12">
+<link rel="stylesheet" href="./b10.css?v=13">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -479,6 +479,13 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
     </div>
 
     <div class="card">
+      <div class="shead"><div class="stitle">القراءة</div></div>
+      <button class="btn" id="clearPosBtn">مسح آخر موضع قراءة</button>
+      <button class="btn" id="resetStatsBtn" style="margin-top:8px">تصفير إحصائيات القراءة</button>
+      <div class="noterow">«آخر موضع» هو اللي بيظهر في «أكمل من حيث وقفت». تصفير الإحصائيات بيمسح عدد الصفحات والآيات والأيام المتتابعة.</div>
+    </div>
+
+    <div class="card">
       <div class="shead"><div class="stitle">البيانات</div></div>
       <button class="btn" id="resetBtn">تصفير كل البيانات والإعدادات</button>
     </div>
@@ -540,6 +547,6 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=3"></script>
-<script src="./app.js?v=92"></script>
+<script src="./app.js?v=94"></script>
 </body>
 </html>
