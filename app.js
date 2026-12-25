@@ -1439,7 +1439,7 @@ function arTime(hhmm){
   var parts = t.split(":"); var h = Number(parts[0]), m = parts[1];
   var suffix = h >= 12 ? "م" : "ص";
   var h12 = h % 12; if(h12 === 0) h12 = 12;
-  return toAr(h12) + ":" + toAr(m) + " " + suffix;
+  return h12 + ":" + m + " " + suffix;   /* أرقام لاتينية */
 }
 function homePrayerProgress(nowMin, key){
   var i = 0; for(var k=0;k<PRAYERS.length;k++) if(PRAYERS[k].key===key) i=k;
@@ -2506,7 +2506,7 @@ function renderReciters(){
     card.setAttribute("aria-label", st.name);
     card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
       '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
-      '<div class="rchev">'+IC_CHEV_L+'</div>';
+      '<div class="rchev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div>';
     card.addEventListener("click", function(){ openReciter(st.id); });
     host.appendChild(card);
   });
@@ -4036,6 +4036,85 @@ setTimeout(function(){ try{ plRestore(); }catch(e){} }, 1200);
 /* أسماء السور لازم تكون محمّلة من أول ما التطبيق يفتح — مش لما حد يفتح فهرس المصحف بس.
    قبل كده الرئيسية كانت بتكتب «سورة 1» بدل «سورة الفاتحة». */
 setTimeout(function(){ try{ if(!surahList) loadSurahList(); }catch(e){} }, 0);
+
+/* ===== تقليب تفاعلي: الصفحة تتبع الصباع وترجع مكانها لو رفع قبل الحد ===== */
+(function dragFlip(){
+  var host = $("qtext");
+  if(!host) return;
+  var active = false, decided = false, sx = 0, sy = 0, dx = 0, lastX = 0, lastT = 0, vel = 0;
+  function pageEl(){ return host.querySelector(".mpage"); }
+  function live(){ var v = document.getElementById("view-quran"); return !!(v && v.classList.contains("reading")); }
+  function setT(deg){
+    var mp = pageEl(); if(!mp) return;
+    mp.style.transform = deg ? "rotateY(" + deg + "deg)" : "";
+    mp.style.transformOrigin = deg < 0 ? "left center" : "right center";
+    host.classList.toggle("dragging", !!deg);
+  }
+  function reset(){ var mp = pageEl(); if(mp){ mp.style.transform = ""; mp.style.transformOrigin = ""; mp.style.transition = ""; } host.classList.remove("dragging"); }
+  document.addEventListener("touchstart", function(e){
+    if(!live() || e.touches.length !== 1) return;
+    var t = e.touches[0];
+    if(!e.target.closest || !e.target.closest("#readerView")) return;
+    active = true; decided = false; sx = t.clientX; sy = t.clientY; dx = 0;
+    lastT = Date.now(); lastX = t.clientX; vel = 0;
+  }, {passive:true, capture:true});
+  document.addEventListener("touchmove", function(e){
+    if(!active) return;
+    var t = e.touches[0]; if(!t) return;
+    dx = t.clientX - sx;
+    var dy = t.clientY - sy;
+    if(!decided){
+      if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      decided = true;
+      if(Math.abs(dx) <= Math.abs(dy)){ active = false; return; }
+    }
+    if(e.cancelable) e.preventDefault();
+    var w = host.getBoundingClientRect().width || 344;
+    var ang = Math.max(-92, Math.min(92, (dx / w) * 150));
+    setT(ang);
+    var now = Date.now();
+    if(now - lastT > 16){ vel = (t.clientX - lastX) / Math.max(1, now - lastT); lastX = t.clientX; lastT = now; }
+  }, {passive:false, capture:true});
+  function finish(commit){
+    var w = host.getBoundingClientRect().width || 344;
+    var far = Math.abs(dx) >= w * 0.35;
+    var fast = Math.abs(vel) > 0.8 && Math.abs(dx) >= w * 0.25;
+    var go = commit && (far || fast);
+    var dir = dx < 0 ? 1 : -1;
+    var mp = pageEl();
+    if(!go){
+      if(mp){
+        mp.style.transition = "transform .2s ease-out";
+        mp.style.transform = "rotateY(0deg)";
+        setTimeout(function(){ reset(); }, 220);
+      } else reset();
+      return false;
+    }
+    playFlipSound();
+    if(mp){
+      mp.style.transition = "transform .2s ease-in";
+      mp.style.transform = "rotateY(" + (dir > 0 ? -92 : 92) + "deg)";
+      mp.style.transformOrigin = dir > 0 ? "left center" : "right center";
+    }
+    setTimeout(function(){ reset(); flipPage(dir); }, 200);
+    return true;
+  }
+  document.addEventListener("touchend", function(e){
+    if(!active) return;
+    active = false;
+    if(!decided) return;
+    finish(true);
+    e.stopPropagation();
+  }, {passive:true, capture:true});
+  document.addEventListener("touchcancel", function(){ if(active){ active = false; finish(false); } }, {passive:true, capture:true});
+})();
+
+/* بعض أقسام الرئيسية بتترسم قبل ما تعريفاتها تتنفّذ (كان بيطلع «0 من 0» و«undefined») */
+setTimeout(function(){
+  try{ if(typeof renderReciters === "function") renderReciters(); }catch(e){}
+  try{ if(typeof renderAdhkar === "function") renderAdhkar(); }catch(e){}
+  try{ if(typeof adhProgress === "function") adhProgress(); }catch(e){}
+}, 60);
 
 /* ===== التفسير الميسر (المصدر: Quran.com — معرّف 16) ===== */
 (function tafsir(){
