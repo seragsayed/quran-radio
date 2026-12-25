@@ -1,0 +1,420 @@
+/* ============================================================================
+   design-system.css — مسار ١: نظام تصميم موحّد
+   ملف واحد بيتحمّل آخر كل ملفات الستايل، فبيكسب بالترتيب من غير ما نلمس
+   أي ملف قديم (الكلاسات القديمة فضلت زي ما هي وبتشتغل).
+
+   فيه خمس حاجات بس:
+     ١) توكنز: سلّم مسافات 4/8/12/16/24/32 + سلّم عناوين + ظل واحد + حدود
+     ٢) العناوين: H1/H2/H3 بنفس الحجم والوزن واللون في كل الأقسام، وخط فاصل
+     ٣) الكروت: شكل واحد لكل الكروت (إذاعة/تلاوة/قصة/سورة/ذكر/مواقيت/مؤخرًا)
+     ٤) الأيقونات: أيقونات SVG بـ currentColor بدل الرموز النصية ◉ ۩ ✧ ⚙ ★
+     ٥) حالات الأزرار: Hover / Active / Disabled / Loading (سبينر جوّه الزرار)
+
+   ممنوع في الملف ده: أي ذهبي (#FCB215). الذهبي لصفحة المصحف بس.
+   كل لون هنا من متغيرات التطبيق اللي teal-identity.css بتعرّفها.
+   ============================================================================ */
+
+/* أيقونات SVG — 24×24 · سماكة 1.7 — بتاخد اللون من العنصر نفسه عبر mask */
+:root{
+  --ds-ico-mushaf:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M4%205.6c3-1%206-1%208%20.8%202-1.8%205-1.8%208-.8V19c-3-1-6-1-8%20.8-2-1.8-5-1.8-8-.8z%22%2F%3E%3Cpath%20d%3D%22M12%206.4v13.4%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-radio:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222.6%22%2F%3E%3Cpath%20d%3D%22M7.4%207.4a6.5%206.5%200%200%200%200%209.2M16.6%207.4a6.5%206.5%200%200%201%200%209.2%22%2F%3E%3Cpath%20d%3D%22M4.6%204.6a10.4%2010.4%200%200%200%200%2014.8M19.4%204.6a10.4%2010.4%200%200%201%200%2014.8%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-adhkar:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M12%202.8v2.4%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%228%22%20r%3D%222.1%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2213.4%22%20r%3D%222.1%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2218.8%22%20r%3D%222.1%22%2F%3E%3Cpath%20d%3D%22M9.9%2021.4h4.2%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-prayer:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.2%22%2F%3E%3Cpath%20d%3D%22M12%207.4V12l3.1%201.9%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-search:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%226.4%22%2F%3E%3Cpath%20d%3D%22M15.8%2015.8%2020.4%2020.4%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-play:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27%23000000%27%20stroke%3D%27none%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M8%205.14v13.72c0%20.8.87%201.3%201.56.9l11-6.86a1.05%201.05%200%200%200%200-1.8l-11-6.86A1.05%201.05%200%200%200%208%205.14z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-pause:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27%23000000%27%20stroke%3D%27none%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M7%205h3.2v14H7zM13.8%205H17v14h-3.2z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-next:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M15%205l-7%207%207%207%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-prev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M9%205l7%207-7%207%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-star:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M12%203.4%2013.9%209h5.7l-4.6%203.4%201.8%205.6L12%2014.6%207.2%2018l1.8-5.6L4.4%209h5.7z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-star-fill:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27%23000000%27%20stroke%3D%27none%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M12%203.4%2013.9%209h5.7l-4.6%203.4%201.8%205.6L12%2014.6%207.2%2018l1.8-5.6L4.4%209h5.7z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-heart:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M12%2020.5S4%2015%204%209.6A4.4%204.4%200%200%201%2012%206.9a4.4%204.4%200%200%201%208%202.7c0%205.4-8%2010.9-8%2010.9z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-share:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%225%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2212%22%20r%3D%222.4%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2219%22%20r%3D%222.4%22%2F%3E%3Cpath%20d%3D%22M8.2%2010.9%2015.8%206.2M8.2%2013.1l7.6%204.7%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-qibla:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.2%22%2F%3E%3Cpath%20d%3D%22M15.2%208.8%2010%2010.6%208.8%2015.2%2014%2013.4z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-settings:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223.1%22%2F%3E%3Cpath%20d%3D%22M19.3%2014.2a7.7%207.7%200%200%200%200-4.4l1.6-1.2-1.6-2.8-1.9.8a7.7%207.7%200%200%200-3.8-2.2L13.2%202.4h-2.4l-.4%202a7.7%207.7%200%200%200-3.8%202.2l-1.9-.8L3.1%208.6l1.6%201.2a7.7%207.7%200%200%200%200%204.4l-1.6%201.2%201.6%202.8%201.9-.8a7.7%207.7%200%200%200%203.8%202.2l.4%202h2.4l.4-2a7.7%207.7%200%200%200%203.8-2.2l1.9.8%201.6-2.8z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-mic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%229.2%22%20y%3D%222.8%22%20width%3D%225.6%22%20height%3D%2210.4%22%20rx%3D%222.8%22%2F%3E%3Cpath%20d%3D%22M5.8%2011.4a6.2%206.2%200%200%200%2012.4%200M12%2017.6V21M9%2021h6%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-story:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M4.4%204.6h6.2a3%203%200%200%201%203%203V20a2.4%202.4%200%200%200-2.4-2.4H4.4z%22%2F%3E%3Cpath%20d%3D%22M19.6%204.6h-3.2a3%203%200%200%200-3%203V20a2.4%202.4%200%200%201%202.4-2.4h3.8z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-home:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M12%203.4%203.1%2011.3h2.6v9.3h5.1v-5.3h2.4v5.3h5.1v-9.3h2.6z%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-alert:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.4%22%2F%3E%3Cpath%20d%3D%22M12%207.8v5.2%22%2F%3E%3Cpath%20d%3D%22M12%2016.4v.1%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-check:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M4.8%2012.6l4.4%204.4%2010-10.2%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-info:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228.4%22%2F%3E%3Cpath%20d%3D%22M12%2011v5.2%22%2F%3E%3Cpath%20d%3D%22M12%207.8v.1%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-queue:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M4%207h10M4%2012h10M4%2017h6%22%2F%3E%3Cpath%20d%3D%22M17.6%2010.4v6.2%22%2F%3E%3Cpath%20d%3D%22M15.2%2014.4l2.4%202.4%202.4-2.4%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-chevron:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M15%205l-7%207%207%207%22%2F%3E%3C%2Fsvg%3E");
+  --ds-ico-close:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000000%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%22M6%206l12%2012M18%206L6%2018%22%2F%3E%3C%2Fsvg%3E");
+}
+
+/* ===== ١) توكنز ===== */
+:root{
+  /* سلّم المسافات — كل padding/margin في الملف من السلّم ده */
+  --ds-s1:4px; --ds-s2:8px; --ds-s3:12px; --ds-s4:16px; --ds-s5:24px; --ds-s6:32px;
+  /* أنصاف الأقطار */
+  --ds-r-card:16px; --ds-r-field:12px; --ds-r-pill:999px;
+  /* سلّم العناوين */
+  --ds-h1:21px; --ds-h2:15px; --ds-h3:13.5px; --ds-b:13px; --ds-s:11.5px; --ds-xs:10.5px;
+  /* اللون المميّز: تيل في تيل، فاتح في الغامق — من متغيرات التطبيق */
+  --ds-accent:var(--teal,var(--gold));
+  --ds-head:var(--gold-soft);
+}
+html[data-theme="teal"]{
+  --ds-line:rgba(11,61,58,.13);
+  --ds-line-2:rgba(11,61,58,.08);
+  --ds-line-strong:rgba(11,61,58,.26);
+  --ds-surface:var(--card);
+  --ds-shadow:0 1px 1px rgba(11,61,58,.04),0 8px 20px -18px rgba(11,61,58,.5);
+  --ds-shadow-2:0 2px 4px rgba(11,61,58,.06),0 14px 28px -20px rgba(11,61,58,.55);
+  --ds-accent-soft:rgba(20,112,106,.10);
+}
+html[data-theme="navy"],html[data-theme="green"]{
+  --ds-line:rgba(46,154,144,.17);
+  --ds-line-2:rgba(255,255,255,.06);
+  --ds-line-strong:rgba(46,154,144,.36);
+  --ds-surface:var(--card);
+  --ds-shadow:0 1px 1px rgba(0,0,0,.35),0 8px 20px -18px rgba(0,0,0,.85);
+  --ds-shadow-2:0 2px 6px rgba(0,0,0,.4),0 14px 28px -20px rgba(0,0,0,.9);
+  --ds-accent-soft:rgba(46,154,144,.14);
+}
+
+/* ===== ٢) العناوين ===== */
+/* H1 — عنوان صفحة جوّه بانر الصورة */
+.viewhead .vhtitle{font-size:var(--ds-h1);font-weight:700;line-height:1.25;letter-spacing:-.01em}
+.viewhead .vhkicker{font-size:var(--ds-xs);font-weight:600;letter-spacing:.2px;margin-bottom:var(--ds-s1)}
+.viewhead .vhsub{font-size:var(--ds-s);line-height:1.75;margin-top:var(--ds-s2)}
+
+/* H2 — عنوان قسم مستقل: نفس الحجم والوزن واللون + خط فاصل تحته */
+.secttl{
+  font-size:var(--ds-h2);font-weight:700;color:var(--ds-head);line-height:1.45;
+  margin:var(--ds-s5) 2px var(--ds-s3);padding:0 0 var(--ds-s2);
+  display:flex;align-items:center;gap:var(--ds-s2);
+  border-bottom:1px solid var(--ds-line);
+}
+.secttl::before{content:"";width:3px;height:16px;border-radius:2px;background:var(--ds-accent);flex:0 0 auto}
+.secttl::after{content:none;display:none}
+.view > .secttl:first-child{margin-top:0}
+.secttl .sall{
+  margin-inline-start:auto;font-size:var(--ds-xs);font-weight:700;color:var(--ds-accent);
+  background:var(--ds-accent-soft);border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-pill);padding:4px 10px;line-height:1.6;
+  display:inline-flex;align-items:center;gap:4px;min-height:26px
+}
+.secttl .sall svg{width:11px;height:11px}
+
+/* H2 — عنوان جوّه كارت: نفس شكل عنوان القسم، بخط فاصل أخف */
+.shead{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--ds-s2);
+  margin:0 0 var(--ds-s3);padding:0 0 var(--ds-s3);
+  border-bottom:1px solid var(--ds-line-2)
+}
+.stitle{font-size:var(--ds-h2);font-weight:700;color:var(--ds-head);line-height:1.4}
+.smeta{font-size:var(--ds-s);color:var(--muted);font-weight:600}
+
+/* H2 — شريط عنوان صفحة (رواد الإذاعة / المزيد / البحث) */
+.vhead b{font-size:var(--ds-h2);font-weight:700;color:var(--ds-head)}
+/* H2 — عنوان صفحة الأذكار: نفس الخط ونفس اللون، مش خط المصحف */
+.v2-phead{margin:0 0 var(--ds-s3);padding:0 0 var(--ds-s3);border-bottom:1px solid var(--ds-line)}
+.v2-phead b{font-family:"Cairo","SF Arabic","Geeza Pro",Tahoma,sans-serif;font-size:19px;font-weight:700;color:var(--ds-head);line-height:1.3}
+
+/* H3 — عناوين الكروت الصغيرة وعناوين الصفوف */
+.dcard .dh b{font-size:var(--ds-h3);font-weight:700;color:var(--ds-head)}
+.strow .sttxt b,.qcard .qt b,.trow .tt b{font-size:var(--ds-b);font-weight:700;color:var(--text)}
+.strow .sttxt span,.qcard .qt span,.trow .tt span{font-size:var(--ds-xs);color:var(--muted)}
+.grouphead{font-size:var(--ds-xs);font-weight:700;color:var(--muted);letter-spacing:.02em;
+  margin:var(--ds-s3) 2px var(--ds-s1);padding-top:var(--ds-s2);border-top:1px solid var(--ds-line-2)}
+.grouphead:first-child{margin-top:0;padding-top:0;border-top:0}
+
+/* ===== ٣) الكروت: شكل واحد ===== */
+.card,.dcard,.dhikr,.qcard,.strow,.trow,.ditem,.morelist button,.v2-t,.stat,.themebtn{
+  background:var(--ds-surface);
+  border:1px solid var(--ds-line);
+  border-radius:var(--ds-r-card);
+  box-shadow:var(--ds-shadow);
+}
+/* كروت القصص: عندها خلفية/صورة خاصة، بنوحّد الحواف والظل بس */
+.story,.feat{border-radius:var(--ds-r-card);border:1px solid var(--ds-line);box-shadow:var(--ds-shadow)}
+
+/* المسافات الداخلية من السلّم */
+.card{padding:var(--ds-s4);margin:0 0 var(--ds-s3)}
+.dcard{padding:var(--ds-s3);min-height:0}
+.dhikr{padding:var(--ds-s4);margin:0 0 var(--ds-s2)}
+.qcard{padding:var(--ds-s3);margin:0 0 var(--ds-s2)}
+.strow{padding:var(--ds-s2) var(--ds-s3);margin:0}
+.morelist button{padding:var(--ds-s3) var(--ds-s4);margin:0}
+.v2-t{padding:var(--ds-s2) var(--ds-s1) var(--ds-s2)}
+.stat{border-radius:var(--ds-r-field)}
+
+/* كروت الواجهة الخاصة (المواقيت · الهيرو · كمّل من حيث وقفت · بانر الصفحة):
+   نفس الحواف ونفس الحدود — عشان تبقى مع باقي الكروت */
+.v2-strip,.hero,.contcard,.viewhead{border-radius:var(--ds-r-card)}
+.v2-strip{background:var(--ds-surface);border:1px solid var(--ds-line);box-shadow:var(--ds-shadow)}
+
+/* صفحة المصحف (المسار ٢٢) مش من شغل النهاردة — كارت الصفحة راجع لقيمه القديمة */
+#readerView > .card{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 18px 40px -30px var(--shadow)
+}
+
+/* ===== ٤) سلّم المسافات بين الأقسام ===== */
+.view{padding-bottom:var(--ds-s4)}
+.stlist,.morelist{display:flex;flex-direction:column;gap:var(--ds-s2)}
+.card > .shead + *{margin-top:0}
+.card > :last-child{margin-bottom:0}
+
+/* ===== ٥) حالات الأزرار ===== */
+button,.btn,.chip,.wbtn,.skipbtn,.spchip,.retry,.qseg button,.seg button,
+.ufilters button,.darkrow button,.themebtn{
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,
+             box-shadow .16s ease,transform .12s ease,opacity .16s ease
+}
+button{cursor:pointer}
+button:disabled,button[aria-disabled="true"],.btn[disabled]{
+  opacity:.42;cursor:not-allowed;transform:none!important;box-shadow:none!important
+}
+/* Hover — على الأجهزة اللي عندها ماوس بس */
+@media (hover:hover){
+  .chip:hover,.btn:hover,.skipbtn:hover,.wbtn:hover,.spchip:hover,.qseg button:hover,
+  .seg button:hover,.ufilters button:hover,.darkrow button:hover,.retry:hover{
+    background:var(--ds-accent-soft);border-color:var(--ds-line-strong)
+  }
+  .qcard:hover,.strow:hover,.morelist button:hover,.v2-t:hover,.dhikr:hover{
+    border-color:var(--ds-line-strong);box-shadow:var(--ds-shadow-2)
+  }
+}
+/* Active — كل زرار بيتضغط بينكمش شوية */
+button:not(:disabled):active,.btn:active,.v2-t:active,.qcard:active,.strow:active,
+.morelist button:active,.dhikr .tap:active{transform:scale(.97)}
+/* تركيز واضح للكيبورد */
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid var(--ds-accent);outline-offset:2px
+}
+
+/* Loading — سبينر صغير جوّه الزرار نفسه */
+@keyframes ds-spin{to{transform:rotate(360deg)}}
+.ds-loading,[aria-busy="true"]:not(.ds-skel-host){position:relative!important;pointer-events:none!important;color:transparent!important}
+.ds-loading > *,[aria-busy="true"]:not(.ds-skel-host) > *{opacity:0!important}
+.ds-loading::after,[aria-busy="true"]:not(.ds-skel-host)::after{
+  content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;border-radius:50%;
+  border:2px solid var(--ds-accent);border-top-color:transparent;
+  animation:ds-spin .7s linear infinite;opacity:1!important
+}
+.playbtn.ds-loading::after,.hbig.ds-loading::after{width:26px;height:26px;border-width:3px}
+
+/* ===== ٦) الأيقونات ===== */
+.ds-svg{width:1em;height:1em;display:inline-block;vertical-align:-.15em;flex:0 0 auto;
+  fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ds-svg[data-fill="1"]{fill:currentColor;stroke:none}
+.ds-ico{display:inline-block;width:18px;height:18px;flex:0 0 auto;background:currentColor;
+  -webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+
+/* شعار شاشة البداية: ۩ → كتاب */
+.splogo{font-size:0!important;position:relative}
+.splogo::before{
+  content:"";position:absolute;inset:0;margin:auto;width:46%;height:46%;background:currentColor;
+  -webkit-mask:var(--ds-ico-mushaf) center/contain no-repeat;mask:var(--ds-ico-mushaf) center/contain no-repeat
+}
+/* شارة عنوان الصفحة: كل صفحة أيقونتها (الشارة نفسها absolute في styles.css — سايبينها) */
+.viewhead .vhglyph{font-size:0!important}
+.viewhead .vhglyph::before{
+  content:"";position:absolute;inset:0;margin:auto;width:52%;height:52%;background:currentColor;
+  -webkit-mask:var(--m,var(--ds-ico-mushaf)) center/contain no-repeat;
+  mask:var(--m,var(--ds-ico-mushaf)) center/contain no-repeat
+}
+#view-radio .vhglyph{--m:var(--ds-ico-radio)}
+#view-quran .vhglyph{--m:var(--ds-ico-mushaf)}
+#view-qibla .vhglyph{--m:var(--ds-ico-qibla)}
+#view-settings .vhglyph{--m:var(--ds-ico-settings)}
+
+/* نجمة المفضلة: الرمز ★ اللي جاي من JS بيتغطى بأيقونة حقيقية، والحالة من الكلاس */
+.star{font-size:0!important;display:grid;place-items:center;color:var(--muted2)}
+.star::before{
+  content:"";width:18px;height:18px;background:currentColor;
+  -webkit-mask:var(--ds-ico-star) center/contain no-repeat;mask:var(--ds-ico-star) center/contain no-repeat
+}
+.star.on{color:var(--ds-accent)}
+.star.on::before{
+  -webkit-mask-image:var(--ds-ico-star-fill);mask-image:var(--ds-ico-star-fill)
+}
+
+/* حجم الأيقونات المحقونة في الصفوف */
+.srow .ic .ds-svg{width:18px;height:18px}
+.srow .ic{color:var(--ds-accent);background:var(--ds-accent-soft)}
+.rphoto .ds-svg,.rphoto > span .ds-svg{width:26px;height:26px;opacity:.55}
+.smeta .ds-svg{width:12px;height:12px;vertical-align:-2px;color:var(--ds-accent)}
+
+/* ===== ٧) توحيد الألوان والحالات ===== */
+/* مربعات الأقسام: كانت أخضر/ذهبي/أزرق/بنفسجي — بقت تيل بدرجات الهوية */
+.v2-t .ic{background:linear-gradient(160deg,#2E9A90,#14706A)}
+.v2-t .i1{background:linear-gradient(160deg,#2E9A90,#14706A)}
+.v2-t .i2{background:linear-gradient(160deg,#14706A,#0B3D3A)}
+.v2-t .i3{background:linear-gradient(160deg,#35A79B,#2E9A90)}
+.v2-t .i4{background:linear-gradient(160deg,#0F5F5A,#0B3D3A)}
+.v2-t .i5{background:linear-gradient(160deg,#2E9A90,#0F5F5A)}
+.v2-t .v2-lb{font-size:var(--ds-xs);color:var(--muted);font-weight:600}
+/* صف الإذاعة: خلفية ونص من التوكنز (كانت ألوان ثابتة بتختفي في الوضع الغامق) */
+.strow{background:var(--ds-surface)}
+.sttxt b{color:var(--text)}
+.sttxt span{color:var(--muted)}
+.sthumb{border-color:var(--ds-line-strong)}
+/* سهم التشغيل في قايمة السور: كان ذهبي بره صفحة المصحف — بقى تيل */
+.qplay{background:var(--ds-accent-soft);border-color:var(--ds-line)}
+.qplay svg,html[data-theme="teal"] .qplay svg{fill:var(--ds-accent)}
+html[data-theme="teal"] .qplay{background:var(--ds-accent-soft);border-color:var(--ds-line)}
+/* الأزرار العامة */
+.btn{border-radius:var(--ds-r-field);padding:var(--ds-s3);font-size:var(--ds-b);font-weight:600;min-height:44px}
+.btn.gold{background:var(--ds-accent-soft);border-color:var(--ds-line-strong);color:var(--ds-head)}
+.chip{border-radius:var(--ds-r-pill);font-size:var(--ds-s);padding:var(--ds-s2) var(--ds-s3);min-height:34px}
+/* شرائح التبديل (سورة/جزء · صباح/مساء · فلاتر البحث) */
+.qseg,.seg,.ufilters{border-radius:var(--ds-r-pill)}
+.qseg button,.seg button,.ufilters button{border-radius:var(--ds-r-pill);font-size:var(--ds-b);font-weight:600}
+.qseg button.on,.seg button.on,.ufilters button.on,.darkrow button.on{
+  background:var(--ds-accent);border-color:var(--ds-accent);color:#fff;font-weight:700
+}
+html[data-theme="navy"] .qseg button.on{background:var(--ds-accent);color:#06201E}
+/* حقول الإدخال */
+input[type=text],input[type=search],input[type=time],select,textarea{
+  border-radius:var(--ds-r-field);border:1px solid var(--ds-line);background:var(--fieldbg);min-height:44px
+}
+/* المسافة بين صفوف الإعدادات */
+.srow2{padding:var(--ds-s3) 2px}
+
+/* ============================================================================
+   ٩) الحالات والرسائل — Empty / Error / Skeleton / Toast / Confirm
+   ============================================================================ */
+
+/* ٩-١ الحالة الفاضية: أيقونة + سطر شرح + (اختياري) زرار واحد */
+.dempty,.ds-empty{
+  display:flex;flex-direction:column;align-items:center;gap:var(--ds-s2);
+  text-align:center;padding:var(--ds-s4) var(--ds-s3);margin:0;
+  color:var(--muted);font-size:var(--ds-s);line-height:1.9
+}
+.dempty::before,.ds-empty::before{
+  content:"";width:30px;height:30px;background:var(--ds-accent);opacity:.55;
+  -webkit-mask:var(--m,var(--ds-ico-search)) center/contain no-repeat;
+  mask:var(--m,var(--ds-ico-search)) center/contain no-repeat
+}
+.dcard .dempty{padding:var(--ds-s1) 0;gap:var(--ds-s1);font-size:var(--ds-xs)}
+.dcard .dempty::before{width:20px;height:20px}
+[data-ds-empty="star"]{--m:var(--ds-ico-star)}
+[data-ds-empty="search"]{--m:var(--ds-ico-search)}
+[data-ds-empty="queue"]{--m:var(--ds-ico-queue)}
+[data-ds-empty="radio"]{--m:var(--ds-ico-radio)}
+.ds-empty .ds-empty-btn{
+  min-height:44px;padding:0 var(--ds-s4);border-radius:var(--ds-r-pill);
+  border:1px solid var(--ds-line-strong);background:var(--ds-accent-soft);
+  color:var(--ds-head);font-size:var(--ds-b);font-weight:700;margin-top:var(--ds-s1)
+}
+
+/* ٩-٢ رسائل الحالة: واضحة وقصيرة — بلون الهوية وأيقونة، من غير ألوان زيادة */
+.ds-msg{
+  display:flex;align-items:flex-start;gap:var(--ds-s2);
+  padding:var(--ds-s3);border-radius:var(--ds-r-field);
+  border:1px solid var(--ds-line);background:var(--fieldbg);
+  font-size:var(--ds-s);line-height:1.85;color:var(--text)
+}
+.ds-msg::before{
+  content:"";width:16px;height:16px;flex:0 0 auto;margin-top:2px;background:var(--ds-accent);
+  -webkit-mask:var(--m,var(--ds-ico-alert)) center/contain no-repeat;
+  mask:var(--m,var(--ds-ico-alert)) center/contain no-repeat
+}
+.ds-msg.is-ok{--m:var(--ds-ico-check)}
+.ds-msg.is-info{--m:var(--ds-ico-info)}
+.ds-msg.is-err{--m:var(--ds-ico-alert);border-color:var(--ds-line-strong);background:var(--ds-accent-soft)}
+/* سطر حالة المشغّل لما يفشل */
+.status.err{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ds-head);font-weight:700}
+.status.err::before{
+  content:"";width:14px;height:14px;background:currentColor;
+  -webkit-mask:var(--ds-ico-alert) center/contain no-repeat;mask:var(--ds-ico-alert) center/contain no-repeat
+}
+
+/* ٩-٣ Skeleton: بديل الـspinner الدوّار في القوايم */
+@keyframes ds-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.ds-skel{display:flex;flex-direction:column;gap:var(--ds-s2);padding:0}
+.ds-skel-row{
+  display:flex;align-items:center;gap:var(--ds-s3);padding:var(--ds-s3);
+  background:var(--ds-surface);border:1px solid var(--ds-line);border-radius:var(--ds-r-card)
+}
+.ds-skel-row i{
+  display:block;border-radius:8px;
+  background:linear-gradient(90deg,var(--ds-line-2) 25%,var(--ds-accent-soft) 37%,var(--ds-line-2) 63%);
+  background-size:200% 100%;animation:ds-shimmer 1.3s linear infinite
+}
+.ds-sk-av{width:42px;height:42px;border-radius:50%!important;flex:0 0 auto}
+.ds-sk-lines{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.ds-sk-l1{height:11px;width:64%}
+.ds-sk-l2{height:9px;width:38%}
+
+/* ٩-٤ Toast: لطيف وواضح، مع أيقونة حسب النوع */
+.toast{
+  color:#F7FBF9;
+  border-radius:var(--ds-r-field);box-shadow:0 12px 28px -16px var(--shadow);
+  font-size:var(--ds-b);font-weight:600;line-height:1.7;
+  display:flex;align-items:center;justify-content:center;gap:var(--ds-s2);
+  transform:translateY(6px);transition:opacity .22s ease,transform .22s ease
+}
+.toast.show{transform:none}
+.toast::before{content:"";display:none;width:16px;height:16px;flex:0 0 auto;background:currentColor}
+.toast[data-type="ok"]::before{display:block;-webkit-mask:var(--ds-ico-check) center/contain no-repeat;mask:var(--ds-ico-check) center/contain no-repeat}
+.toast[data-type="err"]::before{display:block;-webkit-mask:var(--ds-ico-alert) center/contain no-repeat;mask:var(--ds-ico-alert) center/contain no-repeat}
+.toast[data-type="info"]::before{display:block;-webkit-mask:var(--ds-ico-info) center/contain no-repeat;mask:var(--ds-ico-info) center/contain no-repeat}
+
+/* ٩-٥ تأكيد قبل أي حذف: شيت من تحت */
+@keyframes ds-up{from{transform:translateY(16px);opacity:.4}to{transform:none;opacity:1}}
+.ds-confirm-back{
+  position:fixed;inset:0;z-index:92;background:rgba(3,12,9,.45);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  display:flex;align-items:flex-end;justify-content:center
+}
+.ds-confirm{
+  width:100%;max-width:460px;background:var(--card);
+  border-radius:20px 20px 0 0;border-top:1px solid var(--ds-line);
+  padding:var(--ds-s4) var(--ds-s4) calc(var(--ds-s4) + env(safe-area-inset-bottom));
+  box-shadow:0 -16px 36px -18px var(--shadow);animation:ds-up .2s ease-out
+}
+.ds-confirm h3{margin:0 0 var(--ds-s2);font-size:var(--ds-h2);font-weight:700;color:var(--ds-head)}
+.ds-confirm p{margin:0 0 var(--ds-s4);font-size:var(--ds-s);line-height:1.9;color:var(--muted)}
+.ds-confirm-btns{display:flex;gap:var(--ds-s2)}
+.ds-confirm-btns button{
+  flex:1;min-height:44px;border-radius:var(--ds-r-field);border:1px solid var(--ds-line);
+  background:var(--fieldbg);color:var(--text);font-size:var(--ds-b);font-weight:700
+}
+.ds-confirm-btns .ds-ok{background:var(--ds-accent);border-color:var(--ds-accent);color:#fff}
+html[data-theme="navy"] .ds-confirm-btns .ds-ok{color:#06201E}
+
+/* ============================================================================
+   ١٠) إمكانية الوصول
+   ============================================================================ */
+/* نص لقارئ الشاشة بس */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* تركيز واضح لكل حاجة قابلة للتفاعل (مش بس الأزرار) */
+[role="button"]:focus-visible,.qcard:focus-visible,.strow:focus-visible,.ditem:focus-visible,
+.morelist button:focus-visible,.v2-t:focus-visible,
+.dhikr .tap:focus-visible,.star:focus-visible{
+  outline:2px solid var(--ds-accent);outline-offset:2px;border-radius:var(--ds-r-field)
+}
+
+/* مساحة لمس 44px للأزرار الصغيرة من غير ما شكلها يتغيّر */
+.star,.vback,.v2-back,.m22-exit,.sall,.chip,.ufilters button,.spchip,.compClose,.m22-x,.rshare,.back{position:relative}
+.star::after,.vback::after,.v2-back::after,.m22-exit::after,.sall::after,.chip::after,
+.ufilters button::after,.spchip::after,.compClose::after,.m22-x::after,.rshare::after,.back::after{
+  content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;
+  transform:translate(-50%,-50%);border-radius:50%
+}
+/* الأزرار الأساسية 44px كحد أدنى */
+.btn,.m22-btn,.dhikr .tap,.wbtn,.skipbtn,.retry,.qseg button,.seg button,.darkrow button{min-height:44px}
+button{touch-action:manipulation}
+
+/* ===== ٨) شاشات صغيرة + تقليل الحركة ===== */
+@media (max-width:359px){
+  :root{--ds-h1:19px;--ds-h2:14px;--ds-h3:13px}
+  .card{padding:var(--ds-s3)}
+  .secttl{margin-top:var(--ds-s4)}
+}
+@keyframes ds-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  button,.btn,.chip,.qcard,.strow,.morelist button,.v2-t,.dhikr{transition:none}
+  .view.active{animation:none}
+  .toast{transition:opacity .01s linear;transform:none}
+  .ds-skel-row i{animation:none;background:var(--ds-line-2)}
+  .ds-confirm{animation:none}
+  .ds-loading::after,[aria-busy="true"]:not(.ds-skel-host)::after{animation:ds-pulse 1.6s ease-in-out infinite}
+}
