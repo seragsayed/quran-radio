@@ -667,7 +667,7 @@ function setQuranFont(){
 }
 
 function loadSurahList(){
-  /* names come from quran/surahs.json, taken unvocalised from api.quran.com
+  /* أسماء السور من quran/surahs.json (بدون تشكيل)
      (King Fahd Complex chapter list) — nothing here is typed by hand */
   var cached = null;
   try{ cached = JSON.parse(localStorage.getItem("qr_surah_list_v2")||"null"); }catch(e){}
@@ -707,47 +707,9 @@ function closeReader(){
   $("readerView").style.display = "none";
   $("surahListView").style.display = "block";
 }
-function openSurah(n, startAyah){
-  showView("quran");
-  $("surahListView").style.display = "none";
-  $("readerView").style.display = "block";
-  $("qtext").innerHTML = '<div class="empty">جارٍ تحميل السورة…</div>';
-  fetch("https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number="+n,{cache:"force-cache"}).then(function(r){ return r.json(); }).then(function(j){
-    if(!j || !j.verses || !j.verses.length) throw new Error("bad");
-    var meta = surahMeta(n) || {name:"سورة "+n, numberOfAyahs:j.verses.length, revelationType:"Meccan", start:1};
-    curAyahs = j.verses.map(function(v){
-      var num = Number(String(v.verse_key).split(":")[1]);
-      return {numberInSurah:num, number: meta.start + num - 1, text:String(v.text_uthmani).replace(/^\uFEFF/,'')};
-    });
-    curSurah = {number:n, name:meta.name, numberOfAyahs:meta.numberOfAyahs, revelationType:meta.revelationType};
-    $("readerTitle").textContent = meta.name;
-    $("readerSub").textContent = arNum(meta.numberOfAyahs)+" آية · "+meta.revelationType.replace("Meccan","مكية").replace("Medinan","مدنية");
-    renderAyahs();
-    userLetGo();
-    if(startAyah && startAyah > 0) playAyah(indexOfAyah(startAyah), true);
-    else scrollToSaved();
-  }).catch(function(){
-    $("qtext").innerHTML = '<div class="empty">تعذّر تحميل نص السورة.<br>تأكد من الإنترنت وحاول تاني.</div>';
-  });
-}
 function indexOfAyah(ayahInSurah){
   for(var i=0;i<curAyahs.length;i++) if(curAyahs[i].numberInSurah===ayahInSurah) return i;
   return 0;
-}
-function renderAyahs(){
-  var html = "";
-  if(curSurah.number !== 1 && curSurah.number !== 9){
-    html += '<div class="bismillah">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
-  }
-  curAyahs.forEach(function(a,i){
-    var txt = String(a.text).replace(/^\uFEFF/,'');
-    html += '<div class="ayah" id="ay-'+i+'" data-i="'+i+'">'+txt+' <span class="num">'+a.numberInSurah+'</span> </div>';
-  });
-  $("qtext").innerHTML = html;
-  $$("#qtext .ayah").forEach(function(el){
-    el.addEventListener("click", function(){ userLetGo(); playAyah(Number(el.getAttribute("data-i"))); });
-  });
-  setQuranFont();
 }
 /* ---- recitation follows the text ---- */
 var followUser = false;      /* true once he scrolls the page himself */
@@ -1267,7 +1229,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "64";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "65";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1875,7 +1837,7 @@ setInterval(function(){ renderHomeShelves(); renderFavorites(); }, 30000);
 /* ============================================================================
    وضع صفحات المصحف (مصحف المدينة — ٦٠٤ صفحة)
    حدود الصفحات من quran/pages.json (api.alquran.cloud/v1/meta — data.pages.references)
-   النص نفسه من نفس مصدر التطبيق (api.quran.com quran-uthmani) — مفيش حرف اتغير.
+   النص من نسخة التطبيق quran/text/uthmani.json (مشروع تنزيل) — مفيش حرف اتغير.
    ============================================================================ */
 var PAGE_STARTS = null, pageNo = 1, surahAyahCache = {};
 
@@ -1897,20 +1859,43 @@ function gIdx(surah, ayah){
   var m = surahMeta(surah) || {start:1};
   return (m.start || 1) + ayah - 1;
 }
+/* ===== نص المصحف من نسخة التطبيق (مشروع تنزيل) — مش من أي API ===== */
+var TEXTB = null, textbP = null;
+function loadTextBundle(){
+  if(TEXTB) return Promise.resolve(TEXTB);
+  if(textbP) return textbP;
+  textbP = fetch("quran/text/uthmani.json").then(function(r){
+    if(!r.ok) throw new Error("no bundle");
+    return r.json();
+  }).then(function(j){
+    if(!j || !j.surahs) throw new Error("bad bundle");
+    TEXTB = j; return j;
+  }).catch(function(e){ textbP = null; throw e; });
+  return textbP;
+}
+function surahBundle(n){
+  return (TEXTB && TEXTB.surahs) ? TEXTB.surahs[String(n)] : null;
+}
+/* البسملة من البندل نفسه لكل سورة: سورة ١ بسملتها هي الآية الأولى، وسورة ٩ ملهاش بسملة.
+   سور ٩٥ و٩٧ فيها شدّة على الباء في البندل — عشان كده ممنوع نص ثابت. */
+function basmalaOf(n){
+  var s = surahBundle(n);
+  return (s && s.basmala) ? String(s.basmala) : "";
+}
 function loadSurahAyahs(n){
   if(surahAyahCache[n]) return Promise.resolve(surahAyahCache[n]);
-  return fetch("https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number="+n,{cache:"force-cache"})
-    .then(function(r){ return r.json(); }).then(function(j){
-      if(!j || !j.verses || !j.verses.length) throw new Error("bad");
-      var meta = surahMeta(n) || {start:1};
-      var arr = j.verses.map(function(v){
-        var num = Number(String(v.verse_key).split(":")[1]);
-        return {surah:n, numberInSurah:num, number:(meta.start||1)+num-1,
-                text:String(v.text_uthmani).replace(/^\uFEFF/,'')};
-      });
-      surahAyahCache[n] = arr;
-      return arr;
+  return loadTextBundle().then(function(){
+    var s = surahBundle(n);
+    if(!s || !s.verses || !s.verses.length) throw new Error("bad");
+    var meta = surahMeta(n) || {start:1};
+    var arr = s.verses.map(function(v){
+      var num = Number(String(v.verse_key).split(":")[1]);
+      return {surah:n, numberInSurah:num, number:(meta.start||1)+num-1,
+              text:String(v.text_uthmani).replace(/^\uFEFF/,'')};
     });
+    surahAyahCache[n] = arr;
+    return arr;
+  });
 }
 function pageOfAyah(surah, ayah){
   if(!PAGE_STARTS) return 1;
@@ -1977,71 +1962,9 @@ function renderPage(n, markAyah){
       if(i > -1){ highlight(i); }
     }
   }).catch(function(){
-    host.innerHTML = '<div class="empty">تعذّر تحميل الصفحة.<br>تأكد من الإنترنت وحاول تاني.</div>';
+    host.innerHTML = '<div class="empty">تعذّر تحميل نص المصحف من نسخة التطبيق.<br>حدّث الصفحة وحاول تاني.</div>';
   });
 }
-function paintPage(list, n){
-  var html = '<div class="mpage">';
-  list.forEach(function(a, i){
-    if(a.numberInSurah === 1){
-      var m = surahMeta(a.surah) || {name:"سورة "+a.surah};
-      html += '<div class="msurah">'+m.name+'</div>';
-      if(a.surah !== 1 && a.surah !== 9){
-        html += '<div class="mbasm">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
-      }
-    }
-    html += '<span class="ayah" id="ay-'+i+'" data-i="'+i+'">'+a.text+
-            ' <span class="num"><i>'+arNum(a.numberInSurah)+'</i></span></span> ';
-  });
-  html += '</div><div class="mpageno">صفحة '+arNum(n)+'</div>';
-  var host = $("qtext");
-  host.innerHTML = html;
-  host.classList.add("mpagehost");
-  document.getElementById("view-quran").classList.add("reading");
-  setTimeout(fitPage, 30);
-  $$("#qtext .ayah").forEach(function(el){
-    el.addEventListener("click", function(ev){
-      /* اللمس على جنب الصفحة (الهوامش) بيقلب الصفحة، واللمس على النص بيشغّل الآية */
-      var r = host.getBoundingClientRect(), x = ev.clientX - r.left;
-      if(x < r.width * 0.12){ ev.stopPropagation(); flipPage(-1); return; }
-      if(x > r.width * 0.88){ ev.stopPropagation(); flipPage(1); return; }
-      ev.stopPropagation(); userLetGo();
-      playAyah(Number(el.getAttribute("data-i")));
-    });
-  });
-  setQuranFont();
-  if(window.scrollY > 0) window.scrollTo({top:0});
-}
-/* ============================================================================
-   تخطيط سطور المصحف: كل صفحة ١٥ سطر زي المطبوع، والسطور ممدودة على عرض الإطار.
-   أرقام السطور من api.quran.com /v4/verses/by_page/{page} (word_fields=line_number)
-   ============================================================================ */
-var LINE_CACHE = {};
-function loadPageLines(n, cb){
-  if(LINE_CACHE[n]) return cb(LINE_CACHE[n]);
-  fetch("quran/lines2/"+n+".json").then(function(r){
-    if(!r.ok) throw new Error("no local lines");
-    return r.json();
-  }).then(function(lines){
-    LINE_CACHE[n] = lines; cb(lines);
-  }).catch(function(){
-  fetch("https://api.quran.com/api/v4/verses/by_page/"+n+"?words=true&word_fields=text_uthmani,line_number&per_page=50")
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      var lines = {}, seen = {};
-      (d.verses||[]).forEach(function(v){
-        (v.words||[]).forEach(function(w){
-          var ln = Number(w.line_number) || 1;
-          (lines[ln] = lines[ln] || []).push({t: w.text_uthmani || w.text, e: w.char_type_name === "end", k: v.verse_key});
-        });
-      });
-      LINE_CACHE[n] = lines;
-      cb(lines);
-    }).catch(function(){ cb(null); });
-  });
-}
-
-
 /* ===== إطار المصحف (SVG) + ميدالية رقم الآية ===== */
 var GOLD = "#c2ad78";
 function rosettePath(lobes, rOut, rIn, cx, cy){
