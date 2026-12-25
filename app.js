@@ -2674,7 +2674,7 @@ function renderPage(n, markAyah){
       if(qd && qd.lines && qd.lines.length){ paintQcf(qd, n); return; }
       /* مفيش بيانات للصفحة: نقولها بوضوح — ممنوع نرجع للتخطيط القديم المؤطّر */
       document.getElementById("view-quran").classList.add("reading");
-      $("readerSub").textContent = "صفحة " + n;
+      $("readerSub").textContent = "صفحة " + toAr(n);
       host.innerHTML = '<div class="empty">صفحة ' + n + ' مش موجودة في نسخة المصحف المحمّلة.<br>'
         + 'اتأكد إن فيه نت وافتح الصفحة تاني.</div>';
     });
@@ -3047,14 +3047,14 @@ function paintQcf(d, n){
     flush();
     html += "</div>";
   });
-  html += '</div><div class="mpageno">' + pno + "</div>";
+  html += '</div><div class="mpageno">' + toAr(pno) + "</div>";
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost", "qcfhost");
   document.getElementById("view-quran").classList.add("reading");
   var cnt = 0;
   (d.surahs || []).forEach(function(s){ cnt += Math.max(0, (s.verse_end - s.verse_start + 1)); });
   var subEl = $("readerSub");
-  if(subEl) subEl.textContent = "صفحة " + pno + (cnt ? " · " + cnt + " آية" : "");
+  if(subEl) subEl.textContent = "صفحة " + toAr(pno) + (cnt ? " · " + arCount(cnt, "آية واحدة", "آيتان", "آيات", "آية") : "");
   /* اسم البطاقة من بيانات الصفحة نفسها — مش من قائمة السور اللي بتوصل متأخر */
   var hdrName = "";
   (d.surahs || []).forEach(function(s){ if(Number(s.id) === Number(sNo)) hdrName = s.name_arabic || s.name || ""; });
@@ -3127,7 +3127,7 @@ function paintLines(lines, n){
     }
     html += '</div>';
   }
-  html += '</div><div class="mpageno">صفحة ' + n + '</div>';
+  html += '</div><div class="mpageno">صفحة ' + toAr(n) + '</div>';
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost");
   sizePage(host);
