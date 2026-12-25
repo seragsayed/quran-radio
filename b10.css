@@ -221,3 +221,18 @@ html[data-theme="navy"] .v2-t .ic svg{stroke:var(--gold-soft)}
   color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .darkrow button.on{background:var(--gold);border-color:var(--gold);color:#0b1524}
 html[data-theme="teal"] .darkrow button.on{background:#0e797f;border-color:#0e797f;color:#fff}
+
+/* شريط تقدم القصة: مساحة لمس أوسع + مقبض باين */
+.stbar{position:relative;cursor:pointer;touch-action:none;overflow:visible;height:8px;border-radius:99px}
+.stbar::after{content:"";position:absolute;left:0;right:0;top:-12px;bottom:-12px}
+.stfill{position:relative}
+.stfill::after{content:"";position:absolute;left:-5px;top:50%;width:12px;height:12px;border-radius:50%;
+  background:var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translateY(-50%)}
+
+/* شريط تقدم القصة: مسار واضح وتعبئة ذهبية باينة فوق الكارت التيل */
+.stbar{background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.stfill{background:#f2dca6;box-shadow:0 0 8px rgba(242,220,166,.65)}
+html[data-theme="teal"] .stfill{background:#f2dca6}
+
+/* التعبئة لازم ارتفاع صريح — top/bottom مع ارتفاع المسار كانت بتطلع صفر */
+.stbar .stfill{height:100%;top:0;bottom:auto;min-height:8px}
