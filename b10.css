@@ -312,9 +312,10 @@ body:has(#view-quran.reading) .nav{display:none}
 /* ===== وضع القراءة: مفيش فراغ ميت بين الصفحة وشريط التحكم ===== */
 #view-quran.reading #readerView{display:flex;flex-direction:column;
   height:calc(100vh - 96px);height:calc(100dvh - 96px);padding-bottom:0;overflow:hidden}
-#view-quran.reading #readerView > .card{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
-#view-quran.reading #qtext{flex:1 1 auto;justify-content:center}
-#view-quran.reading #qtext .mpage{margin-top:auto;margin-bottom:auto}
+/* الكارت بارتفاع محتواه بالظبط، والصفحة كلها متوسّطة رأسيًا في المساحة المتاحة */
+#view-quran.reading #readerView{justify-content:center}
+#view-quran.reading #readerView > .card{flex:0 0 auto;display:block}
+#view-quran.reading #qtext{flex:0 0 auto}
 
 
 /* ===== المصحف: مفيش سكرول رأسي — الصفحة تتركّب في الشاشة والتقليب أفقي بس ===== */
