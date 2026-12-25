@@ -1267,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "61";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "62";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2074,6 +2074,13 @@ function medallionSVG(variant, size){
   return '<svg class="rosette" viewBox="0 0 40 40" width="'+s+'" height="'+s+'" aria-hidden="true">'+shape+'</svg>';
 }
 /* ===== زخرفة شريط السورة: أرضية وردات + بانل طرف + كارتوش الاسم ===== */
+function headerRosetteSVG(){
+  return '<svg viewBox="0 0 18 18" width="13" height="13" aria-hidden="true">'
+    + '<rect x="1" y="1" width="16" height="16" rx="4" fill="none" stroke="#c2ad78" stroke-width="1.1"/>'
+    + '<circle cx="9" cy="9" r="3.1" fill="#c2ad78" opacity="0.85"/>'
+    + '<circle cx="9" cy="9" r="1.1" fill="#f8f1df"/>'
+    + '</svg>';
+}
 function floralMedallionSVG(){
   var petals = "", i;
   for(i=0;i<8;i++){
@@ -2322,7 +2329,7 @@ function paintQcf(d, n){
   var jzKnown = PAGEJUZ ? (PAGEJUZ[String(pno)] || 1) : 0;
   var html = '<div class="mhead"><span class="mjuz">' + (jzKnown ? juzLabel(jzKnown) : "") + '</span>'
            + '<span class="msep"></span>'
-           + '<span class="msname">' + escHtml(sm.name || "") + '</span></div>';
+           + '<span class="msname"><i class="hic">' + headerRosetteSVG() + '</i>' + escHtml(sm.name || "") + '</span></div>';
   var sparse = lines.length < 15;                    /* صفحة أقل من 15 سطر مطبوع = سطورها متوسطة زي المطبوع */
   var gridRows = sparse ? lines.length : 15;          /* الصفحة الناقصة: كتلة السطور بتتوسّط رأسيًا */
   html += '<div class="mpage mlines qcf' + (sparse ? " sparse" : "") + '" data-noframe="1" data-nlines="' + lines.length + '" style="grid-template-rows:repeat(' + gridRows + ',var(--mpitch,34px))">';
