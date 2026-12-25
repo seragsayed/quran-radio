@@ -1,5 +1,5 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v61";
+const CACHE = "quran-radio-v62";
 const SHELL = [
   "./",
   "./index.html",
@@ -55,7 +55,7 @@ self.addEventListener("fetch", (e) => {
   const isShell = req.mode === "navigate" || /\.(html|css|js|json|webmanifest)$/.test(url.pathname) || url.pathname.endsWith("/");
   if (isShell) {
     e.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: "no-store" }).then((res) => {
         if (res && res.status === 200 && url.origin === location.origin) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));

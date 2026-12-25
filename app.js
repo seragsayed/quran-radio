@@ -1267,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "36";
+var APPVER = "37";
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
@@ -1300,6 +1300,7 @@ if("serviceWorker" in navigator && navigator.serviceWorker.getRegistration){
 }
 setTimeout(checkBuild, 1500);
 window.addEventListener("focus", function(){ if(document.visibilityState === "visible") checkBuild(); });
+document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") checkBuild(); });
 
 /* no double-tap or pinch zoom: keeps it feeling like an app */
 document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive:false});
