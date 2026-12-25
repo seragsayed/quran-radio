@@ -68,3 +68,57 @@ body.m22-focus .m22-exit{display:flex}
 .m22-btn.gold{background:var(--accentsoft);border-color:var(--gold);color:var(--gold-soft)}
 .m22-btn:active{transform:scale(.99)}
 .m22-btn[disabled]{opacity:.45}
+
+/* ================================================================
+   مسار ٤ — م٢٤: خيارات عرض المصحف
+   كل الألوان هنا من متغيرات التطبيق، ما عدا قراءة ليل اللي بتقرا
+   توكنز --m24-night-bg / --m24-night-ink (قيمها المؤقتة تحت،
+   ومسار ١ بيبدّلها من مكان واحد).
+   ================================================================ */
+
+/* ===== قراءة ليل: ورقة دافية وحبر فاتح على صفحة المصحف بس ===== */
+body.m24-night #qtext .mpage.mlines.qcf{
+  background:var(--m24-night-bg,#17120c)!important;
+  box-shadow:inset 0 0 0 1px var(--m24-night-line,rgba(252,178,21,.18))!important;
+}
+body.m24-night #qtext .mpage.mlines.qcf,
+body.m24-night #qtext .mpage.mlines.qcf *{
+  color:var(--m24-night-ink,#f0e7d5)!important;
+  -webkit-text-fill-color:var(--m24-night-ink,#f0e7d5)!important;
+}
+body.m24-night #qtext .mpageno{color:var(--m24-night-ink,#f0e7d5)!important;
+  -webkit-text-fill-color:var(--m24-night-ink,#f0e7d5)!important;opacity:.75}
+body.m24-night #qtext .mhead{color:var(--m24-night-ink,#f0e7d5)!important;
+  -webkit-text-fill-color:var(--m24-night-ink,#f0e7d5)!important;opacity:.6}
+
+/* باند السورة: الخلفية والخرطوشة والزخرفة كلها بتغمق */
+body.m24-night #qtext .mband2{
+  background-color:var(--m24-night-bg,#17120c)!important;
+  background-image:none!important;
+  border-color:var(--m24-night-line,rgba(252,178,21,.18))!important;
+  box-shadow:inset 0 0 0 2px rgba(252,178,21,.10),inset 0 0 0 3px rgba(252,178,21,.16)!important;
+}
+body.m24-night #qtext .mband2 .bnm{
+  background-image:none!important;background-color:transparent!important;
+  border-color:transparent!important;box-shadow:none!important;
+}
+body.m24-night #qtext .mband2 .bmed{background-image:none!important}
+body.m24-night #qtext .mband2 .bmed svg [fill]{fill:rgba(240,231,213,.08)!important}
+body.m24-night #qtext .mband2 .bmed svg [stroke]{stroke:var(--m24-night-line,rgba(252,178,21,.18))!important}
+
+/* أرقام الآيات: الوردة والرقم جليف واحد بلون واحد — بنخفّفه لـ٨٠٪
+   عشان يفضل أهدى من النص */
+body.m24-night #qtext .qcfnum,
+body.m24-night #qtext .mline .num,
+body.m24-night #qtext .mline .num b{opacity:.8}
+
+/* أي زخرفة أو فواصل جوّه الصفحة */
+body.m24-night #qtext .mpage.mlines.qcf .vf-frame svg [stroke]{stroke:var(--m24-night-line,rgba(252,178,21,.18))!important}
+body.m24-night #qtext .mpage.mlines.qcf .vf-frame svg [fill]{fill:transparent!important}
+
+/* ===== بدون إطار: إطار الصفحة وترويسة الجزء/السورة ===== */
+body.m24-noframe #qtext .vf-frame{display:none!important}
+body.m24-noframe #qtext .mhead{display:none!important}
+
+/* ===== علامات الوقف (الوضع النصي): إخفاء عرض بس، النص زي ما هو ===== */
+body.m24-nowaq .m24-wq{display:none!important}

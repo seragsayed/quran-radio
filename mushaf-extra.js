@@ -396,6 +396,359 @@
   }
 
   /* ================================================================
+     م٢٤-أ) تنسيق الصفحة القصيرة (الفاتحة وأول البقرة)
+     المطبوع: كل الصفحات بمقاس خط واحد وبإيقاع ١٥ سطر، والصفحة القصيرة
+     كتلتها بتتوسّط رأسيًا وسطورها بتتوسّط أفقيًا — مش بتتمدّد لحد الحدين.
+     vf.js بيحسب المقاس من عدد سطور الصفحة نفسها (٨ سطور = خط أكبر وإيقاع
+     أوسع)، فالصفحة القصيرة كانت بتطلع خط أكبر ومسافات أوسع من المطبوع.
+     بنعيد الحساب هنا بعد vf.js بنفس أرقامه: المقاس على شبكة ١٥ سطر،
+     والإيقاع ch/15، والكتلة متوسّطة. مقاس الصفحة نفسه ما بيتغيّرش.
+     ================================================================ */
+  var GRID = 15;                       /* شبكة المصحف المطبوع: ١٥ سطر */
+  var LH = 2.32;                       /* ارتفاع السطر = ٢٫٣٢ × الخط (ثابت vf.js) */
+  var lastKey = "";
+
+  function pageEl() {
+    var host = $("qtext");
+    if (!host) return null;
+    var pg = host.querySelector(".mpage.mlines.qcf");
+    if (!pg || !pg.getClientRects().length) return null;
+    if (!pg.style.width || !pg.style.height) return null;   /* vf.js لسه ما حسبش */
+    return { host: host, pg: pg };
+  }
+
+  function isSparse(pg) {
+    var rows = parseInt(pg.getAttribute("data-rows"), 10) || GRID;
+    return rows < GRID;
+  }
+
+  /* بسملة السطر المستقل: في المطبوع أكبر من خط الآيات وبتاخد ~٧٠٪ من عرض النص،
+     وعندنا كانت بتترسم بمقاس أصغر من الآيات (٠٫٨ × --qsize). بنظبط مقاس الجليف
+     نفسه على نسبة من عرض الصفحة — مش بنكتب أي حرف. */
+  var BASMALA_PCT = 0.72;
+  function sizeBasmala(pg, cw) {
+    var els = pg.querySelectorAll(".mline.hdr:not(.band)");
+    for (var i = 0; i < els.length; i++) {
+      var sp = els[i].querySelector(".qrun") || els[i];
+      var cur = parseFloat(getComputedStyle(sp).fontSize) || 0;
+      if (!cur) continue;
+      var w = sp.getBoundingClientRect().width;
+      if (!w || w < 1) continue;
+      var fs = cur * (cw * BASMALA_PCT) / w;
+      if (!isFinite(fs) || fs <= 0) continue;
+      if (fs > cur * 3) fs = cur * 3;
+      sp.style.fontSize = (Math.round(fs * 100) / 100) + "px";
+    }
+  }
+
+  function relayoutSparse(o) {
+    var pg = o.pg;
+    var W = pg.offsetWidth, H = pg.offsetHeight;
+    if (W < 100 || H < 100) return;
+    var cs = getComputedStyle(pg);
+    var cw = W - (parseFloat(cs.paddingLeft) || 0) * 2;
+    if (cw < 80) return;
+
+    /* مقاس الخط والإيقاع زي ما vf.js حسبهم (الصفحة القصيرة بتاخد ارتفاعها
+       كله زي المطبوع) — بنشيل التمديد الأفقي بس، وكل سطر يتوسّط بحجمه. */
+    var lines = [].slice.call(pg.querySelectorAll(".mline"));
+    lines.forEach(function (l) {
+      l.style.letterSpacing = "0px";
+      l.style.wordSpacing = "0px";
+      l.style.paddingLeft = "0px";
+      l.style.paddingRight = "0px";
+      if (/hdr|band/.test(l.className)) return;
+      l.style.textAlign = "center";
+      l.style.textAlignLast = "center";
+      l.setAttribute("data-m24c", "1");
+    });
+    lastKey = "sparse";
+    sizeBasmala(pg, cw);
+  }
+
+  function restoreSparse(o) {
+    /* رجوع الصفحة العادية زي ما vf.js سابها: نشيل اللي حطيناه بس */
+    var pg = o.pg;
+    pg.style.alignContent = "";
+    [].slice.call(pg.querySelectorAll('.mline[data-m24c]')).forEach(function (l) {
+      l.style.textAlign = "";
+      l.style.textAlignLast = "";
+      l.removeAttribute("data-m24c");
+    });
+    lastKey = "";
+  }
+
+  /* بدون إطار: بنشيل الإطار والترويسة، وبنستخدم المساحة اللي فضلت في إن
+     النص يكبّر لحد ما يلمس عرض الصفحة (نفس قيد vf.js: مش أكبر من العرض). */
+  var nfPad = null;
+  function relayoutNoFrame(o) {
+    var host = o.host, pg = o.pg;
+    var W = pg.offsetWidth, H = pg.offsetHeight;
+    if (W < 100 || H < 100) return;
+    var cs = getComputedStyle(pg);
+    var padX = parseFloat(cs.paddingLeft) || 0;
+    var padB = parseFloat(cs.paddingBottom) || 0;
+    var cw = W - padX * 2;
+    var padT = 6;
+    var ch = H - padT - padB;
+    if (cw < 80 || ch < 80) return;
+    var rows = parseInt(pg.getAttribute("data-rows"), 10) || GRID;
+    var lines = [].slice.call(pg.querySelectorAll(".mline"));
+    if (!lines.length) return;
+
+    /* الحشو في vf.css متعرّف من متغيّر بـ!important، فبنغيّر المتغيّر نفسه */
+    if (nfPad === null) nfPad = pg.style.getPropertyValue("--vf-pt") || "";
+    pg.style.setProperty("--vf-pt", padT + "px");
+
+    /* قياس السطور الطبيعية عند ٢٤px (بعد تصفير أي تمديد) */
+    lines.forEach(function (l) {
+      l.style.letterSpacing = "0px";
+      l.style.wordSpacing = "0px";
+      l.style.paddingLeft = "0px";
+      l.style.paddingRight = "0px";
+    });
+    host.style.setProperty("--qsize", "24px");
+    void pg.offsetWidth;
+    var maxNat = 0;
+    lines.forEach(function (l) {
+      if (/band/.test(l.className)) return;
+      var ow = l.style.width;
+      l.style.width = "max-content";
+      var w = l.getBoundingClientRect().width;
+      l.style.width = ow;
+      if (w > maxNat) maxNat = w;
+    });
+
+    var fsW = maxNat > 0 ? 24 * (cw - 2) / maxNat : 24;
+    var fs = Math.min(fsW, ch / (rows * LH));
+    fs = Math.floor(fs * 100) / 100;
+    if (fs < 9) fs = 9;
+    host.style.setProperty("--qsize", fs + "px");
+
+    var pitch = Math.round((ch / rows) * 100) / 100;
+    pg.style.gridTemplateRows = "repeat(" + rows + "," + pitch + "px)";
+    pg.style.setProperty("--mpitch", pitch + "px");
+    pg.style.alignContent = "start";
+
+    /* تبرير السطور على عرض الصفحة الجديد (نفس سقف vf.js) */
+    lines.forEach(function (l) {
+      if (/hdr|band/.test(l.className)) {
+        l.style.textAlign = "center";
+        l.style.textAlignLast = "center";
+        l.style.letterSpacing = "0px";
+        l.style.wordSpacing = "0px";
+        return;
+      }
+      l.style.textAlign = "right";
+      l.style.textAlignLast = "right";
+      var n = (l.textContent || "").length;
+      if (n < 2) return;
+      var ls = 0;
+      for (var k = 0; k < 8; k++) {
+        var ow2 = l.style.width;
+        l.style.width = "max-content";
+        var w = l.getBoundingClientRect().width;
+        l.style.width = ow2;
+        var d = (cw - 1) - w;
+        if (Math.abs(d) < 0.3) break;
+        ls = Math.max(-1.2, ls + d / n);
+        if (ls > 3.4) { ls = 3.4; }
+        l.style.letterSpacing = ls.toFixed(3) + "px";
+      }
+      var ow3 = l.style.width;
+      l.style.width = "max-content";
+      var w2 = l.getBoundingClientRect().width;
+      l.style.width = ow3;
+      var d2 = (cw - 1) - w2;
+      if (d2 > 0.5) {
+        var sp = (l.textContent.match(/\s/g) || []).length || 1;
+        l.style.wordSpacing = Math.min(9, d2 / sp).toFixed(3) + "px";
+      }
+    });
+    lastKey = "noframe";
+    sizeBasmala(pg, cw);
+  }
+
+  function refine() {
+    var o = pageEl();
+    if (!o) return;
+    if (document.body.classList.contains("m24-noframe")) { relayoutNoFrame(o); return; }
+    if (isSparse(o.pg)) relayoutSparse(o);
+    else {
+      if (lastKey) restoreSparse(o);
+      /* الصفحات العادية: بس ضبط مقاس سطر البسملة على المطبوع */
+      var pg = o.pg;
+      var cs = getComputedStyle(pg);
+      var cw = pg.offsetWidth - (parseFloat(cs.paddingLeft) || 0) * 2;
+      if (cw > 80) sizeBasmala(pg, cw);
+    }
+  }
+  function refineSafe() { try { refine(); } catch (e) { } }
+
+  function hookLayout() {
+    /* بعد أي إعادة حساب من vf.js (fitPage / sizePage) نعيد تنسيقنا */
+    ["sizePage", "fitPage"].forEach(function (n) {
+      var fn = window[n];
+      if (typeof fn !== "function" || fn.__m24) return;
+      var w = function () {
+        var r = fn.apply(this, arguments);
+        refineSafe();
+        return r;
+      };
+      w.__m24 = 1;
+      window[n] = w;
+    });
+    window.addEventListener("resize", function () { setTimeout(refineSafe, 180); });
+    window.addEventListener("orientationchange", function () { setTimeout(refineSafe, 380); });
+    var host = $("qtext");
+    if (host && window.MutationObserver) {
+      var t = 0;
+      new MutationObserver(function () {
+        clearTimeout(t);
+        t = setTimeout(refineSafe, 260);      /* بعد ما vf.js يعيد الرسم */
+      }).observe(host, { childList: true });
+    }
+    [80, 400, 1200, 2400].forEach(function (ms) { setTimeout(refineSafe, ms); });
+    /* شبكة أمان: لو vf.js عاد وحسب من جديد، نرجّع تنسيقنا */
+    var seen = "";
+    setInterval(function () {
+      var o = pageEl();
+      if (!o) return;
+      var q = o.host.style.getPropertyValue("--qsize");
+      var rows = o.pg.getAttribute("data-rows") || "";
+      var no = (o.pg.querySelector(".mpageno") || {}).textContent || "";
+      var key = q + "|" + rows + "|" + o.pg.offsetWidth + "|" + no;
+      if (key !== seen) { seen = key; refineSafe(); return; }
+      if (document.body.classList.contains("m24-noframe")) {
+        if (lastKey !== "noframe") refineSafe();
+        return;
+      }
+      if (isSparse(o.pg)) {
+        if (lastKey !== "sparse") refineSafe();
+        return;
+      }
+      /* صفحة عادية: لو سطر البسملة لسه مامقاسش، نقيسه */
+      var hdrs = o.pg.querySelectorAll(".mline.hdr:not(.band) .qrun");
+      for (var i = 0; i < hdrs.length; i++) {
+        if (!hdrs[i].style.fontSize) { refineSafe(); return; }
+      }
+    }, 400);
+  }
+
+  /* ================================================================
+     م٢٤-ب) خيارات العرض: قراءة ليل · بدون إطار · علامات الوقف
+     كلها بتتخزن في localStorage وبتتطبّق بعد الرسم (كلاس على body).
+     مفيش أي لون جديد من عندي: قراءة ليل بتقرا توكنز --m24-night-bg /
+     --m24-night-ink، ولو مش موجودين بترجع لمتغيرات التطبيق.
+     ================================================================ */
+  var PK = "m24_prefs_v1";
+  function mprefs() { try { return JSON.parse(localStorage.getItem(PK) || "{}") || {}; } catch (e) { return {}; } }
+  function mset(k, v) { var p = mprefs(); p[k] = v; try { localStorage.setItem(PK, JSON.stringify(p)); } catch (e) { } }
+
+  function applyNight(on) {
+    document.body.classList.toggle("m24-night", !!on);
+    mset("night", !!on);
+  }
+  function applyNoFrame(on) {
+    document.body.classList.toggle("m24-noframe", !!on);
+    mset("noframe", !!on);
+    var pg = document.querySelector("#qtext .mpage.mlines.qcf");
+    if (pg) {
+      if (nfPad !== null) { pg.style.setProperty("--vf-pt", nfPad || ""); nfPad = null; }
+      lastKey = "";
+      if (on) refineSafe();
+      else { try { window.dispatchEvent(new Event("resize")); } catch (e) { } setTimeout(refineSafe, 200); }
+    }
+  }
+  /* تحسين الخط: الصفحة كلها بتتكبّر/بتصغّر بنفس النسبة (مش الخط لوحده)،
+     فالنسبة 1.889 والمحاذاة بيفضلوا زي ما هما، ومفيش قص لأن الحاوية بتتوسّع. */
+  var ZOOMS = [0.92, 1, 1.1];
+  function zoomIdx() {
+    var z = Number(mprefs().zoom);
+    if (!isFinite(z) || !z) return 1;
+    for (var i = 0; i < ZOOMS.length; i++) if (Math.abs(ZOOMS[i] - z) < 0.001) return i;
+    return 1;
+  }
+  function applyZoom(i) {
+    i = Math.max(0, Math.min(ZOOMS.length - 1, i));
+    var k = ZOOMS[i];
+    mset("zoom", k);
+    var host = $("qtext");
+    if (!host) return;
+    var card = host.closest ? host.closest("#readerView > .card") : null;
+    if (k === 1) {
+      host.style.transform = "";
+      host.style.transformOrigin = "";
+      if (card) { card.style.overflow = ""; card.style.overflowY = ""; }
+    } else {
+      host.style.transform = "scale(" + k + ")";
+      host.style.transformOrigin = "top center";
+      /* vf.js بيقيس getBoundingClientRect للصفحة كل ٤٠٠ms؛ مع التكبير بيرجع
+         مقاس أكبر فيفكّر إن الصفحة خرجت عن المساحة ويصغّر الخط (ده اللي كان
+         بيخلّي «أكبر» مكسبه صفر). بنخليه يقيس المقاس الأصلي قبل التكبير. */
+      var pgz = host.querySelector(".mpage.mlines.qcf");
+      if (pgz && !pgz.__m24rect) {
+        pgz.__m24rect = pgz.getBoundingClientRect.bind(pgz);
+        pgz.getBoundingClientRect = function () {
+          var r = pgz.__m24rect();
+          var kk = 1;
+          var m = /scale\(([\d.]+)\)/.exec(host.style.transform || "");
+          if (m) kk = parseFloat(m[1]) || 1;
+          return { x: r.x, y: r.y, left: r.left, top: r.top,
+                   width: r.width / kk, height: r.height / kk,
+                   right: r.x + r.width, bottom: r.y + r.height };
+        };
+      }
+      /* السكرول جوّه البطاقة: صندوق الصفحة نفسه ما بيتغيّرش، فمحرّك vf
+         مش بيعيد حسابه أصغر (ده اللي كان بيخلّي «أكبر» مكسبه صفر) */
+      if (card && k > 1) { card.style.overflow = "auto"; card.style.overflowY = "auto"; }
+      else if (card) { card.style.overflow = ""; card.style.overflowY = ""; }
+    }
+    setTimeout(refineSafe, 60);
+  }
+
+  function applyNoWaqf(on) {
+    document.body.classList.toggle("m24-nowaq", !!on);
+    mset("nowaq", !!on);
+    if (on) wrapWaqf();
+  }
+
+  /* علامات الوقف في الوضع النصي: بنلفّ العلامة في span ونخفيها بالكلاس.
+     مفيش حرف بيتشال من النص — الإخفاء عرض بس، والنص زي ما هو في الملف. */
+  var WQ = "\u06D6\u06D7\u06D8\u06D9\u06DA\u06DB\u06DC";
+  var WQRE = new RegExp("[" + WQ + "]");
+  function wrapWaqf() {
+    var box = document.querySelector("#qtext .vf-tp");
+    if (!box || !window.NodeFilter) return;
+    var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) { if (n.nodeValue && WQRE.test(n.nodeValue)) nodes.push(n); }
+    nodes.forEach(function (t) {
+      var txt = t.nodeValue, frag = document.createDocumentFragment();
+      for (var i = 0; i < txt.length; i++) {
+        var ch = txt.charAt(i);
+        if (WQ.indexOf(ch) >= 0) {
+          var sp = document.createElement("span");
+          sp.className = "m24-wq";
+          sp.textContent = ch;
+          frag.appendChild(sp);
+        } else {
+          frag.appendChild(document.createTextNode(ch));
+        }
+      }
+      if (t.parentNode) t.parentNode.replaceChild(frag, t);
+    });
+  }
+
+  function loadPrefs() {
+    var p = mprefs();
+    if (p.zoom) setTimeout(function () { applyZoom(zoomIdx()); }, 1200);
+    if (p.night) document.body.classList.add("m24-night");
+    if (p.noframe) document.body.classList.add("m24-noframe");
+    if (p.nowaq) document.body.classList.add("m24-nowaq");
+  }
+
+  /* ================================================================
      التركيب في الواجهة
      ================================================================ */
   var IC_RAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5h4v4"/><path d="M20.5 4.5 13 12"/><path d="M16.5 19.5h4v-4"/><path d="M20.5 19.5 4.5 4.5"/><path d="M4.5 19.5 9 15"/></svg>';
@@ -412,10 +765,52 @@
     b.addEventListener("click", function () { fn(); });
     body.appendChild(b);
   }
+  var IC_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.6 8.6 0 1 0 10.4 10.4z"/></svg>';
+  var IC_NOFRAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4"/><path d="M20 8V4h-4"/><path d="M4 16v4h4"/><path d="M20 16v4h-4"/><path d="M7 12h10"/></svg>';
+  var IC_WAQF = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="16" cy="12" r="1.4"/></svg>';
+
+  function toggleRow(body, icon, label, getState, fn) {
+    var b = mk("button", "m22-tool");
+    b.type = "button";
+    b.setAttribute("aria-label", label);
+    function paint() {
+      var on = !!getState();
+      b.innerHTML = icon + '<span class="m22-tl">' + label +
+        '<i data-st>' + (on ? "مفعّل" : "مقفول") + '</i></span><span class="m22-chev">‹</span>';
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    b.addEventListener("click", function () { fn(); paint(); });
+    paint();
+    body.appendChild(b);
+    return b;
+  }
+
   function openTools() {
     openSheet("أدوات المصحف", function (body) {
       toolRow(body, IC_RAND, "آية عشوائية", "تفتح آية من أي مكان في المصحف", function () { closeSheet(); randomAyah(); });
       toolRow(body, IC_FOCUS, "وضع التركيز", "مفيش حاجة على الشاشة غير الصفحة", function () { closeSheet(); focusToggle(); });
+      toggleRow(body, IC_MOON, "قراءة ليل", function () {
+        return document.body.classList.contains("m24-night");
+      }, function () {
+        applyNight(!document.body.classList.contains("m24-night"));
+      });
+      toggleRow(body, IC_NOFRAME, "بدون إطار", function () {
+        return document.body.classList.contains("m24-noframe");
+      }, function () {
+        applyNoFrame(!document.body.classList.contains("m24-noframe"));
+      });
+      toggleRow(body, IC_WAQF, "علامات الوقف", function () {
+        return !document.body.classList.contains("m24-nowaq");
+      }, function () {
+        applyNoWaqf(!document.body.classList.contains("m24-nowaq"));
+        toast(document.body.classList.contains("m24-nowaq")
+          ? "العلامات مخفية في الوضع النصي — في صفحة المصحف العلامة جوّه حرف الكلمة"
+          : "العلامات ظاهرة");
+      });
+      toolRow(body, IC_FOCUS, "حجم الخط", (zoomIdx() === 0 ? "أصغر من العادي" : zoomIdx() === 2 ? "أكبر من العادي" : "العادي") + " — دوس تغيير", function () {
+        applyZoom((zoomIdx() + 1) % ZOOMS.length);
+        closeSheet();
+      });
       toolRow(body, IC_SHOT, "مشاركة الصفحة كصورة", "صورة نضيفة للصفحة الحالية", function () { openShot(); });
     });
   }
@@ -451,9 +846,20 @@
 
   /* ---------------- تشغيل ---------------- */
   function boot() {
+    loadPrefs();
     mountToolbar();
     [300, 900, 1800, 3000].forEach(function (t) { setTimeout(placeToolsBtn, t); });
     mountExit();
+    hookLayout();
+    /* الوضع النصي بيترسم من vf.js: نعيد لفّ علامات الوقف بعد كل رسم */
+    var host = $("qtext");
+    if (host && window.MutationObserver) {
+      var t = 0;
+      new MutationObserver(function () {
+        clearTimeout(t);
+        t = setTimeout(function () { if (document.body.classList.contains("m24-nowaq")) wrapWaqf(); }, 300);
+      }).observe(host, { childList: true, subtree: true });
+    }
     loadText(function () { });            /* نص المصحف جاهز قبل أول ضغطة على «آية عشوائية» */
   }
 
