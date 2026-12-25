@@ -95,6 +95,8 @@ html[data-theme="sand"]{
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;overflow-x:hidden}
+/* overflow-x:hidden بيعمل حاوية سكرول فبيمنع position:sticky — clip بيمنع التمرير الأفقي من غير ما يكسر الـsticky */
+@supports (overflow-x:clip){ html,body{overflow-x:clip} }
 body{
   background:
     radial-gradient(120% 55% at 50% -10%, var(--glow1) 0%, rgba(0,0,0,0) 60%),
@@ -561,10 +563,17 @@ input,select,textarea,button{touch-action:manipulation}
 .stbtn{background:var(--fieldbg);border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:5px 10px;font-size:9.5px;font-family:inherit;cursor:pointer}
 .trow.soon{cursor:default}
 .trow.soon .pb{opacity:.45}
-.stcard{margin-top:14px}
+.stcard{margin-top:12px;padding:12px 14px 10px}
+.stb{display:none}
+.stb.seen{display:block}
+.stb.on{background:linear-gradient(90deg,rgba(226,196,132,.20),rgba(226,196,132,.05));border-radius:10px;
+  box-shadow:inset 3px 0 0 var(--gold);padding-inline-start:9px;margin-inline-start:-9px}
+/* شريط التحكم بيثبت فوق وهو بيتنقل في النص */
+#view-stories #storyFeat{display:contents}
+#view-stories .feat{position:sticky;top:0;z-index:40;background:var(--card);backdrop-filter:blur(6px);border-radius:0 0 22px 22px}
 .sth{font-size:12px;font-weight:700;color:var(--gold-soft);margin:18px 0 8px}
-.stp{font-size:12.5px;line-height:1.95;color:var(--text);margin:0 0 12px}
-.stv{font-family:'Amiri Quran',serif;font-size:18px;line-height:2.3;color:var(--gold-soft);margin:0;text-align:center}
+.stp{font-size:13px;line-height:1.8;color:var(--text);margin:0 0 7px}
+.stv{font-family:'Amiri Quran',serif;font-size:17.5px;line-height:2;color:var(--gold-soft);margin:2px 0 0;text-align:center}
 .stvr{font-size:9.5px;color:var(--muted2);text-align:center;margin:4px 0 14px}
 .stn{font-size:11px;line-height:1.85;color:var(--muted);background:var(--fieldbg);border:1px solid var(--line2);border-inline-start:2px solid var(--gold);border-radius:12px;padding:9px 11px;margin:0 0 14px}
 .stsrc{font-size:9.5px;color:var(--muted2);line-height:1.8;margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}

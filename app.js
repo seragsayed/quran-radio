@@ -1239,7 +1239,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "74";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "75";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1532,6 +1532,7 @@ function storyAudio(){
       var d = stEl.duration, c = stEl.currentTime;
       if($("storyFill") && isFinite(d) && d > 0) $("storyFill").style.width = (c/d*100) + "%";
       if($("storyCur")) $("storyCur").textContent = stClock(c);
+      stSync(c);
       if($("storyDur") && isFinite(d) && d > 0) $("storyDur").textContent = stClock(d);
     });
     stEl.addEventListener("ended", function(){
@@ -1576,17 +1577,20 @@ function openStory(id){
   }
   var body = document.createElement("div");
   body.id = "storyBody";
-  s.blocks.forEach(function(b){
+  s.blocks.forEach(function(b, bi){
     var el;
     if(b.t === "v"){
-      el = document.createElement("div"); el.className = "stv"; el.textContent = "﴿" + b.x + "﴾"; body.appendChild(el);
-      var r = document.createElement("div"); r.className = "stvr"; r.textContent = b.r; body.appendChild(r);
+      el = document.createElement("div"); el.className = "stv stb"; el.textContent = "﴿" + b.x + "﴾";
+      el.setAttribute("data-i", bi); body.appendChild(el);
+      var r = document.createElement("div"); r.className = "stvr stb"; r.textContent = b.r;
+      r.setAttribute("data-i", bi); body.appendChild(r);
       return;
     }
-    if(b.t === "h"){ el = document.createElement("div"); el.className = "sth"; }
-    else if(b.t === "n"){ el = document.createElement("div"); el.className = "stn"; }
-    else { el = document.createElement("p"); el.className = "stp"; }
+    if(b.t === "h"){ el = document.createElement("div"); el.className = "sth stb"; }
+    else if(b.t === "n"){ el = document.createElement("div"); el.className = "stn stb"; }
+    else { el = document.createElement("p"); el.className = "stp stb"; }
     el.textContent = b.x;
+    el.setAttribute("data-i", bi);
     body.appendChild(el);
   });
   var src = document.createElement("div");
@@ -1598,8 +1602,63 @@ function openStory(id){
     '<div class="smeta">' + s.epithet + (s.duration ? ' · ' + s.duration : '') + '</div></div>';
   host.appendChild(body);
   host.appendChild(src);
-  host.style.display = "block";
-  if(host.scrollIntoView) host.scrollIntoView({behavior:"smooth", block:"start"});
+  host.setAttribute("data-story", s.id);
+  host.classList.add("closed");
+  host.style.display = "none";
+  ST_TIMES[s.id] = ST_TIMES[s.id] || null;
+  if(!ST_TIMES[s.id]){
+    fetch("audio/stories/" + s.id + ".times.json").then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){ if(j && j.times){ ST_TIMES[s.id] = j.times; stSync(storyAudio().currentTime || 0); } })
+      .catch(function(){});
+  }
+  stSync(storyAudio().currentTime || 0);
+}
+var ST_TIMES = {};
+function stTextOpen(){
+  var h = $("storyText");
+  return !!(h && !h.classList.contains("closed") && h.style.display !== "none");
+}
+function stToggleText(){
+  var h = $("storyText");
+  if(!h) return;
+  var open = stTextOpen();
+  if(open){
+    h.classList.add("closed"); h.style.display = "none";
+    if($("storyTxt")) $("storyTxt").textContent = "النص";
+    return;
+  }
+  h.classList.remove("closed"); h.style.display = "block";
+  if($("storyTxt")) $("storyTxt").textContent = "إخفاء النص";
+  stSync(storyAudio().currentTime || 0);
+  var b = h.querySelector(".stb.on") || h;
+  if(b && b.scrollIntoView) b.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function stSync(t){
+  var h = $("storyText");
+  if(!h || h.classList.contains("closed")) return;
+  var id = h.getAttribute("data-story");
+  var times = id ? ST_TIMES[id] : null;
+  var rows = h.querySelectorAll(".stb");
+  if(!rows.length) return;
+  var dur = storyAudio().duration;
+  var cur = null;
+  for(var i=0;i<rows.length;i++){
+    var r = rows[i];
+    var bi = Number(r.getAttribute("data-i"));
+    var tt = times && (times[bi] !== undefined) ? Number(times[bi]) : (dur ? dur * (i/rows.length) : 0);
+    if(tt <= t + 0.15){ r.classList.add("seen"); cur = r; }
+    else { r.classList.remove("seen"); }
+    r.classList.remove("on");
+  }
+  if(cur) cur.classList.add("on");
+  if(cur && !window.__stUserScroll){
+    var rr = cur.getBoundingClientRect();
+    var top = 150, bottom = window.innerHeight - 120;
+    if(rr.bottom > bottom || rr.top < top){
+      var y = window.scrollY + rr.top - (window.innerHeight * 0.45);
+      window.scrollTo({top: y < 0 ? 0 : y, behavior: "smooth"});
+    }
+  }
 }
 function renderStories(){
   var feat = $("storyFeat"), list = $("storyList");
@@ -1624,7 +1683,10 @@ function renderStories(){
     if(sp) sp.addEventListener("click", stToggle);
     var sb = $("storyBack"); if(sb) sb.addEventListener("click", function(){ var a = storyAudio(); a.currentTime = Math.max(0, a.currentTime - 10); });
     var sf = $("storyFwd"); if(sf) sf.addEventListener("click", function(){ var a = storyAudio(); a.currentTime = Math.min(a.duration || 0, a.currentTime + 10); });
-    var stx = $("storyTxt"); if(stx) stx.addEventListener("click", function(){ openStory("adam"); });
+    var stx = $("storyTxt"); if(stx) stx.addEventListener("click", function(){
+      if(!$("storyText")) openStory("adam");
+      stToggleText();
+    });
   }
   var html = "";
   STORY_LIST.forEach(function(p, i){
