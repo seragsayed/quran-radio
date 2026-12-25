@@ -238,6 +238,14 @@
         }
       });
 
+      /* آخر سطر نص في الصفحة: لو مش مالي العرض يتمركز زي المطبوع */
+      var textLines = lines.filter(function (l) { return !/hdr|band/.test(l.className); });
+      var lastL = textLines[textLines.length - 1];
+      if (lastL && !lastL.classList.contains('mcenter')) {
+        var freeL = cw - lineW(lastL);
+        if (freeL > 2) { lastL.style.paddingRight = px(Math.round(freeL / 2)); lastL.style.paddingLeft = '0px'; }
+      }
+
       /* الإطار + الترويسة */
       var f = ensureFrame(pg);
       f.innerHTML = frameSVG(W, H, padX, padT + bandH);
