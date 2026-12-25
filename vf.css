@@ -13,6 +13,7 @@
 #qtext .mpage.mlines.qcf .mline{
   text-align:right;text-align-last:right;align-self:center;
   width:100%;min-width:0;
+  line-height:2.32;                 /* مقاس تنزيل بالحرف: ٢٫٣٢ × حجم الخط */
 }
 #qtext .mpage.mlines.qcf .mline.hdr,
 #qtext .mpage.mlines.qcf .mline.band{

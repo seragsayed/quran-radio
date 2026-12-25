@@ -152,27 +152,18 @@
 
       var cw = W - padX * 2;
       var ch = H - (padT + bandH) - padB;
-      /* هامش تنفّس جوه السطر: وردة رقم الآية مرسومة أوسع من صندوقها،
-         فبنحجز ٤px على كل طرف عشان الوردة متتقصّش على حد الصفحة */
-      var LPAD = 4, lw = cw - LPAD * 2;
       var lines0 = pg.querySelectorAll('.mline').length || 15;
       var rows = Math.min(15, Math.max(1, lines0));
-      var pitch = ch / 15;                              /* إيقاع السطر الأساسي */
-      if (rows < 15) pitch = Math.min(ch / rows, pitch * 2);   /* صفحة قصيرة: السطور تتوزّع على الصفحة */
-      pg.style.gridTemplateRows = 'repeat(' + rows + ',' + px(pitch) + ')';
-      pg.style.setProperty('--mpitch', px(pitch));
-      pg.style.alignContent = 'start';
 
-      /* حجم الخط: أكبر سطر يملأ عرض الصفحة بالظبط */
+      /* مقاسات تنزيل: ارتفاع السطر = ٢٫٣٢ × حجم الخط، ثابت في كل الصفحات.
+         ممنوع أي تمديد للسطور — الصفحة القصيرة تفضل بنفس كثافة المطبوع. */
+      var LH = 2.32;
+
       var lines = [].slice.call(pg.querySelectorAll('.mline'));
       lines.forEach(function (l) {
         l.style.letterSpacing = '0px'; l.style.wordSpacing = '0px';
         l.style.boxSizing = 'border-box';
-        if (l.classList.contains('hdr') || l.classList.contains('band')) {
-          l.style.paddingLeft = '0px'; l.style.paddingRight = '0px';
-        } else {
-          l.style.paddingLeft = px(LPAD); l.style.paddingRight = px(LPAD);
-        }
+        l.style.paddingLeft = '0px'; l.style.paddingRight = '0px';
       });
       void pg.offsetWidth;
       host.style.setProperty('--qsize', '24px');
@@ -183,14 +174,31 @@
         var w = lineW(l);
         if (w > maxNat) maxNat = w;
       });
-      if (maxNat > 0) {
-        var fs = 24 * (cw - 2) / maxNat;   /* ٢px أمان: أوسع سطر ميتعدّاش عرض الصفحة */
-        var byPitch = pitch * 0.96 / 1.35;             /* ارتفاع السطر جوّه خانته */
-        if (fs > byPitch) fs = byPitch;
-        fs = Math.floor(fs * 4) / 4;
-        if (fs < 9) fs = 9;
-        host.style.setProperty('--qsize', fs + 'px');
-      }
+
+      /* حجم الخط: أكبر سطر يملأ عرض الصفحة، بشرط إن ١٥ سطر × ٢٫٣٢ يفضلوا جوّه الصفحة */
+      var fsW = maxNat > 0 ? 24 * (cw - 2) / maxNat : 24;
+      var fsH = ch / (15 * LH);
+      var fs = Math.min(fsW, fsH);
+      fs = Math.floor(fs * 4) / 4;
+      if (fs < 9) fs = 9;
+      host.style.setProperty('--qsize', fs + 'px');
+
+      var pitch = fs * LH;                       /* إيقاع السطر بمقاس المطبوع بالحرف */
+      var pageH = Math.round(padT + bandH + padB + rows * pitch);
+      pg.style.height = px(pageH);
+      pg.style.gridTemplateRows = 'repeat(' + rows + ',' + px(pitch) + ')';
+      pg.style.setProperty('--mpitch', px(pitch));
+      pg.style.alignContent = 'start';
+      H = pageH;
+
+      /* كتلة النص بعرض أوسع سطر عند الحجم الجديد، والباقي هوامش متساوية يمين وشمال */
+      var cwLine = Math.min(cw - 2, Math.round(maxNat * fs / 24));
+      var padLine = Math.max(4, Math.round((cw - cwLine) / 2));
+      lines.forEach(function (l) {
+        if (l.classList.contains('hdr') || l.classList.contains('band')) return;
+        l.style.paddingLeft = px(padLine); l.style.paddingRight = px(padLine);
+      });
+      cw = cwLine;
 
       /* تبرير كل سطر: بنقيس ونعدّل لحد ما السطر يلمس الحدين (٣ محاولات كفاية) */
       lines.forEach(function (l) {
