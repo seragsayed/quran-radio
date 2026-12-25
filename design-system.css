@@ -418,3 +418,215 @@ button{touch-action:manipulation}
   .ds-confirm{animation:none}
   .ds-loading::after,[aria-busy="true"]:not(.ds-skel-host)::after{animation:ds-pulse 1.6s ease-in-out infinite}
 }
+
+
+/* ============================================================================
+   patch 1 — تباين النص في الوضع الغامق (٢٦ ديسمبر)
+   المشكلة: توكنز النص في الثيم الغامق كانت تحت 4.5:1 على الكروت.
+   الحل: قيم نص أفتح بس. مفيش أي لون هوية اتغيّر ومفيش أي خلفية اتغيّرت
+   (الاستثناء الوحيد: شريحة «الصلاة الجاية» — مشروح في آخر البلوك).
+   ============================================================================ */
+
+/* ١) التوكن: muted2 كان #6F8C87 = 3.76:1 على الكارت · بقى #A8C4BE = 7.37:1 */
+html[data-dark]{--muted2:#A8C4BE}
+
+/* ٢) نص كان بياخد --gold (#2E9A90 = 4.0:1 على الكارت) → بقى --gold-soft
+      (#8FD8CF = 8.4:1). التعبئة/الأيقونات اللي بتاخد --gold زي ما هي. */
+html[data-dark] .grouphead,
+html[data-dark] .star.on,
+html[data-dark] .station-mode:before,
+html[data-dark] .hbrand .m,
+html[data-dark] .secttl .sall,
+html[data-dark] .trow .pb,
+html[data-dark] .nav button.on,
+html[data-dark] .v2-next,
+html[data-dark] .dh b,
+html[data-dark] .rstats b,
+html[data-dark] .crow .cgo,
+html[data-dark] .ures .ugo,
+html[data-dark] #view-quran.reading #qExit,
+html[data-dark] .s-taf .s-more,
+html[data-dark] .s-day.done:after,
+html[data-dark] .tech-limit.good b,
+html[data-dark] .tech-sc-ic,
+html[data-dark] .ax-cmp-row .ax-ck,
+html[data-dark] .q24-jz .ok{color:var(--gold-soft)}
+
+/* ٣) الأيقونات اللي جوه أزرار النص دي تفضل بنفس لون النص */
+html[data-dark] .nav button.on svg,
+html[data-dark] .v2-next svg,
+html[data-dark] .secttl .sall svg{stroke:currentColor}
+
+/* ٤) شريحة «الصلاة الجاية» (الوقت الحالي): النص الغامق #0E2120 كان بيقعد على
+      تدرّج بينزل لحد #14706A = 2.83:1. خليت الخلفية لون واحد من الهوية
+      (#14706A) والنص #F7FBF9 = 5.8:1. ده التغيير الوحيد في خلفية، ومحتاجه
+      عشان النص يعدّي — لو مش عايزه، امسح البلوك ده وهيترجع زي ما كانت. */
+html[data-dark] .pchip.now,
+html[data-dark] .v2-row .pchip.now{background:#14706A;border-color:transparent;
+  box-shadow:0 8px 20px -10px rgba(46,154,144,.5)}
+html[data-dark] .pchip.now .pn,
+html[data-dark] .pchip.now .pt,
+html[data-dark] .v2-row .pchip.now .pn,
+html[data-dark] .v2-row .pchip.now .pt{color:#F7FBF9}
+
+/* ٥) شبكة أمان لعناصر الإحصاءات والجداول (نفس نمط صفحة «البيانات») */
+html[data-dark] .stat b,
+html[data-dark] .rstats b,
+html[data-dark] .stat .n{color:var(--gold-soft)}
+html[data-dark] .stat span,
+html[data-dark] .statfoot,
+html[data-dark] .smeta,
+html[data-dark] .slead,
+html[data-dark] .noterow,
+html[data-dark] .dempty,
+html[data-dark] .v2-after,
+html[data-dark] .cnt,
+html[data-dark] .px-cal-w,
+html[data-dark] .px-ev-g,
+html[data-dark] .sx-chipst,
+html[data-dark] #hijri{color:#A8C4BE}
+html[data-dark] .px-ev-h,
+html[data-dark] .stlive,
+html[data-dark] #homeNextName,
+html[data-dark] #homeNextTime{color:var(--gold-soft)}
+
+/* ٦) بانل العدّاد (باقي على الصلاة): خلفية تيل فاتح في الثيمين، والنص كان
+      فاتح عليها (1.55–2.1:1). رجّعت النص حبر غامق = 4.93:1. */
+html[data-dark] .px-cd-lb,
+html[data-dark] .px-cd-name,
+html[data-dark] .px-cd-t{color:#07211F}
+html[data-dark] .px-cd-lb{color:#07211F}
+
+/* ٧) شريحة عدّاد الصفحات المختارة في الإذاعة: خلفية تدرّج تيل، النص كان
+      أبيض عليها = 4.27:1 → خلفية #14706A ثابتة + أبيض = 5.8:1 */
+html[data-dark] .spchip.sel{background:#14706A;color:#FFFFFF;border-color:transparent}
+
+/* ٨) ورق الأذكار: في الوضع الغامق الأسطح بتفضل بيضا (body.paper)، فالنص
+      جواها لازم يفضل حبر غامق مش فاتح. */
+html[data-dark] body.paper{color:#14332A}
+html[data-dark] body.paper .card,
+html[data-dark] body.paper .mini,
+html[data-dark] body.paper .dhikr{color:#14332A}
+html[data-dark] body.paper .stitle,
+html[data-dark] body.paper .smeta,
+html[data-dark] body.paper .cnt,
+html[data-dark] body.paper label,
+html[data-dark] body.paper .lbl,
+html[data-dark] body.paper .noterow,
+html[data-dark] body.paper .px-rem-note,
+html[data-dark] body.paper .tap,
+html[data-dark] body.paper .dh b,
+html[data-dark] body.paper .dhikr p,
+html[data-dark] body.paper .s-hv-txt,
+html[data-dark] body.paper .srow2 label{color:#14332A}
+
+/* ٩) لينكات جوه الكروت: #0E797F على كارت غامق = 2.65:1 → تيل فاتح = 8.4:1 */
+html[data-dark] .card a,
+html[data-dark] .noterow a,
+html[data-dark] .slead a,
+html[data-dark] #view-settings a{color:var(--gold-soft)}
+
+/* ١٠) هيدر صفحة الأذكار: #14332A (حبر الورق) على خلفية غامقة = 1.23:1 */
+html[data-dark] .v2-phead b{color:var(--text)}
+
+/* ١١) أزرار «اذكر» في ورق الأذكار بتاخد خلفية تيل متدرّجة، فالنص لازم يبقى فاتح
+       مش حبر غامق (كان 2.15:1) → #F7FBF9 = 5.9:1 */
+html[data-dark] body.paper .tap{color:#F7FBF9}
+
+/* ١٢) شريحة عدّاد الإذاعة: تثبيت الخلفية والنص بspec أعلى من تدرّج الهوية */
+html[data-dark] button.spchip.sel,
+html[data-dark] .v2-row button.spchip.sel{background:#14706A;color:#FFFFFF}
+html[data-dark] button.spchip.sel span,
+html[data-dark] .v2-row button.spchip.sel span{color:#FFFFFF}
+
+/* ١٣) الشريط العلوي في وضع الورق: خلفيته غامقة في الوضع الغامق، فاسم البراند
+       لازم يبقى فاتح (كان #14332a = 1.23:1) */
+html[data-dark] body.paper .top .brand b{color:var(--text)}
+html[data-dark] body.paper #hijri{color:var(--muted2)}
+
+/* ١٤) عناوين ثانوية جوه ورق الأذكار على خلفية بيضا: رمادي متوسط = 5.6:1 */
+html[data-dark] body.paper .v2-cnt,
+html[data-dark] body.paper .smeta,
+html[data-dark] body.paper .px-rem-note{color:#5E6E6A}
+
+/* ١٥) بادچ رقم القصة وزر «وضع الأطفال» المفعّل: خلفية #14706A + أبيض = 5.8:1 */
+html[data-dark] .trow .td,
+html[data-dark] .trow.soon .td{background:#14706A;color:#FFFFFF}
+html[data-dark] #view-more .morelist button.on,
+html[data-dark] #view-more button.on{background:#14706A;color:#FFFFFF}
+
+/* ١٦) شريحة عدّاد الإذاعة (المختار): النص الأبيض على تيل ثابت */
+html[data-dark] .spchip.sel,
+html[data-dark] .spchip.sel span{background-color:#14706A;color:#FFFFFF}
+html[data-dark] .spchip.sel span{background-color:transparent}
+
+/* ١٧) آخر عناصر فاضلة في وضع الورق/الإذاعة/القرآن: قيم نص غامقة على خلفية
+       غامقة أو العكس — مثبتة بـ!important لأن قواعد أقدم بتكسب بالـid */
+html[data-dark] #pxRemState{color:#5E6E6A !important}
+html[data-dark] body.paper .px-rem button,
+html[data-dark] body.paper .px-rem label{color:#5E6E6A !important}
+html[data-dark] .trow.soon .td,
+html[data-dark] .trow .td{background:#14706A !important;color:#FFFFFF !important}
+html[data-dark] button[data-sx].on{background:#14706A !important;color:#FFFFFF !important}
+
+/* ١٨) المتبقي بعد القياس: خلية «النهاردة» في تقويم المناسبات، وتبويبات
+       الفلتر المختارة، ومفتاح الأذكار — نص فاتح على تيل فاتح أو غامق على أبيض */
+html[data-dark] .px-cal-c.today{background:#14706A !important;color:#FFFFFF !important}
+html[data-dark] .px-cal-c.today span{color:#FFFFFF !important}
+html[data-dark] .f-tabs button.on{background:#14706A !important;color:#FFFFFF !important}
+html[data-dark] body.paper .seg button{color:#5E6E6A !important}
+html[data-dark] body.paper .seg button.on{color:#F7FBF9 !important}
+
+/* ============================================================================
+   patch 2 — تكملة التباين (مخطط الأيام + الشارات) + كلاسات المشغل
+   ============================================================================ */
+
+/* ١٩) مخطط «القراءة على مدار الأيام»: أسماء الأيام كانت 9.5px بلون خفيف،
+       فالبكسل الظاهر بيبان أغمق من اللون الأصلي. رفعت اللون والحجم. */
+html[data-dark] .vf-chart .lb{color:#D6E6E2;font-size:10.5px}
+html[data-dark] .vf-chart .b.today .lb{color:#F2F0E6;font-weight:700}
+html[data-dark] .vf-chart .bar{background:rgba(46,154,144,.30);border-color:rgba(46,154,144,.45)}
+html[data-dark] .vf-chart .b.today .bar{background:var(--gold);border-color:var(--gold)}
+html[data-dark] .vf-stats .hd b{color:#F2F0E6}
+html[data-dark] .vf-stats .seg button{color:#A8C4BE}
+html[data-dark] .vf-stats .seg button.on{color:#8FD8CF;background:rgba(46,154,144,.20)}
+html[data-dark] .vf-badge{color:#C6DAD5;border-color:rgba(46,154,144,.35);background:rgba(46,154,144,.08)}
+html[data-dark] .vf-badge.on{color:#8FD8CF;border-color:rgba(46,154,144,.55);background:rgba(46,154,144,.16)}
+html[data-dark] #statsMeta{color:#A8C4BE}
+html[data-dark] .vf-note{color:#A8C4BE}
+
+/* ٢٠) شريط تقدم المشغل #scrub: تعبئة للجزء اللي اتسمع.
+       styles.css بيحط الخلفية على مستوى #scrub فبتكسب على قاعدة input العامة،
+       فالشريط كان فاضي. هنا بنحط نفس تدرّج شريط الصوت بمتغير --p اللي app.js
+       بيحدّثه أصلًا (مفيش JS جديد). */
+html #scrub::-webkit-slider-runnable-track{height:6px;border-radius:99px !important;
+  background:linear-gradient(to left,var(--gold) var(--p,0%),var(--line2) var(--p,0%)) !important}
+html #scrub::-moz-range-track{height:6px;border-radius:99px !important;
+  background:linear-gradient(to left,var(--gold) var(--p,0%),var(--line2) var(--p,0%)) !important}
+html #scrub::-moz-range-progress{height:6px;border-radius:99px;background:var(--gold)}
+html #scrub::-webkit-slider-thumb{background:var(--gold) !important}
+html #scrub::-moz-range-thumb{background:var(--gold)}
+
+/* ٢١) كلاسات المشغل اللي مسار ٣ بيستخدمها (إضافية — بتورّث القيم الحالية) */
+.p3-deck{display:flex;flex-direction:column;gap:var(--ds-s3)}
+.p3-ctl{display:flex;align-items:center;justify-content:center;gap:var(--ds-s4)}
+.p3-acts{display:flex;align-items:center;justify-content:space-between;gap:var(--ds-s2);flex-wrap:wrap}
+.p3-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;
+  padding:0 5px;border-radius:999px;background:var(--ds-accent);color:#fff;
+  font-size:10.5px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.p3-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.p3-tx b{font-size:var(--ds-b);font-weight:700;color:var(--ds-head)}
+.p3-tx span{font-size:var(--ds-s);color:var(--muted)}
+.p3-n{min-width:20px;text-align:center;font-size:var(--ds-xs);color:var(--muted2);
+  font-variant-numeric:tabular-nums}
+.p3-row{display:flex;align-items:center;gap:var(--ds-s3);min-height:44px;
+  padding:var(--ds-s2) var(--ds-s3);border-radius:var(--ds-r-card);
+  border:1px solid var(--ds-line);background:var(--ds-surface)}
+.p3-row:active{background:var(--ds-accent-soft)}
+.p3-now{border-color:var(--ds-accent);box-shadow:inset 0 0 0 1px var(--ds-accent-soft)}
+.p3-now .p3-n,.p3-now b{color:var(--ds-accent)}
+
+/* ٢٢) استثناء: مفتاح أسبوع/شهر جوه كارت الإحصاءات صغير ومدمج، مش زرار 44px */
+.vf-stats .seg button{border-radius:10px;min-height:0;height:auto;padding:6px 10px;
+  font-size:11.5px;font-weight:400}
+.vf-stats .seg button.on{font-weight:700}
