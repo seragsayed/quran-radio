@@ -31,7 +31,7 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
 <link rel="stylesheet" href="./v7.css?v=75">
 <link rel="stylesheet" href="./v8.css?v=2">
 <link rel="stylesheet" href="./v9.css?v=3">
-<link rel="stylesheet" href="./b10.css?v=18">
+<link rel="stylesheet" href="./b10.css?v=19">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -353,8 +353,25 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
             <span id="qPlayLbl">تشغيل</span>
           </button>
           <button id="qNext">التالي</button>
+          <button id="qTaf">تفسير</button>
           <button id="qSelClear" style="display:none" aria-label="إلغاء تحديد الآية">✕ <span id="qSelLbl">الآية</span></button>
       </div>
+    </div>
+
+    <div id="tafBack" class="tafback" style="display:none"></div>
+    <div id="tafPanel" class="tafpanel" style="display:none" role="dialog" aria-modal="true" aria-label="التفسير الميسر">
+      <div class="tafhd">
+        <b>التفسير الميسر</b>
+        <span id="tafWhere">—</span>
+        <button id="tafClose" aria-label="إغلاق التفسير">✕</button>
+      </div>
+      <div class="tafayah" id="tafAyah"></div>
+      <div class="tafbody" id="tafBody">—</div>
+      <div class="tafnav">
+        <button id="tafPrev">الآية السابقة</button>
+        <button id="tafNext">الآية التالية</button>
+      </div>
+      <div class="taffoot">التفسير الميسر — المصدر: <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> (معرّف 16)</div>
     </div>
   </div>
 
@@ -474,11 +491,13 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
       <div class="shead"><div class="stitle">النص القرآني</div></div>
       <div class="noterow">النص العثماني: مشروع تنزيل — <a href="https://tanzil.net/" target="_blank" rel="noopener">tanzil.net</a></div>
       <div class="noterow">النص جوّه التطبيق نفسه (بيشتغل بدون نت)، ومفيش حرف اتغيّر. الترخيص: CC BY 3.0.</div>
+      <div class="noterow">التفسير: التفسير الميسر — المصدر: <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> (معرّف 16). النص جوّه التطبيق بعد أول تحميل.</div>
     </div>
 
     <div class="card">
       <div class="shead"><div class="stitle">القراءة</div></div>
-      <button class="btn" id="clearPosBtn">مسح آخر موضع قراءة</button>
+      <button class="btn" id="flipSoundBtn">صوت التقليب: مفعّل</button>
+      <button class="btn" id="clearPosBtn" style="margin-top:8px">مسح آخر موضع قراءة</button>
       <button class="btn" id="resetStatsBtn" style="margin-top:8px">تصفير إحصائيات القراءة</button>
       <div class="noterow">«آخر موضع» هو اللي بيظهر في «أكمل من حيث وقفت». تصفير الإحصائيات بيمسح عدد الصفحات والآيات والأيام المتتابعة.</div>
     </div>
@@ -545,6 +564,6 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=3"></script>
-<script src="./app.js?v=109"></script>
+<script src="./app.js?v=110"></script>
 </body>
 </html>
