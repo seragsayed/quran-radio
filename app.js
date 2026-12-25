@@ -179,6 +179,7 @@ function showView(name, navKey){
   if(name === "quran") ensureSurahList();
   if(name === "search") setTimeout(function(){ try{ loadAyahIndex(function(){}); }catch(e){} }, 250);
   if(name === "adhkar") ensureAdhkar();
+  if(name === "favorites"){ try{ renderFavorites(); }catch(e){} }
 }
 $$(".nav button").forEach(function(b){
   b.addEventListener("click", function(){ showView(b.getAttribute("data-view"), b.getAttribute("data-nav")); });
@@ -1473,7 +1474,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "98";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "99";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
