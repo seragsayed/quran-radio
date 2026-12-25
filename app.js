@@ -1267,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "59";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "60";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1961,12 +1961,13 @@ function renderPage(n, markAyah){
     var meta = surahMeta(fromS) || {name:"سورة "+fromS, numberOfAyahs:0, revelationType:"Meccan"};
     curSurah = {number:fromS, name:meta.name, numberOfAyahs:meta.numberOfAyahs, revelationType:meta.revelationType};
     $("readerTitle").textContent = meta.name;
-    $("readerSub").textContent = "صفحة "+arNum(n)+" · "+arNum(out.length)+" آية";
+    /* سطر البطاقة بيتكتب في paintQcf من بيانات الصفحة المرسومة — مش هنا */
     loadQcf(n, function(qd){
       if(pageNo !== n) return;
       if(qd && qd.lines && qd.lines.length){ paintQcf(qd, n); return; }
       /* مفيش بيانات للصفحة: نقولها بوضوح — ممنوع نرجع للتخطيط القديم المؤطّر */
       document.getElementById("view-quran").classList.add("reading");
+      $("readerSub").textContent = "صفحة " + arNum(n);
       host.innerHTML = '<div class="empty">صفحة ' + arNum(n) + ' مش موجودة في نسخة المصحف المحمّلة.<br>'
         + 'اتأكد إن فيه نت وافتح الصفحة تاني.</div>';
     });
@@ -2281,6 +2282,7 @@ function juzOf(surah, ayah){
 }
 function paintQcf(d, n){
   var host = $("qtext");
+  var pno = Number(d.page) || Number(n) || 1;      /* رقم الصفحة من بيانات الصفحة نفسها، مش من متغير قديم */
   var lines = d.lines || [];
   var used = {};
   lines.forEach(function(ln){ ln.words.forEach(function(w){ used[w.font] = 1; }); });
@@ -2299,7 +2301,7 @@ function paintQcf(d, n){
   var jz = juzOf(sNo, sAyah);
   var sm = surahMeta(sNo) || {name: ""};
 
-  var jzKnown = PAGEJUZ ? (PAGEJUZ[String(n)] || 1) : 0;
+  var jzKnown = PAGEJUZ ? (PAGEJUZ[String(pno)] || 1) : 0;
   var html = '<div class="mhead"><span class="mjuz">' + (jzKnown ? "الجزء " + arNum(jzKnown) : "") + '</span>'
            + '<span class="msep"></span>'
            + '<span class="msname">' + escHtml(sm.name || "") + '</span></div>';
@@ -2334,15 +2336,16 @@ function paintQcf(d, n){
     if(buf) html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>";
     html += "</div>";
   });
-  html += '</div><div class="mpageno">' + arNum(n) + "</div>";
+  html += '</div><div class="mpageno">' + arNum(pno) + "</div>";
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost", "qcfhost");
   document.getElementById("view-quran").classList.add("reading");
   var cnt = 0;
   (d.surahs || []).forEach(function(s){ cnt += Math.max(0, (s.verse_end - s.verse_start + 1)); });
   var subEl = $("readerSub");
-  if(subEl) subEl.textContent = "صفحة " + arNum(n) + (cnt ? " · " + arNum(cnt) + " آية" : "");
-  loadPageJuz(n, function(j){ var el = host.querySelector(".mjuz"); if(el) el.textContent = "الجزء " + arNum(j); });
+  if(subEl) subEl.textContent = "صفحة " + arNum(pno) + (cnt ? " · " + arNum(cnt) + " آية" : "");
+  pageNo = pno; S.quran.page = pno; save();          /* الحالة تتكتب من الصفحة المرسومة */
+  loadPageJuz(pno, function(j){ var el = host.querySelector(".mjuz"); if(el) el.textContent = "الجزء " + arNum(j); });
   sizePage(host);
   var waits = usedNames.map(function(fn){
     try { return document.fonts.load('16px "' + fn + '"', '\u0627'); } catch(e){ return Promise.resolve(); }
