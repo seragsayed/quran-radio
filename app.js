@@ -1474,7 +1474,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "99";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "100";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1524,7 +1524,7 @@ function compRow(season, ep){
   var row = document.createElement("div");
   row.className = "comprow";
   row.setAttribute("role","button");
-  var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + toAr(ep.n));
+  var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + ep.n);
   row.setAttribute("aria-label", label + " — " + season.title);
   row.innerHTML = '<div class="ic">▶</div><div class="meta"><div class="nm">' + label + '</div>' +
     (ep.fin ? '<div class="tag">ختام الموسم</div>' : '') + '</div>';
@@ -1565,7 +1565,7 @@ function renderComp(){
 function openComp(ep, season){
   plStopOthers("quran");
   if(!qAudio.paused) stopQuranAudio();
-  var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + toAr(ep.n));
+  var label = ep.fin ? "الحلقة الأخيرة — الختام" : ("الحلقة " + ep.n);
   $("compTitle").textContent = label + " — " + season.title;
   $("compFrame").innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + ep.id +
     '?autoplay=1&playsinline=1&rel=0" title="' + label + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen frameborder="0"></iframe>';
