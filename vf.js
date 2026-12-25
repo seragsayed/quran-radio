@@ -128,9 +128,10 @@
     pg.setAttribute('data-vf', '1');
     try {
       var bar = document.querySelector('.qbar.fixedbar');
-      var limit = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+      var rail = window.matchMedia('(orientation:landscape) and (max-height:620px)').matches;
+      var limit = rail ? (window.innerHeight - 6) : (bar ? bar.getBoundingClientRect().top : window.innerHeight);
       var hostTop = host.getBoundingClientRect().top;
-      var avail = limit - hostTop - 40;                /* ٤٠ = رقم الصفحة + هامشه */
+      var avail = limit - hostTop - (rail ? 26 : 40);   /* ٤٠ = رقم الصفحة + هامشه */
       if (avail < 240) avail = 240;
       var availW = host.clientWidth || 340;
       var W = Math.min(availW, Math.floor(avail / RATIO));
@@ -374,6 +375,321 @@
     sel.addEventListener('change', label);
     label();
   }
+
+
+  /* ---------- ١٦) وضع السيارة ---------- */
+
+  var CAR = null;
+
+  function carState() {
+    var p = $('qPauseIcon');
+    return !!(p && getComputedStyle(p).display !== 'none');
+  }
+
+  function carRefresh() {
+    if (!CAR || !CAR.classList.contains('on')) return;
+    var t = $('readerTitle'), sub = $('readerSub');
+    CAR.querySelector('.t1').textContent = (t && t.textContent) || 'المصحف';
+    CAR.querySelector('.t2').textContent = (sub && sub.textContent) || '';
+    var playing = carState();
+    CAR.querySelector('.play svg').innerHTML = playing
+      ? '<path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/>'
+      : '<path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/>';
+    var v = $('vol');
+    CAR.querySelector('.lvl').textContent = v ? String(Math.round(v.value)) : '—';
+  }
+
+  function buildCar() {
+    if ($('vfCar')) return;
+    var rb = document.querySelector('.readerbar');
+    if (!rb) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'vfCarBtn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'وضع السيارة');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11h1a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h1zm2.2 0h9.6l-1-3H8.2l-1 3z"/></svg>';
+    var share = $('shareAyah');
+    if (share) rb.insertBefore(btn, share); else rb.appendChild(btn);
+
+    var el = document.createElement('div');
+    el.className = 'vf-car';
+    el.id = 'vfCar';
+    el.innerHTML =
+      '<div class="ct"><div><b class="t1">—</b><span class="t2"></span></div>' +
+      '<button class="cx" type="button" data-a="exit">خروج</button></div>' +
+      '<div class="cm">' +
+      '<button class="cb" type="button" data-a="prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M17 5v14L8 12l9-7zM6 5h2.4v14H6z"/></svg></button>' +
+      '<button class="cb play" type="button" data-a="play" aria-label="تشغيل"><svg viewBox="0 0 24 24"></svg></button>' +
+      '<button class="cb" type="button" data-a="next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M7 5v14l9-7-9-7zM15.6 5H18v14h-2.4z"/></svg></button>' +
+      '</div>' +
+      '<div class="cv"><button type="button" data-a="vdown" aria-label="صوت أقل">−</button>' +
+      '<span class="lvl">—</span><span class="lb">الصوت</span>' +
+      '<button type="button" data-a="vup" aria-label="صوت أعلى">+</button></div>';
+    document.body.appendChild(el);
+    CAR = el;
+
+    function vol(d) {
+      var v = $('vol');
+      if (!v) return;
+      var n = Math.max(0, Math.min(100, (Number(v.value) || 0) + d));
+      v.value = n;
+      v.dispatchEvent(new Event('input', { bubbles: true }));
+      v.dispatchEvent(new Event('change', { bubbles: true }));
+      carRefresh();
+    }
+
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-a]');
+      if (!b) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'exit') { closeCar(); return; }
+      if (a === 'prev') { var p = $('qPrev'); if (p) p.click(); }
+      if (a === 'next') { var n = $('qNext'); if (n) n.click(); }
+      if (a === 'play') { var q = $('qPlayBtn'); if (q) q.click(); }
+      if (a === 'vup') vol(10);
+      if (a === 'vdown') vol(-10);
+      setTimeout(carRefresh, 350);
+    });
+
+    btn.addEventListener('click', openCar);
+    setInterval(carRefresh, 1500);
+  }
+
+  function openCar() {
+    if (!CAR) return;
+    document.body.classList.add('vf-car-on');
+    CAR.classList.add('on');
+    carRefresh();
+  }
+  function closeCar() {
+    if (!CAR) return;
+    document.body.classList.remove('vf-car-on');
+    CAR.classList.remove('on');
+  }
+
+  setTimeout(buildCar, 900);
+
+
+  /* ================= مسار ٤: ثيمات · خطوط · إحصائيات · خلفيات ================= */
+
+  var VFK = 'vf_prefs_v1';
+  function prefs() { try { return JSON.parse(localStorage.getItem(VFK) || '{}') || {}; } catch (e) { return {}; } }
+  function setPref(k, v) { var p = prefs(); p[k] = v; try { localStorage.setItem(VFK, JSON.stringify(p)); } catch (e) { } }
+
+  var TINTS = [
+    { id: 'ramadan', name: 'رمضان', base: 'navy', dark: 1, sw: 'linear-gradient(135deg,#221741 55%,#e9c96b 55%)' },
+    { id: 'night', name: 'ليل', base: 'navy', dark: 1, sw: 'linear-gradient(135deg,#04060b 55%,#9fb4c7 55%)' },
+    { id: 'day', name: 'نهاري', base: 'teal', dark: 0, sw: 'linear-gradient(135deg,#fbf7ee 55%,#0e797f 55%)' }
+  ];
+
+  function applyTint(id) {
+    var t = null;
+    for (var i = 0; i < TINTS.length; i++) if (TINTS[i].id === id) t = TINTS[i];
+    if (!t) { document.documentElement.removeAttribute('data-vf-tint'); setPref('tint', ''); paintTintRow(); return; }
+    document.documentElement.setAttribute('data-theme', t.base);
+    if (t.dark) document.documentElement.setAttribute('data-dark', '');
+    else document.documentElement.removeAttribute('data-dark');
+    document.documentElement.setAttribute('data-vf-tint', t.id);
+    setPref('tint', t.id);
+    paintTintRow();
+  }
+
+  function paintTintRow() {
+    var row = $('vfTintRow');
+    if (!row) return;
+    var cur = document.documentElement.getAttribute('data-vf-tint') || '';
+    [].slice.call(row.querySelectorAll('button')).forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-t') === cur);
+    });
+  }
+
+  function applyFont(id) {
+    if (id === 'uthmani') document.documentElement.removeAttribute('data-vf-font');
+    else document.documentElement.setAttribute('data-vf-font', id);
+    setPref('font', id);
+    paintFontRow();
+  }
+  function paintFontRow() {
+    var row = $('vfFontRow');
+    if (!row) return;
+    var cur = document.documentElement.getAttribute('data-vf-font') || 'uthmani';
+    [].slice.call(row.querySelectorAll('button')).forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-f') === cur);
+    });
+  }
+
+  function applyBg(on) {
+    if (on) document.documentElement.setAttribute('data-vf-bg', 'on');
+    else document.documentElement.removeAttribute('data-vf-bg');
+    setPref('bg', on ? 'on' : 'off');
+    paintBgRow();
+  }
+  function paintBgRow() {
+    var row = $('vfBgRow');
+    if (!row) return;
+    var on = document.documentElement.getAttribute('data-vf-bg') === 'on';
+    [].slice.call(row.querySelectorAll('button')).forEach(function (b) {
+      b.classList.toggle('on', (b.getAttribute('data-b') === 'on') === on);
+    });
+  }
+
+  function dayKey(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function daysMap() {
+    try { var s = JSON.parse(localStorage.getItem('qr_v2') || '{}'); return (s.stats && s.stats.days) || {}; } catch (e) { return {}; }
+  }
+  function totals(d) {
+    var pages = 0, ayahs = 0, days = 0;
+    for (var k in d) {
+      var v = d[k] || {}, p = (v.pages || []).length, a = v.ayahs || 0;
+      pages += p; ayahs += a; if (p || a) days++;
+    }
+    return { pages: pages, ayahs: ayahs, days: days };
+  }
+  function streak(d) {
+    var t = new Date(), n = 0;
+    function used(dt) { var v = d[dayKey(dt)]; return !!(v && (((v.pages || []).length) || (v.ayahs || 0))); }
+    if (!used(t)) t.setDate(t.getDate() - 1);
+    for (var i = 0; i < 400; i++) { if (!used(t)) break; n++; t.setDate(t.getDate() - 1); }
+    return n;
+  }
+
+  var ARD = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  function ar(n) { return String(n).replace(/\d/g, function (x) { return ARD[+x]; }); }
+
+  var statsRange = 7;
+
+  function paintStats() {
+    var chart = $('vfChart');
+    if (!chart) return;
+    var d = daysMap(), now = new Date(), arr = [];
+    for (var i = statsRange - 1; i >= 0; i--) {
+      var dt = new Date(now); dt.setDate(dt.getDate() - i);
+      var v = d[dayKey(dt)] || {};
+      arr.push({ n: (v.pages || []).length, a: v.ayahs || 0, dt: dt });
+    }
+    var max = 1;
+    arr.forEach(function (x) { if (x.n > max) max = x.n; });
+    var W = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+    var html = '';
+    arr.forEach(function (x, i) {
+      var h = Math.max(4, Math.round((x.n / max) * 66));
+      var today = i === arr.length - 1;
+      var lb = statsRange <= 7 ? W[x.dt.getDay()] : (x.dt.getDate() % 5 === 0 || i === arr.length - 1 ? ar(x.dt.getDate()) : '');
+      html += '<div class="b' + (today ? ' today' : '') + '"><div class="bar" style="height:' + h + 'px" title="' + ar(x.n) + ' صفحة"></div><div class="lb">' + lb + '</div></div>';
+    });
+    chart.innerHTML = html;
+
+    var tot = totals(d), st = streak(d);
+    var badges = [
+      { t: 'أول صفحة', ok: tot.pages >= 1 },
+      { t: '٧ أيام متتابعة', ok: st >= 7 },
+      { t: '٣٠ يوم متتابع', ok: st >= 30 },
+      { t: '١٠٠ صفحة', ok: tot.pages >= 100 },
+      { t: '٣٠٠ صفحة', ok: tot.pages >= 300 },
+      { t: 'ختمة كاملة', ok: tot.pages >= 604 },
+      { t: '١٠٠٠ آية', ok: tot.ayahs >= 1000 }
+    ];
+    var bd = $('vfBadges');
+    if (bd) bd.innerHTML = badges.map(function (b) {
+      return '<span class="vf-badge' + (b.ok ? ' on' : '') + '">' + (b.ok ? '✓ ' : '') + b.t + '</span>';
+    }).join('');
+  }
+
+  function buildDesign() {
+    var themeRow = $('themeRow');
+    if (themeRow && !$('vfTintCard')) {
+      var card = themeRow.closest('.card');
+      var box = document.createElement('div');
+      box.className = 'card';
+      box.id = 'vfTintCard';
+      box.innerHTML = '<div class="shead"><div class="stitle">ثيمات زيادة</div><div class="smeta">رمضان · ليل · نهاري</div></div>' +
+        '<div class="vf-row" id="vfTintRow"></div>' +
+        '<div class="vf-note">الثيمات دي بتغيّر ألوان التطبيق كله. صفحة المصحف نفسها بتفضل بلون الورق المطبوع عشان القراءة.</div>';
+      card.parentNode.insertBefore(box, card.nextSibling);
+      var row = box.querySelector('#vfTintRow');
+      var off = document.createElement('button');
+      off.type = 'button'; off.setAttribute('data-t', ''); off.textContent = 'افتراضي';
+      off.addEventListener('click', function () { applyTint(''); });
+      row.appendChild(off);
+      TINTS.forEach(function (t) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-t', t.id);
+        b.innerHTML = '<i class="sw" style="background:' + t.sw + '"></i>' + t.name;
+        b.addEventListener('click', function () { applyTint(t.id); });
+        row.appendChild(b);
+      });
+
+      var fbox = document.createElement('div');
+      fbox.className = 'card';
+      fbox.innerHTML = '<div class="shead"><div class="stitle">خط المصحف</div><div class="smeta" id="vfFontName">عثماني</div></div>' +
+        '<div class="vf-row" id="vfFontRow"></div>' +
+        '<div class="vf-note">«عثماني» هو خط صفحة المصحف المطبوعة (الحروف مرسومة صفحة صفحة). «أميري» و«نيروز» بيغيّروا خط الترويسة والتفسير والأذكار والنصوص — صفحة المصحف نفسها بتبقى بالخط العثماني لأن حروفها مرسومة مش مكتوبة.</div>';
+      box.parentNode.insertBefore(fbox, box.nextSibling);
+      var frow = fbox.querySelector('#vfFontRow');
+      [['uthmani', 'عثماني'], ['amiri', 'أميري'], ['nirooz', 'نيروز']].forEach(function (f) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('data-f', f[0]); b.textContent = f[1];
+        b.addEventListener('click', function () {
+          applyFont(f[0]);
+          var nm = $('vfFontName'); if (nm) nm.textContent = f[1];
+        });
+        frow.appendChild(b);
+      });
+
+      var bbox = document.createElement('div');
+      bbox.className = 'card';
+      bbox.innerHTML = '<div class="shead"><div class="stitle">خلفية زخرفية</div><div class="smeta">خفيفة واختيارية</div></div>' +
+        '<div class="vf-row" id="vfBgRow"></div>' +
+        '<div class="vf-note">زخرفة نجوم إسلامية خفيفة ورا الكروت. مقفولة افتراضيًا ومش بتلمس صفحة المصحف.</div>';
+      fbox.parentNode.insertBefore(bbox, fbox.nextSibling);
+      var brow = bbox.querySelector('#vfBgRow');
+      [['off', 'مقفولة'], ['on', 'مفعّلة']].forEach(function (x) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('data-b', x[0]); b.textContent = x[1];
+        b.addEventListener('click', function () { applyBg(x[0] === 'on'); });
+        brow.appendChild(b);
+      });
+    }
+
+    var foot = $('statFoot');
+    if (foot && !$('vfStats')) {
+      var st = document.createElement('div');
+      st.className = 'vf-stats';
+      st.id = 'vfStats';
+      st.innerHTML = '<div class="hd"><b>القراءة على مدار الأيام</b>' +
+        '<div class="seg"><button type="button" data-r="7" class="on">أسبوع</button><button type="button" data-r="30">شهر</button></div></div>' +
+        '<div class="vf-chart" id="vfChart"></div><div class="vf-badges" id="vfBadges"></div>';
+      foot.parentNode.appendChild(st);
+      st.querySelector('.seg').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-r]');
+        if (!b) return;
+        statsRange = Number(b.getAttribute('data-r')) || 7;
+        [].slice.call(st.querySelectorAll('.seg button')).forEach(function (x) { x.classList.toggle('on', x === b); });
+        paintStats();
+      });
+      paintStats();
+    }
+
+    paintTintRow(); paintFontRow(); paintBgRow();
+  }
+
+  function restoreDesign() {
+    var p = prefs();
+    if (p.tint) applyTint(p.tint);
+    if (p.font && p.font !== 'uthmani') applyFont(p.font);
+    if (p.bg === 'on') applyBg(true);
+  }
+
+  setTimeout(function () { buildDesign(); restoreDesign(); }, 1200);
+  setTimeout(buildDesign, 2500);
+  setInterval(function () {
+    if (document.getElementById('themeRow') && !document.getElementById('vfTintCard')) buildDesign();
+    if (document.getElementById('vfChart')) paintStats();
+  }, 3000);
 
   setTimeout(buildPicker, 300);
   setTimeout(function () { addReciters(); }, 1500);
