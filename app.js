@@ -2041,7 +2041,13 @@ function paintLines(lines, n){
   var lastUsed = 0;
   for(var k in lines) if(lines[k] && lines[k].length) lastUsed = Math.max(lastUsed, Number(k));
 
-  var html = '<div class="mpage mlines">';
+  var usedRows = 0;
+  for(var q = 1; q <= 15; q++){
+    var hdrQ = (q === 1 && startsSurah) || (q === 2 && startsSurah && firstSurah !== 1 && firstSurah !== 9);
+    if(hdrQ || (lines[q] && lines[q].length)) usedRows++;
+  }
+  if(!usedRows) usedRows = 1;
+  var html = '<div class="mpage mlines" style="grid-template-rows:repeat(' + usedRows + ',1fr)">';
   for(var ln = 1; ln <= 15; ln++){
     var isLast = (ln === lastUsed);
     var hdr0 = (ln === 1 && startsSurah) || (ln === 2 && startsSurah && firstSurah !== 1 && firstSurah !== 9);
@@ -2062,6 +2068,12 @@ function paintLines(lines, n){
   html += '</div><div class="mpageno">صفحة ' + arNum(n) + '</div>';
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost");
+  var pg = host.querySelector(".mpage.mlines");
+  if(pg){
+    var top = host.getBoundingClientRect().top;
+    var avail = window.innerHeight - top - 150;
+    if(avail > 320) pg.style.height = Math.round(avail) + "px";
+  }
   var ay = 0;
   $$("#qtext .mline").forEach(function(el){
     el.addEventListener("click", function(ev){
@@ -2084,7 +2096,7 @@ function paintLines(lines, n){
   setTimeout(fitLines, 30);
 }
 
-/* تصغير الخط لحد ما كل سطر يفضل سطر واحد بالظبط (من غير لف ولا قص) */
+/* مقاس خط لكل صفحة: أكبر مقاس يخلي أعرض سطر جوه العرض، من غير شد ولا قطع */
 function natWidth(el){
   var rg = document.createRange();
   rg.selectNodeContents(el);
@@ -2097,36 +2109,34 @@ function natWidth(el){
   }
   return maxR >= minL ? (maxR - minL) : 0;
 }
+function fitsAt(rows, size){
+  for(var k=0;k<rows.length;k++){
+    var el = rows[k];
+    if(el.classList.contains("hdr") || !el.textContent.trim()) continue;
+    if(natWidth(el) > el.clientWidth + 1) return false;
+  }
+  return true;
+}
 function fitLines(){
   var host = $("qtext"); if(!host) return 21;
   var rows = [].slice.call(host.querySelectorAll(".mline")); if(!rows.length) return 21;
-  var max = Number(S.quran.fontSize) || 21;
+  var cap = 26;
+  var base = 12, lo = base, hi = cap, best = base;
   host.classList.add("measuring");
-  host.style.setProperty("--qsize", max + "px");
-  var need = 0;
-  rows.forEach(function(el){
-    if(el.classList.contains("hdr") || !el.textContent.trim()) return;
-    var w = natWidth(el), avail = el.clientWidth;
-    if(w > avail && avail > 0) need = Math.max(need, w / avail);
-  });
-  var size = need > 1 ? max / need * 0.995 : max;
-  size = Math.max(10, Math.floor(size * 2) / 2);
-  host.style.setProperty("--qsize", size + "px");
-  var guard = 0;
-  while(size > 10 && guard++ < 60){
-    var over = false;
-    for(var k=0;k<rows.length;k++){
-      var el2 = rows[k];
-      if(el2.classList.contains("hdr") || !el2.textContent.trim()) continue;
-      if(natWidth(el2) > el2.clientWidth + 1){ over = true; break; }
+  host.style.setProperty("--qsize", base + "px");
+  if(fitsAt(rows, base)){
+    best = base;
+    for(var it=0; it<14; it++){
+      var mid = (lo + hi) / 2;
+      host.style.setProperty("--qsize", mid + "px");
+      if(fitsAt(rows, mid)){ best = mid; lo = mid; } else { hi = mid; }
     }
-    if(!over) break;
-    size = Math.max(10, size - 0.5);
-    host.style.setProperty("--qsize", size + "px");
   }
+  best = Math.max(10, Math.floor(best * 2) / 2);
+  host.style.setProperty("--qsize", best + "px");
   host.classList.remove("measuring");
-  host.setAttribute("data-qsize", size);
-  return size;
+  host.setAttribute("data-qsize", best);
+  return best;
 }
 
 function escHtml(s){

@@ -71,7 +71,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 
 /* ===== تخطيط سطور المصحف (١٥ سطر) ===== */
 .mpage.mlines{display:grid;grid-template-rows:repeat(15,1fr);height:100%;width:100%;
-  text-align:justify;text-align-last:justify;align-items:center;column-gap:0;row-gap:0}
+  text-align:right;text-align-last:right;align-items:center;column-gap:0;row-gap:0}
 .mpage.mlines .mline{min-width:0}
 .mline{display:block;line-height:1.35;white-space:normal;align-self:center;
   font-size:var(--qsize,21px);overflow:hidden}
