@@ -362,3 +362,7 @@ body:has(#view-quran.reading){overflow:hidden;overscroll-behavior:none}
 
 /* شريط المصحف: الزراير ما تتكسرش على سطرين */
 #view-quran.reading .qbar button{white-space:nowrap;min-width:0;font-size:12px;padding:0 6px}
+
+/* شريط السورة والبسملة: مسافاتهم في حدود السطر العادي زي تنزيل */
+#qtext .mpage .mline.hdr{margin:0 !important;padding:0 !important}
+#qtext .mpage .mband2{margin:0 !important}

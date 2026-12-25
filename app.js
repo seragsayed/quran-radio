@@ -2905,7 +2905,8 @@ function sizePage(host){
   /* v72: إيقاع رأسي — كل الصفوف بنفس المقاس، وتتوزّع على ارتفاع الصفحة كله */
   var nRows = parseInt(pg.getAttribute("data-rows"), 10) || 15;
   var natural = Math.max(12, innerH / 15);
-  var pitch = Math.max(natural, innerH / nRows);
+  /* مفيش تمديد للمسافات: الصفحة القصيرة تاخد نفس إيقاع الـ15 سطر (زي تنزيل) */
+  var pitch = natural;
   pg.style.gridTemplateRows = "repeat(" + nRows + ", " + (Math.round(pitch * 100) / 100) + "px)";
   pg.style.setProperty("--mpitch", (Math.round(pitch * 100) / 100) + "px");            /* شبكة 15 سطر مطبوعة */
   pg.style.setProperty("--mpitch", (Math.round(pitch*100)/100) + "px");
