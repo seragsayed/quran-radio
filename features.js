@@ -111,9 +111,9 @@
     ".f-cell.f-on{background:var(--gold);color:#0b1524;border-color:var(--gold)}",
 
     /* --- زراير عائمة في المصحف --- */
-    ".f-fabs{position:fixed;left:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:44;display:none;flex-direction:column;gap:8px}",
+    ".f-fabs{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:44;display:none;flex-direction:row;justify-content:center;gap:8px;pointer-events:none}",
     "#view-quran.reading .f-fabs{display:flex}",
-    ".f-fab{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--gold-soft);font-family:inherit;font-size:12.5px;font-weight:700;box-shadow:0 10px 24px -14px var(--shadow);cursor:pointer}",
+    ".f-fab{pointer-events:auto;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--gold-soft);font-family:inherit;font-size:11.5px;font-weight:700;box-shadow:0 8px 18px -12px var(--shadow);cursor:pointer}",
     ".f-fab svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
     ".f-fab:active{transform:scale(.97)}",
 

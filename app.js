@@ -3054,7 +3054,7 @@ function paintQcf(d, n){
   var cnt = 0;
   (d.surahs || []).forEach(function(s){ cnt += Math.max(0, (s.verse_end - s.verse_start + 1)); });
   var subEl = $("readerSub");
-  if(subEl) subEl.textContent = "صفحة " + toAr(pno) + (cnt ? " · " + arCount(cnt, "آية واحدة", "آيتان", "آيات", "آية") : "");
+  if(subEl) subEl.textContent = "صفحة " + pno + (cnt ? " · " + cnt + " آية" : "");   /* أرقام لاتينية في العدّادات */
   /* اسم البطاقة من بيانات الصفحة نفسها — مش من قائمة السور اللي بتوصل متأخر */
   var hdrName = "";
   (d.surahs || []).forEach(function(s){ if(Number(s.id) === Number(sNo)) hdrName = s.name_arabic || s.name || ""; });
