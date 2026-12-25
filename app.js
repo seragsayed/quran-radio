@@ -2069,6 +2069,26 @@ function medallionSVG(variant, size){
       + '<circle cx="20" cy="20" r="9.4" fill="none" stroke="'+GOLD+'" stroke-width="0.8"/>';
   return '<svg class="rosette" viewBox="0 0 40 40" width="'+s+'" height="'+s+'" aria-hidden="true">'+shape+'</svg>';
 }
+/* ===== زخرفة شريط السورة: أرضية وردات + بانل طرف + كارتوش الاسم ===== */
+function floralTile(){
+  var s = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">'
+    + '<g fill="none" stroke="#e9b9c8" stroke-width="1.05">'
+    + '<circle cx="14" cy="6.6" r="2.2"/><circle cx="20.4" cy="11.3" r="2.2"/>'
+    + '<circle cx="18" cy="18.9" r="2.2"/><circle cx="10" cy="18.9" r="2.2"/>'
+    + '<circle cx="7.6" cy="11.3" r="2.2"/></g>'
+    + '<circle cx="14" cy="13.6" r="1.75" fill="#fdf7f9"/>'
+    + '<path d="M2.2 24.6c1.9-1.1 3.9-1.1 5.8 0" fill="none" stroke="#a9d8c2" stroke-width="0.9" opacity="0.75"/>'
+    + '<circle cx="24.4" cy="24.8" r="0.9" fill="#fdf7f9" opacity="0.85"/>'
+    + '</svg>';
+  return "url('data:image/svg+xml," + encodeURIComponent(s).replace(/'/g, "%27") + "')";
+}
+function endPanelSVG(){
+  return '<svg viewBox="0 0 18 26" width="16" height="26" aria-hidden="true">'
+    + '<path d="M9 1.6 16 13 9 24.4 2 13Z" fill="none" stroke="#e9dcb6" stroke-width="1.15" stroke-linejoin="round"/>'
+    + '<path d="M9 5.2 13.1 13 9 20.8 4.9 13Z" fill="none" stroke="#e9dcb6" stroke-width="0.75" opacity="0.85"/>'
+    + '<circle cx="9" cy="13" r="2.1" fill="none" stroke="#e9dcb6" stroke-width="0.9"/>'
+    + '</svg>';
+}
 function bandPattern(variant){
   if(variant === "c"){
     /* شريط رفيع: ورقة مزدوجة باهتة بين خطين */
@@ -2280,9 +2300,10 @@ function paintQcf(d, n){
     if(isBand){
       var bNo = ln.words[0].sura || sNo;
       var bm = surahMeta(bNo) || sm;
-      html += '<span class="mband2"><i class="bmd">' + medallionSVG("a", 40) + '</i>'
+      html += '<span class="mband2" style="background-image:' + floralTile() + '">'
+            + '<i class="bend">' + endPanelSVG() + '</i>'
             + '<b class="bnm">سورة ' + escHtml(bm.name || "") + '</b>'
-            + '<i class="bmd">' + medallionSVG("a", 40) + '</i></span></div>';
+            + '<i class="bend">' + endPanelSVG() + '</i></span></div>';
       return;
     }
     var runFont = null, buf = "";
