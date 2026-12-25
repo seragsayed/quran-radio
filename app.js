@@ -1979,7 +1979,7 @@ function paintPage(list, n){
       }
     }
     html += '<span class="ayah" id="ay-'+i+'" data-i="'+i+'">'+a.text+
-            ' <span class="num">'+arNum(a.numberInSurah)+'</span></span> ';
+            ' <span class="num"><i>'+arNum(a.numberInSurah)+'</i></span></span> ';
   });
   html += '</div><div class="mpageno">صفحة '+arNum(n)+'</div>';
   var host = $("qtext");
@@ -2120,6 +2120,21 @@ function readerIndex(){
 }
 $("fontRange").addEventListener("input", function(){ setTimeout(fitPage, 40); });
 if(!S.quran.page) S.quran.page = 1;
+
+/* لينكات مباشرة: ?page=50 أو ?ayah=2:255 */
+function openFromUrl(){
+  var q = location.search || "";
+  var m = q.match(/[?&]ayah=(\d{1,3}):(\d{1,3})/);
+  if(m){
+    var s = Number(m[1]), ay = Number(m[2]);
+    loadPageData(function(){ renderPage(pageOfAyah(s, ay), ay); showView("quran"); });
+    return true;
+  }
+  var p = q.match(/[?&]page=(\d{1,3})/);
+  if(p){ loadPageData(function(){ renderPage(Number(p[1]), 0); showView("quran"); }); return true; }
+  return false;
+}
+setTimeout(openFromUrl, 60);
 
 /* فتح المصحف يفتح آخر صفحة كان فيها */
 document.addEventListener("click", function(e){
