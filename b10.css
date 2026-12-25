@@ -236,3 +236,23 @@ html[data-theme="teal"] .stfill{background:#f2dca6}
 
 /* التعبئة لازم ارتفاع صريح — top/bottom مع ارتفاع المسار كانت بتطلع صفر */
 .stbar .stfill{height:100%;top:0;bottom:auto;min-height:8px}
+
+/* ===== اختيار آية في صفحة المصحف ===== */
+.qrun.sel,.ayah.sel{background:rgba(194,173,120,.20);border-radius:5px;
+  box-shadow:inset 0 0 0 1.6px var(--gold),0 0 0 1px rgba(194,173,120,.25)}
+.qcfnum.sel,.mpage .num.sel{background:var(--gold);color:#0b3f42;border-radius:50%}
+html[data-dark] .qrun.sel,html[data-theme="navy"] .qrun.sel,html[data-theme="navy"] .ayah.sel{
+  background:rgba(226,196,120,.26);box-shadow:inset 0 0 0 1.6px #e2c478,0 0 0 1px rgba(226,196,120,.35)}
+html[data-theme="navy"] .qcfnum.sel,html[data-dark] .qcfnum.sel{background:#e2c478;color:#101c2c}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(var(--nav-h) + var(--mini-gap) + 68px + env(safe-area-inset-bottom));
+  z-index:29;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:999px;
+  background:var(--fieldbg);border:1px solid var(--gold);box-shadow:0 14px 30px -18px rgba(0,0,0,.65);
+  max-width:calc(100% - 24px)}
+.selbar[hidden]{display:none}
+body:has(.mini.show) .selbar{bottom:calc(var(--nav-h) + var(--mini-gap) + var(--mini-h) + 68px + env(safe-area-inset-bottom))}
+.selinfo{font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.selbar .selplay{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;
+  border:1px solid var(--gold);background:var(--gold);color:#0b3f42;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.selbar .selx{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+  border:1px solid var(--line2);background:transparent;color:var(--muted);cursor:pointer}
