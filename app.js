@@ -1304,7 +1304,7 @@ function renderReciters(){
     card.setAttribute("aria-label", st.name);
     card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
       '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
-      '<div class="rchev">▾</div>';
+      '<div class="rchev">'+IC_CHEV_D+'</div>';
     var panel = document.createElement("div");
     panel.className = "rpanel";
     panel.style.display = "none";
@@ -1420,7 +1420,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "88";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "89";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1654,6 +1654,7 @@ function msPosition(){
 /* ترتيب السلسلة المعتمد من سراج: ٢٤ قصة / ٤٣ حلقة.
    شيث بن آدم سطر جوّه مقدمة إدريس — مش حلقة لوحده.
    ملفات الصوت: audio/stories/<id>.mp3 وللحلقات المتعددة audio/stories/<id>-1.mp3 ... */
+var IC_CHEV_L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>', IC_CHEV_D = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>', IC_CCW = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5a6.5 6.5 0 1 1-6.1 4.2"/></svg>', IC_CW = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5.5a6.5 6.5 0 1 0 6.1 4.2"/></svg>';
 var STORY_ORDER = [
   {id:"adam",       name:"آدم عليه السلام",         epithet:"أبو البشر",             eps:1},
   {id:"shith",      name:"شيث عليه السلام",         epithet:"ابن آدم",               eps:1},
@@ -1929,9 +1930,9 @@ function stHeroRender(){
     '<i id="storyState">اضغط تسمع القصة</i></div></div>' + chips +
     '<div class="stbar"><div class="stfill" id="storyFill"></div></div>' +
     '<div class="strow2"><span id="storyCur">٠:٠٠</span>' +
-      '<button class="stbtn" id="storyBack">↺ ١٠ ث</button>' +
+      '<button class="stbtn" id="storyBack">'+IC_CCW+' ١٠ ث</button>' +
       '<button class="stbtn" id="storyTxt">النص</button>' +
-      '<button class="stbtn" id="storyFwd">١٠ ث ↻</button>' +
+      '<button class="stbtn" id="storyFwd">١٠ ث '+IC_CW+'</button>' +
       '<span id="storyDur">' + toEn(s.duration || "—") + '</span></div>' +
     '</section>';
   var sp = $("storyPlay");
@@ -2138,7 +2139,7 @@ function renderReciters(){
     card.setAttribute("aria-label", st.name);
     card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
       '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
-      '<div class="rchev">‹</div>';
+      '<div class="rchev">'+IC_CHEV_L+'</div>';
     card.addEventListener("click", function(){ openReciter(st.id); });
     host.appendChild(card);
   });
@@ -3165,7 +3166,7 @@ function uniRes(kind, label, title, sub, extra, data, body){
     '<span class="uic">' + label + '</span>' +
     '<span class="utx"><b>' + title + '</b>' + (sub ? '<span class="usub">' + sub + '</span>' : '') +
     (body ? '<span class="uayah">' + body + '</span>' : '') + '</span>' +
-    '<span class="ugo">‹</span></button>';
+    '<span class="ugo">'+IC_CHEV_L+'</span></button>';
 }
 function uniEmpty(msg){ return '<div class="uniempty">' + msg + '</div>'; }
 

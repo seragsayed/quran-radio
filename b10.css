@@ -195,3 +195,16 @@ body.offline .vhead{top:34px}
   .view.active{animation:none}
   .qcard,.trow,.strow,.ditem,.story,.dhikr,.morelist button,.btn,.stbtn,.qplay,.v2-t{transition:none}
 }
+
+/* ===== v89: أيقونات SVG بدل الرموز النصية ===== */
+.sall svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
+.morelist .chev svg,.chev svg,.rchev svg,.cgo svg,.ugo svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
+.arw svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#compClose svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.stbtn svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;vertical-align:-1px}
+html[data-theme="green"] .v2-t{background:linear-gradient(160deg,#0f3529,#0b2b21);border:1px solid rgba(212,175,55,.34)}
+html[data-theme="green"] .v2-t .ic{background:transparent !important;border:1.5px solid var(--gold);border-radius:50%}
+html[data-theme="green"] .v2-t .ic svg{stroke:var(--gold-soft)}
+html[data-theme="green"] .v2-t .v2-lb{color:#dbe8dc}
+html[data-theme="navy"] .v2-t .ic{background:transparent !important;border:1.5px solid rgba(201,168,106,.55);border-radius:50%}
+html[data-theme="navy"] .v2-t .ic svg{stroke:var(--gold-soft)}
