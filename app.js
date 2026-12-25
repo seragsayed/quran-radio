@@ -739,6 +739,18 @@ function loadSurahList(){
     renderSurahList();
     renderSurahPicker();
     renderHomeShelves();
+    /* أي مكان كان رسم اسم السورة قبل ما القايمة توصل (كان بيطلع «سورة 1») يتعاد رسمه */
+    try{ renderPlayerMode(); }catch(e){}
+    try{ renderHome(); }catch(e){}
+    try{ if(typeof renderStations === "function") renderStations(); }catch(e){}
+    try{
+      var _nm = $("homeNowName");
+      if(_nm && isReciter()) _nm.textContent = currentStation().name + " — " + surahName(surahNo());
+      var _ri = document.querySelector("#recentItem .dt span");
+      if(_ri && isReciter()) _ri.textContent = "سورة " + surahName(surahNo());
+      var _mn = $("miniName");
+      if(_mn && isReciter()) _mn.textContent = currentStation().name + " — " + surahName(surahNo());
+    }catch(e){}
   }).catch(function(){
     surahListAsked = false;
     if(!surahList && $("surahList")) $("surahList").innerHTML = '<div class="empty">تعذّر تحميل قائمة السور.<br>تأكد من الإنترنت وحاول تاني.</div>';
@@ -2333,7 +2345,7 @@ function renderHomeShelves(){
   var rec = $("homeRecent");
   if(rec){
     var st = currentStation();
-    var sub = isReciter() ? ("سورة " + surahName(surahNo())) : (st.tag || "بث مباشر");
+    var sub = isReciter() ? surahTitle(surahNo()) : (st.tag || "بث مباشر");
     rec.innerHTML = '<div class="ditem" id="recentItem"><img src="./' + stationArt(st.id) + '" alt=""><div class="dt"><b>' + st.name + '</b><span>' + sub + '</span></div></div>';
     var ri = $("recentItem");
     if(ri) ri.addEventListener("click", function(){ showView("radio"); });
@@ -2868,9 +2880,8 @@ function sizePage(host){
   var w = Math.round(pg.clientWidth) || 344;
   var cs = getComputedStyle(document.documentElement);
   var ratio = parseFloat(cs.getPropertyValue("--mratio")) || 1.55;   /* نسبة صفحة المصحف */
-  /* v110: الصفحة تاخد المساحة كلها لحد شريط التحكم (كانت بتسيب فراغ كبير تحتها) */
-  var target = Math.min(avail > 320 ? avail : 0, Math.round(w * 1.92));
-  if(target < 300) target = Math.min(avail > 320 ? avail : 0, Math.round(w * ratio));
+  /* نسبة الصفحة المطبوعة ثابتة — التمديد للمسافات ممنوع (الأسطر كانت بتتفكك) */
+  var target = Math.min(avail > 320 ? avail : 0, Math.round(w * ratio));
   if(target > 320){
     pg.style.height = target + "px";
     pg.style.marginLeft = "auto";
@@ -3226,20 +3237,39 @@ function playFlipSound(){
   if(S.flipSound === false) return;
   var ac = audioCtx(); if(!ac) return;
   if(ac.state === "suspended"){ try{ ac.resume(); }catch(e){} }
-  var sr = ac.sampleRate, dur = 0.17, len = Math.max(1, Math.floor(sr * dur));
+  var sr = ac.sampleRate;
+  var dur = 0.08 + Math.random() * 0.06;                 /* ٨٠–١٤٠ مللي */
+  var len = Math.max(1, Math.floor(sr * dur));
   var buf = ac.createBuffer(1, len, sr), ch = buf.getChannelData(0);
+  var hp0 = 2000 + Math.random() * 600;                  /* بداية احتكاك */
+  var hp1 = 5200 + Math.random() * 900;                  /* نهاية الورقة */
+  var prev = 0;
   for(var i=0;i<len;i++){
     var t = i / len;
-    /* وشّة أول الورقة + تنفَس بيتحلل — بيشبه قلب الورق أكتر من نويز مسطّح */
-    var env = Math.pow(1 - t, 2.4) * (t < 0.18 ? 0.6 + t * 2 : 1);
-    ch[i] = (Math.random() * 2 - 1) * env * 0.42;
+    /* صعود سريع جدًا وهبوط طويل + ترشيح تدريجي = إحساس احتكاك الورق */
+    var env = Math.pow(t, 0.35) * Math.pow(1 - t, 2.2);
+    var n = (Math.random() * 2 - 1);
+    prev = prev * 0.72 + n * 0.28;                       /* نويز أقل خشونة */
+    ch[i] = (n * 0.75 + prev * 0.25) * env * 0.9;
   }
   var src = ac.createBufferSource(); src.buffer = buf;
-  var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2300; bp.Q.value = 0.8;
-  var hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 800;
-  var g = ac.createGain(); g.gain.value = 0.55;
-  src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(ac.destination);
+  var hp = ac.createBiquadFilter(); hp.type = "highpass";
+  hp.frequency.setValueAtTime(hp0, ac.currentTime);
+  hp.frequency.linearRampToValueAtTime(hp1, ac.currentTime + dur);
+  var lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7000;
+  var g = ac.createGain(); g.gain.value = 0.7;
+  src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(ac.destination);
   try{ src.start(); }catch(e){}
+  /* نقرة خفيفة في آخر الورقة */
+  try{
+    var o = ac.createOscillator(), og = ac.createGain();
+    o.type = "triangle"; o.frequency.value = 150 + Math.random() * 40;
+    og.gain.setValueAtTime(0.0001, ac.currentTime + dur * 0.85);
+    og.gain.exponentialRampToValueAtTime(0.12, ac.currentTime + dur * 0.92);
+    og.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + dur + 0.05);
+    o.connect(og); og.connect(ac.destination);
+    o.start(ac.currentTime + dur * 0.85); o.stop(ac.currentTime + dur + 0.06);
+  }catch(e){}
 }
 document.addEventListener("touchend", unlockAudio, {passive:true});
 document.addEventListener("mousedown", unlockAudio, {passive:true});
@@ -4002,6 +4032,10 @@ setTimeout(function(){ try{ plRestore(); }catch(e){} }, 1200);
   });
   paint();
 })();
+
+/* أسماء السور لازم تكون محمّلة من أول ما التطبيق يفتح — مش لما حد يفتح فهرس المصحف بس.
+   قبل كده الرئيسية كانت بتكتب «سورة 1» بدل «سورة الفاتحة». */
+setTimeout(function(){ try{ if(!surahList) loadSurahList(); }catch(e){} }, 0);
 
 /* ===== التفسير الميسر (المصدر: Quran.com — معرّف 16) ===== */
 (function tafsir(){
