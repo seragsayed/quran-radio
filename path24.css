@@ -1,0 +1,86 @@
+/* ============================================================================
+   path24.css — المسار ٢٤ (شارة الأيام المتتالية · ختمة جماعية · مناسبات)
+   كل الألوان من متغيّرات styles.css الموجودة (--gold / --text / --line …)،
+   فبتتقلب لوحدها مع الوضع الفاتح (teal) والليلي (navy).
+   ============================================================================ */
+
+/* ---------- حقول الإدخال (زي .srow2 select بالظبط) ---------- */
+.q24-in{
+  background:var(--fieldbg);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;font-size:12.5px;padding:8px 10px;max-width:58%;width:58%;
+  font-family:inherit;text-align:start
+}
+.q24-in:focus{outline:none;border-color:var(--gold)}
+.q24-in::placeholder{color:var(--muted2)}
+
+/* ============================ ١) تحدي ٣٠ يوم ============================ */
+.q24-chal{margin-top:14px;padding-top:13px;border-top:1px solid var(--line2)}
+.q24-chal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.q24-chal-t{font-size:12.5px;font-weight:600;color:var(--gold-soft)}
+.q24-chal-b{
+  font-size:10.5px;color:var(--muted);background:var(--accentsoft);
+  border:1px solid var(--line2);border-radius:99px;padding:3px 9px;
+  font-variant-numeric:tabular-nums
+}
+.q24-chal-b.win{color:var(--gold-soft);border-color:var(--gold);background:var(--accentsoft2)}
+.q24-ms{display:flex;gap:6px;margin-top:10px}
+.q24-ms span{
+  flex:1;text-align:center;font-size:10.5px;padding:6px 0;border-radius:10px;
+  border:1px solid var(--line2);color:var(--muted2);background:var(--fieldbg);
+  font-variant-numeric:tabular-nums
+}
+.q24-ms span.on{color:var(--gold-soft);border-color:var(--gold);background:var(--accentsoft)}
+.q24-chal-f{font-size:11px;color:var(--muted);line-height:1.85;margin-top:10px}
+
+/* ============================ ٢) الختمة الجماعية ============================ */
+.q24-note{font-size:12px;color:var(--muted);line-height:1.9;margin-bottom:4px}
+.q24-bar{height:8px;border-radius:99px;background:var(--line2);overflow:hidden;margin:2px 0 4px}
+.q24-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .3s}
+.q24-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:8px}
+.q24-big{font-size:22px;font-weight:700;color:var(--gold-soft);font-variant-numeric:tabular-nums}
+.q24-big small{font-size:11.5px;font-weight:400;color:var(--muted2);margin-inline-start:3px}
+.q24-sub{font-size:11px;color:var(--muted)}
+
+.q24-juz{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.q24-jz{
+  position:relative;aspect-ratio:1;border-radius:12px;border:1px solid var(--line2);
+  background:var(--fieldbg);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;padding:2px;cursor:pointer;overflow:hidden;
+  transition:transform .12s
+}
+.q24-jz:active{transform:scale(.96)}
+.q24-jz b{font-size:13.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.q24-jz small{
+  font-size:8.5px;color:var(--muted2);max-width:100%;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;padding:0 2px
+}
+.q24-jz.taken{border-color:var(--line);background:var(--accentsoft)}
+.q24-jz.taken b{color:var(--gold-soft)}
+.q24-jz.taken small{color:var(--muted)}
+.q24-jz.done{background:var(--accentsoft2);border-color:var(--gold)}
+.q24-jz.done b{color:var(--gold-soft)}
+.q24-jz.done small{color:var(--gold-soft)}
+.q24-jz.mine{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.q24-jz .ok{position:absolute;top:3px;inset-inline-end:4px;font-size:9px;line-height:1;color:var(--gold)}
+.q24-mem{margin-top:12px}
+.q24-mem-r{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11.5px;color:var(--text);padding:7px 0;border-bottom:1px solid var(--line2)
+}
+.q24-mem-r:last-child{border-bottom:0}
+.q24-mem-r em{font-style:normal;color:var(--muted2);font-variant-numeric:tabular-nums}
+.q24-acts{display:flex;flex-direction:column;gap:0}
+.q24-imp{margin-top:8px;display:flex;gap:8px;align-items:center}
+.q24-imp .q24-in{max-width:none;width:100%;flex:1;min-width:0}
+.q24-imp .btn{margin-top:0;width:auto;padding:10px 14px;flex:0 0 auto}
+
+/* ---------- مناسبات (جوه كارت التقويم الهجري في prayer-extra.js) ---------- */
+.px-ev-g{font-size:10px;color:var(--muted2);margin-top:5px;font-variant-numeric:tabular-nums}
+.px-ev-src{font-size:10px;color:var(--muted2);margin-top:9px;padding-top:8px;border-top:1px solid var(--line2)}
+
+.q24-chal-go{
+  margin-top:9px;width:100%;padding:9px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--line);background:var(--fieldbg);color:var(--gold-soft);
+  font-size:11.5px;font-family:inherit
+}
+.q24-chal-go:active{transform:scale(.99)}

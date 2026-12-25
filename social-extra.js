@@ -980,6 +980,24 @@
      ٢٩ — أدعية مختارة
      ================================================================ */
   var DUA_CACHE = {};
+
+  /* أدعية نبوية من حصن المسلم — النصوص بتيجي من duas-data.js (مولّدة من
+     hisnmuslim.com، مفيش حرف مكتوب بإيد). بتتضاف لنفس القسم، مش قسم تاني. */
+  var DUA_EXTRA_DONE = false;
+  function addHisnDuas() {
+    var D = window.Q24_DUAS;
+    if (DUA_EXTRA_DONE || !D || !D.groups) return;
+    DUA_EXTRA_DONE = true;
+    D.groups.forEach(function (g, i) {
+      if (!g || !g.items || !g.items.length) return;
+      DUA_CATS.push({
+        id: "hisn" + i,
+        name: g.g,
+        items: g.items.map(function (it) { return { t: it.t, s: it.s }; })
+      });
+    });
+  }
+
   function buildDuasView() {
     var v = mk("div", "view"); v.id = "view-duas";
     var head = mk("div", "vhead");
@@ -987,7 +1005,7 @@
     v.appendChild(head);
 
     var hero = mk("div", "s-hero");
-    hero.innerHTML = '<h2>أدعية مصنّفة</h2><p>كل دعاء هنا مصدره مكتوب تحته: إما آية من المصحف بنصها الكامل، أو ذكر من أذكار التطبيق. مفيش نص مكتوب بالتقريب.</p>';
+    hero.innerHTML = '<h2>أدعية مصنّفة</h2><p>كل دعاء هنا مصدره مكتوب تحته: آية من المصحف بنصها الكامل، أو ذكر من أذكار التطبيق، أو دعاء نبوي من حصن المسلم. مفيش نص مكتوب بالتقريب.</p>';
     v.appendChild(hero);
 
     var chips = mk("div", "s-chips"); chips.id = "sDuaChips";
@@ -997,6 +1015,7 @@
 
     document.querySelector(".wrap").appendChild(v);
 
+    addHisnDuas();
     var curCat = DUA_CATS[0].id;
     function render() {
       chips.innerHTML = "";
@@ -1038,6 +1057,17 @@
               try { navigator.clipboard.writeText(ad.t); toast("اتنستخ"); } catch (e) { }
             });
           } else { txt.textContent = "—"; }
+          return;
+        }
+        if (it.t) {
+          txt.textContent = it.t;
+          src.textContent = it.s || "";
+          bCopy.addEventListener("click", function () {
+            try {
+              navigator.clipboard.writeText(it.t + (it.s ? "\n— " + it.s : ""));
+              toast("اتنستخ");
+            } catch (e) { }
+          });
           return;
         }
         var key = Array.isArray(it.k) ? it.k.join(",") : it.k;

@@ -1,5 +1,5 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v127";
+const CACHE = "quran-radio-v128";
 const SHELL = [
   "./",
   "./index.html",
@@ -41,6 +41,9 @@ const SHELL = [
   "./mushaf-extra.css",
   "./settings-extra.js",
   "./home-extra.js",
+  "./duas-data.js",
+  "./path24.js",
+  "./path24.css",
 ];
 
 self.addEventListener("install", (e) => {

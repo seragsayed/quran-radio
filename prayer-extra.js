@@ -12,7 +12,7 @@ var PRAYERS = [
   {key:"Isha",    name:"العشاء"}
 ];
 
-var AR = "٠١٢٣٤٥٦٧٨٩";
+var AR = "٠١٢٣٤٥٦٧٨٩";   /* مش مستخدم: أرقام الواجهة كلها لاتينية */
 function toAr(v){ return String(v).replace(/[0-9]/g, function(c){ return AR[Number(c)]; }); }
 function pad(n){ return (n < 10 ? "0" : "") + n; }
 function $(id){ return document.getElementById(id); }
@@ -171,7 +171,7 @@ function arClock(hhmm){
   var h = Number(p[0]), m = p[1];
   var half = h < 12 ? "ص" : "م";
   var h12 = h % 12; if(h12 === 0) h12 = 12;
-  return toAr(h12) + ":" + toAr(m) + " " + half;
+  return h12 + ":" + m + " " + half;
 }
 
 /* ---------------- التقويم الهجري ---------------- */
@@ -236,6 +236,7 @@ function startFor(year, month){
 
 var EVENTS = [
   {m:1,  d:1,  name:"رأس السنة الهجرية"},
+  {m:1,  d:10, name:"عاشوراء"},
   {m:3,  d:12, name:"المولد النبوي"},
   {m:9,  d:1,  name:"شهر رمضان"},
   {m:10, d:1,  name:"عيد الفطر"},
@@ -269,11 +270,11 @@ function renderCal(){
   var idx = Math.max(0, Math.min(arr.length - 1, baseIdx + calOff));
   var start = arr[idx], h = hparts(start), len = monthLen(start);
 
-  var title = HM[h.month - 1] + " " + toAr(h.year) + " هـ";
+  var title = HM[h.month - 1] + " " + h.year + " هـ";
   var tEl = $("pxCalTitle"); if(tEl) tEl.textContent = title;
   var to = $("pxHijriToday");
   var nowH = hparts(new Date());
-  if(to) to.textContent = toAr(nowH.day) + " " + HM[nowH.month - 1] + " " + toAr(nowH.year) + " هـ";
+  if(to) to.textContent = nowH.day + " " + HM[nowH.month - 1] + " " + nowH.year + " هـ";
 
   var grid = $("pxCalGrid");
   if(!grid) return;
@@ -293,7 +294,7 @@ function renderCal(){
     var g = addD(start, d - 1);
     var isToday = dayKey(g) === todayK;
     html += '<div class="px-cal-c' + (isToday ? " today" : "") + (evDays[d] ? " ev" : "") + '">' +
-      '<span>' + toAr(d) + "</span>" + (evDays[d] ? '<i></i>' : "") + "</div>";
+      '<span>' + d + "</span>" + (evDays[d] ? '<i></i>' : "") + "</div>";
   }
   grid.innerHTML = html;
 
@@ -304,19 +305,23 @@ function renderCal(){
   renderEvents(ahead);
 }
 
+var GM = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function gDate(d){ return d.getDate() + " " + GM[d.getMonth()] + " " + d.getFullYear(); }
+
 function renderEvents(ahead){
   var host = $("pxEvList");
   if(!host) return;
   ahead = ahead || eventsAhead();
   if(!ahead.length){ host.innerHTML = '<div class="px-ev-empty">—</div>'; return; }
   var html = "";
-  for(var i = 0; i < Math.min(4, ahead.length); i++){
+  for(var i = 0; i < Math.min(5, ahead.length); i++){
     var ev = ahead[i];
-    var when = ev.days === 0 ? "النهاردة" : (ev.days === 1 ? "بكرة" : "باقي " + toAr(ev.days) + " يوم");
-    var date = toAr(ev.hd) + " " + HM[ev.hm - 1];
+    var when = ev.days === 0 ? "النهاردة" : (ev.days === 1 ? "بكرة" : "باقي " + ev.days + " يوم");
+    var date = ev.hd + " " + HM[ev.hm - 1] + " " + ev.hy + " هـ";
     html += '<div class="px-ev' + (ev.days <= 3 ? " near" : "") + '">' +
       '<div class="px-ev-n">' + ev.name + '</div>' +
-      '<div class="px-ev-m"><span>' + date + "</span><b>" + when + "</b></div></div>";
+      '<div class="px-ev-m"><span>' + date + "</span><b>" + when + "</b></div>" +
+      '<div class="px-ev-g">' + gDate(ev.at) + "</div></div>";
   }
   host.innerHTML = html;
 
@@ -329,7 +334,7 @@ function renderEvents(ahead){
     if(seen !== tag){
       try{ localStorage.setItem("qr_x_ev_ann", tag); }catch(e){}
       var body = near.days === 0 ? ("النهاردة " + near.name) :
-        ("باقي " + near.days + " يوم على " + near.name + " — " + toAr(near.hd) + " " + HM[near.hm - 1]);
+        ("باقي " + near.days + " يوم على " + near.name + " — " + near.hd + " " + HM[near.hm - 1]);
       toast(body);
       notify("مناسبة قريبة", body);
     }
@@ -352,7 +357,8 @@ function buildCalendar(){
     '</div>' +
     '<div class="px-cal-grid" id="pxCalGrid"></div>' +
     '<div class="px-ev-h">المناسبات الإسلامية</div>' +
-    '<div id="pxEvList"></div>';
+    '<div id="pxEvList"></div>' +
+    '<div class="px-ev-src">التواريخ محسوبة على تقويم أم القرى.</div>';
   card.parentNode.insertBefore(box, card.nextSibling);
 
   var more = document.querySelector("#view-more .morelist");
