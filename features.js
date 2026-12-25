@@ -895,3 +895,19 @@
   renderMemoCard();
   renderMemoStat();
 })();
+
+/* «تفسير» و«نصي» ينتقلوا لصف أدوات الصفحة — الشريط السفلي يفضل ٤ زراير بس */
+(function movePageTools(){
+  var tries = 0;
+  var iv = setInterval(function(){
+    var fabs = document.getElementById('fFabs');
+    var taf = document.getElementById('qTaf');
+    var tp = document.getElementById('vfTpBtn');
+    if(fabs && (taf || tp)){
+      if(taf && taf.parentElement !== fabs){ taf.classList.add('f-fab'); fabs.appendChild(taf); }
+      if(tp && tp.parentElement !== fabs){ tp.classList.add('f-fab'); fabs.appendChild(tp); }
+      if((taf && taf.parentElement === fabs) && (tp && tp.parentElement === fabs)) clearInterval(iv);
+    }
+    if(++tries > 40) clearInterval(iv);
+  }, 250);
+})();

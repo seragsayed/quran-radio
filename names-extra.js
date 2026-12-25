@@ -186,7 +186,7 @@ function build(){
     '<div class="v2-phead">' +
       '<button class="v2-back" id="pxNamesBack" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
       '<b>أسماء الله الحسنى</b>' +
-      '<span class="v2-cnt">٩٩</span>' +
+      '<span class="v2-cnt">99</span>' +
     '</div>' +
     '<div class="px-nsearch" id="pxNSearch">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.4 20.4"/></svg>' +
@@ -217,7 +217,7 @@ function build(){
     var t = el("button", "v2-t");
     t.id = "pxNamesTile";
     t.setAttribute("aria-label", "أسماء الله الحسنى");
-    t.innerHTML = '<span class="ic i6"><span class="px99">٩٩</span></span>' +
+    t.innerHTML = '<span class="ic i6"><span class="px99">99</span></span>' +
       '<span class="v2-lb">الأسماء الحسنى</span>';
     t.addEventListener("click", function(){ activate("view-names"); });
     tiles.appendChild(t);
