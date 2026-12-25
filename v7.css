@@ -155,7 +155,8 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
   background-size:100% 100%;background-repeat:no-repeat;
 }
 /* ===== v70: ترتيب السطر من اليمين لليسار، توسيط كل سطر، بسملة في سطر مستقل ===== */
-.mlines.qcf .qrun{unicode-bidi:bidi-override}
+.mpage.mlines.qcf .mline{direction:ltr;unicode-bidi:isolate}
+.mlines.qcf .qrun{unicode-bidi:normal;direction:ltr}
 .mlines.qcf .mline,
 .mlines.qcf .mline.hdr,
 .mlines.qcf .mline.end,

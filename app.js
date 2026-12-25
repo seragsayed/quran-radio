@@ -1239,7 +1239,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "70";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "71";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2302,7 +2302,8 @@ function paintQcf(d, n){
       return;
     }
     var runFont = null, buf = "";
-    ln.words.forEach(function(w){
+    /* v71: نطلع الكلمات بالعكس — أول كلمة في النص تبقى أقصى اليمين، وكل جليف بيتسلسل من الشمال لليمين */
+    ln.words.slice().reverse().forEach(function(w){
       if(w.type === "end"){
         if(buf){ html += '<span class="qrun" style="font-family:\'' + runFont + '\'">' + buf + "</span>"; buf = ""; }
         html += '<span class="num qcfnum" style="font-family:\'' + w.font + '\'">' + w.char + "</span>";
