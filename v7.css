@@ -103,7 +103,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 .mpage.mlines.qcf{padding:38px 30px 28px}
 .mlines.qcf .mline.hdr{padding-top:3px;padding-bottom:1px}
 .mlines.qcf .qrun{white-space:nowrap}
-.mlines.qcf .qcfnum{font-size:1em;vertical-align:baseline;width:auto;height:auto;margin:0 .06em;display:inline}
+.mlines.qcf .qcfnum{font-size:1.16em;vertical-align:-.14em;width:auto;height:auto;margin:0 .05em;display:inline;color:#0b3f42;-webkit-text-fill-color:#0b3f42}
 
 /* ===== قارئ المصحف بعرض الشاشة كاملة + قيم قابلة للضبط ===== */
 :root{--mratio:1.62;--mpad-top:6px;--mpad-x:18px;--mpad-bot:26px;--mband-gap:0.40;--mband-fit:0.86}
@@ -127,8 +127,16 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
   box-shadow:inset 0 0 0 2px rgba(233,220,182,.6),inset 0 0 0 3px rgba(10,92,97,.6),0 1px 2px rgba(11,63,66,.16)}
 .mband2 .bend{width:16px;height:26px;display:block;line-height:0;position:relative;z-index:1}
 .mband2 .bend svg{display:block}
-#qtext .mpage .mband2 .bnm,.mband2 .bnm{position:relative;z-index:1;font-family:'Amiri Quran',serif;font-size:13px;color:#fbf7ee!important;-webkit-text-fill-color:#fbf7ee;
-  font-weight:400;letter-spacing:0;padding:1px 16px;border-radius:10px;
-  background:rgba(11,63,66,.92);border:1px solid rgba(233,220,182,.9);
-  box-shadow:inset 0 0 0 1.5px rgba(11,63,66,.95),inset 0 0 0 2.5px rgba(233,220,182,.5)}
-.mlines.qcf .mpageno,.mpageno{font-size:12px;color:#0a5c61;opacity:.75;text-align:center;padding-top:8px}
+#qtext .mpage .mband2 .bnm,.mband2 .bnm{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;
+  height:28px;min-width:66%;max-width:84%;padding:0 10px;border-radius:7px;background:#f8f1df;
+  border:1px solid #c2ad78;
+  box-shadow:inset 0 0 0 1px #f8f1df,inset 0 0 0 2px rgba(194,173,120,.75),0 1px 2px rgba(11,63,66,.18)}
+.mband2 .bnm .bw{display:block;line-height:1;color:#0b3f42;-webkit-text-fill-color:#0b3f42;font-size:21px;letter-spacing:0}
+.mband2 .bmed{width:22px;height:22px;display:block;line-height:0;position:relative;z-index:1}
+.mband2 .bmed svg{display:block}
+.mlines.qcf .mpageno,.mpageno{font-size:16px;font-weight:700;color:#0a5c61;opacity:1;text-align:center;padding-top:8px;font-family:'Cairo',sans-serif;letter-spacing:.5px}
+
+/* صفحة أقل من 15 سطر مطبوع: السطور متوسطة زي المطبوع */
+.mlines.qcf.sparse{align-content:center}
+.mlines.qcf.sparse .mline{text-align:center;text-align-last:center}
+.mlines.qcf:not(.sparse) .mline{text-align:right;text-align-last:right}

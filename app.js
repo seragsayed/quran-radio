@@ -1267,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "60";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "61";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2074,6 +2074,20 @@ function medallionSVG(variant, size){
   return '<svg class="rosette" viewBox="0 0 40 40" width="'+s+'" height="'+s+'" aria-hidden="true">'+shape+'</svg>';
 }
 /* ===== زخرفة شريط السورة: أرضية وردات + بانل طرف + كارتوش الاسم ===== */
+function floralMedallionSVG(){
+  var petals = "", i;
+  for(i=0;i<8;i++){
+    var ang = i * Math.PI / 4;
+    petals += '<ellipse cx="' + (13 + 6.2*Math.cos(ang)).toFixed(2) + '" cy="' + (13 + 6.2*Math.sin(ang)).toFixed(2)
+            + '" rx="3.1" ry="2.1" transform="rotate(' + Math.round(i*45) + ' ' + (13 + 6.2*Math.cos(ang)).toFixed(2) + ' ' + (13 + 6.2*Math.sin(ang)).toFixed(2) + ')" fill="#f7ead0" stroke="#c2ad78" stroke-width="0.7"/>';
+  }
+  return '<svg viewBox="0 0 26 26" width="22" height="22" aria-hidden="true">'
+    + '<circle cx="13" cy="13" r="12.2" fill="rgba(255,255,255,.10)" stroke="#e9dcb6" stroke-width="1"/>'
+    + petals
+    + '<circle cx="13" cy="13" r="3.4" fill="#f7ead0" stroke="#c2ad78" stroke-width="0.7"/>'
+    + '<circle cx="13" cy="13" r="1.3" fill="#c2ad78"/>'
+    + '</svg>';
+}
 function floralTile(){
   var s = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">'
     + '<g fill="none" stroke="#f6ecd8" stroke-width="1.05">'
@@ -2256,6 +2270,10 @@ function qcfFontFace(name){
   st.textContent = '@font-face{font-family:"' + name + '";src:url("fonts/qcf/' + file + '") format("woff2");font-display:block;}';
   document.head.appendChild(st);
 }
+var JUZ_WORDS = ["", "الأَوَّلُ","الثَّانِي","الثَّالِثُ","الرَّابِعُ","الخَامِسُ","السَّادِسُ","السَّابِعُ","الثَّامِنُ","التَّاسِعُ","العَاشِرُ",
+  "الحَادِي عَشَرَ","الثَّانِي عَشَرَ","الثَّالِثَ عَشَرَ","الرَّابِعَ عَشَرَ","الخَامِسَ عَشَرَ","السَّادِسَ عَشَرَ","السَّابِعَ عَشَرَ","الثَّامِنَ عَشَرَ","التَّاسِعَ عَشَرَ","العِشْرُونَ",
+  "الحَادِي وَالعِشْرُونَ","الثَّانِي وَالعِشْرُونَ","الثَّالِثُ وَالعِشْرُونَ","الرَّابِعُ وَالعِشْرُونَ","الخَامِسُ وَالعِشْرُونَ","السَّادِسُ وَالعِشْرُونَ","السَّابِعُ وَالعِشْرُونَ","الثَّامِنُ وَالعِشْرُونَ","التَّاسِعُ وَالعِشْرُونَ","الثَّلَاثُونَ"];
+function juzLabel(j){ return "اَلْجُزْءُ " + (JUZ_WORDS[j] || arNum(j)); }
 var PAGEJUZ = null;                                  /* رقم الجزء لكل صفحة، محسوب مقدمًا من quran/pages.json + juz.json */
 function loadPageJuz(n, cb){
   var key = String(n);
@@ -2302,10 +2320,12 @@ function paintQcf(d, n){
   var sm = surahMeta(sNo) || {name: ""};
 
   var jzKnown = PAGEJUZ ? (PAGEJUZ[String(pno)] || 1) : 0;
-  var html = '<div class="mhead"><span class="mjuz">' + (jzKnown ? "الجزء " + arNum(jzKnown) : "") + '</span>'
+  var html = '<div class="mhead"><span class="mjuz">' + (jzKnown ? juzLabel(jzKnown) : "") + '</span>'
            + '<span class="msep"></span>'
            + '<span class="msname">' + escHtml(sm.name || "") + '</span></div>';
-  html += '<div class="mpage mlines qcf" data-noframe="1" data-nlines="' + lines.length + '" style="grid-template-rows:repeat(15,var(--mpitch,34px))">';
+  var sparse = lines.length < 15;                    /* صفحة أقل من 15 سطر مطبوع = سطورها متوسطة زي المطبوع */
+  var gridRows = sparse ? lines.length : 15;          /* الصفحة الناقصة: كتلة السطور بتتوسّط رأسيًا */
+  html += '<div class="mpage mlines qcf' + (sparse ? " sparse" : "") + '" data-noframe="1" data-nlines="' + lines.length + '" style="grid-template-rows:repeat(' + gridRows + ',var(--mpitch,34px))">';
   lines.forEach(function(ln){
     var isLast = ln.line === lines.length;
     var isBand = ln.words.length === 1 && ln.words[0].type === "surah_header";
@@ -2314,10 +2334,11 @@ function paintQcf(d, n){
     if(isBand){
       var bNo = ln.words[0].sura || sNo;
       var bm = surahMeta(bNo) || sm;
+      var bw = ln.words[0];
       html += '<span class="mband2" style="background-image:' + floralTile() + '">'
-            + '<i class="bend">' + endPanelSVG() + '</i>'
-            + '<b class="bnm">سورة ' + escHtml(bm.name || "") + '</b>'
-            + '<i class="bend">' + endPanelSVG() + '</i></span></div>';
+            + '<i class="bmed">' + floralMedallionSVG() + '</i>'
+            + '<b class="bnm"><span class="bw" style="font-family:\'' + (bw.font || "QCF4_QBSML") + '\'">' + escHtml(bw.char || "") + '</span></b>'
+            + '<i class="bmed">' + floralMedallionSVG() + '</i></span></div>';
       return;
     }
     var runFont = null, buf = "";
@@ -2345,7 +2366,7 @@ function paintQcf(d, n){
   var subEl = $("readerSub");
   if(subEl) subEl.textContent = "صفحة " + arNum(pno) + (cnt ? " · " + arNum(cnt) + " آية" : "");
   pageNo = pno; S.quran.page = pno; save();          /* الحالة تتكتب من الصفحة المرسومة */
-  loadPageJuz(pno, function(j){ var el = host.querySelector(".mjuz"); if(el) el.textContent = "الجزء " + arNum(j); });
+  loadPageJuz(pno, function(j){ var el = host.querySelector(".mjuz"); if(el) el.textContent = juzLabel(j); });
   sizePage(host);
   var waits = usedNames.map(function(fn){
     try { return document.fonts.load('16px "' + fn + '"', '\u0627'); } catch(e){ return Promise.resolve(); }
