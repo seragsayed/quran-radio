@@ -175,6 +175,8 @@ function showView(name, navKey){
     mini.classList.toggle("show", on);
   }
   markView(name);
+  if(name === "quran") ensureSurahList();
+  if(name === "adhkar") ensureAdhkar();
 }
 $$(".nav button").forEach(function(b){
   b.addEventListener("click", function(){ showView(b.getAttribute("data-view"), b.getAttribute("data-nav")); });
@@ -708,6 +710,12 @@ function setQuranFont(){
   $("fontVal").textContent = toAr(S.quran.fontSize||21)+"px";
 }
 
+var surahListAsked = false;
+function ensureSurahList(){
+  if(surahListAsked) return;
+  surahListAsked = true;
+  loadSurahList();
+}
 function loadSurahList(){
   if(!surahList && $("surahList")) $("surahList").innerHTML = skelRows(8);
   /* أسماء السور من quran/surahs.json (بدون تشكيل)
@@ -721,7 +729,11 @@ function loadSurahList(){
     try{ localStorage.setItem("qr_surah_list_v2", JSON.stringify(j)); }catch(e){}
     renderSurahList();
     renderSurahPicker();
-  }).catch(function(){ if(!surahList) $("surahList").innerHTML = '<div class="empty">تعذّر تحميل قائمة السور.<br>تأكد من الإنترنت وحاول تاني.</div>'; });
+    renderHomeShelves();
+  }).catch(function(){
+    surahListAsked = false;
+    if(!surahList && $("surahList")) $("surahList").innerHTML = '<div class="empty">تعذّر تحميل قائمة السور.<br>تأكد من الإنترنت وحاول تاني.</div>';
+  });
 }
 /* ================= فهرس المصحف: سورة / جزء ================= */
 var qSeg = "surah", juzList = null;
@@ -1027,32 +1039,58 @@ function adhkarToday(){
   if(!S.adhkar.evening) S.adhkar.evening = {};
   return S.adhkar;
 }
+var adhCache = [], adhCounts = {}, adhAt = 0, ADH_CHUNK = 8;
+function adhProgress(){
+  var st = adhkarToday(), list = ADHKAR[adhPeriod], counts = st[adhPeriod] || {};
+  var done = 0;
+  list.forEach(function(it){ if((counts[it.id]||0) >= it.n) done++; });
+  var pEl = $("adhkarProgress"), bEl = $("adhkarBar");
+  if(pEl) pEl.textContent = toAr(done)+" من "+toAr(list.length);
+  if(bEl) bEl.style.width = Math.round(done/list.length*100)+"%";
+}
+function adhCard(item, counts){
+  var c = counts[item.id] || 0;
+  var card = document.createElement("div");
+  card.className = "dhikr" + (c >= item.n ? " done":"");
+  card.setAttribute("data-dh", item.id);
+  card.innerHTML = '<p>'+item.t+'</p><div class="dfoot"><div class="cnt">'+
+    (c >= item.n ? "تم ✓" : toAr(c)+" من "+toAr(item.n))+'</div><button class="tap">'+
+    (c >= item.n ? "تم" : "اذكر")+'</button></div>';
+  card.querySelector(".tap").addEventListener("click", function(){
+    var st2 = adhkarToday();
+    var cc = (st2[adhPeriod][item.id] || 0) + 1;
+    if(cc > item.n) cc = item.n;
+    st2[adhPeriod][item.id] = cc; save();
+    card.classList.toggle("done", cc >= item.n);
+    card.querySelector(".cnt").textContent = cc >= item.n ? "تم ✓" : toAr(cc)+" من "+toAr(item.n);
+    card.querySelector(".tap").textContent = cc >= item.n ? "تم" : "اذكر";
+    adhProgress();
+    if(cc >= item.n) toast("تم ✓");
+  });
+  return card;
+}
+function adhMore(){
+  var host = $("adhkarList");
+  if(!host || adhAt >= adhCache.length) return;
+  var end = Math.min(adhAt + ADH_CHUNK, adhCache.length);
+  var frag = document.createDocumentFragment();
+  for(var i=adhAt;i<end;i++) frag.appendChild(adhCard(adhCache[i], adhCounts));
+  host.appendChild(frag);
+  adhAt = end;
+  if(adhAt < adhCache.length) setTimeout(adhMore, 0);
+}
 function renderAdhkar(){
   var st = adhkarToday();
-  var list = ADHKAR[adhPeriod], counts = st[adhPeriod] || {};
+  var list = ADHKAR[adhPeriod];
   var host = $("adhkarList");
+  if(!host) return;
+  adhCache = list; adhCounts = st[adhPeriod] || {}; adhAt = 0;
   host.innerHTML = "";
-  var done = 0;
-  list.forEach(function(item){
-    var c = counts[item.id] || 0;
-    if(c >= item.n) done++;
-    var card = document.createElement("div");
-    card.className = "dhikr" + (c >= item.n ? " done":"");
-    card.innerHTML = '<p>'+item.t+'</p><div class="dfoot"><div class="cnt">'+
-      (c >= item.n ? "تم ✓" : toAr(c)+" من "+toAr(item.n))+'</div><button class="tap">'+
-      (c >= item.n ? "تم" : "اذكر")+'</button></div>';
-    card.querySelector(".tap").addEventListener("click", function(){
-      var st2 = adhkarToday();
-      var cc = (st2[adhPeriod][item.id] || 0) + 1;
-      if(cc > item.n) cc = item.n;
-      st2[adhPeriod][item.id] = cc; save(); renderAdhkar();
-      if(cc >= item.n) toast("تم ✓");
-    });
-    host.appendChild(card);
-  });
-  $("adhkarProgress").textContent = toAr(done)+" من "+toAr(list.length);
-  $("adhkarBar").style.width = Math.round(done/list.length*100)+"%";
+  adhProgress();
+  adhMore();
 }
+var adhReady = false;
+function ensureAdhkar(){ if(adhReady) return; adhReady = true; renderAdhkar(); }
 $$(".seg button").forEach(function(b){
   b.addEventListener("click", function(){
     adhPeriod = b.getAttribute("data-period");
@@ -1062,7 +1100,7 @@ $$(".seg button").forEach(function(b){
 });
 $("adhkarReset").addEventListener("click", function(){
   adhkarToday()[adhPeriod] = {};
-  save(); renderAdhkar(); toast("تم تصفير عدّاد "+ (adhPeriod==="morning"?"الصباح":"المساء"));
+  save(); adhReady = true; renderAdhkar(); toast("تم تصفير عدّاد "+ (adhPeriod==="morning"?"الصباح":"المساء"));
 });
 
 /* ---------------- qibla ---------------- */
@@ -1235,9 +1273,7 @@ renderStations();
 setRadioState("idle","اضغط للتشغيل");
 loadPrayer();
 wirdRender();
-loadSurahList();
 renderResume();
-renderAdhkar();
 renderSettings();
 renderQibla();
 setQuranFont();
@@ -1384,7 +1420,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "86";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "87";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
