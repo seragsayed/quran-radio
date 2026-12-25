@@ -382,7 +382,7 @@ function renderPlayerMode(){
       $("totalTime").textContent = fmtTime(audio.duration);
     } else {
       $("scrub").max = 100; $("scrub").value = 0;
-      $("elapsed").textContent = "٠:٠٠"; $("totalTime").textContent = "٠:٠٠";
+      $("elapsed").textContent = "0:00"; $("totalTime").textContent = "0:00";
     }
   }
 }
@@ -708,7 +708,7 @@ function reciter(){
 }
 function setQuranFont(){
   $("qtext").style.setProperty("--qsize", (S.quran.fontSize||21)+"px");
-  $("fontVal").textContent = toAr(S.quran.fontSize||21)+"px";
+  $("fontVal").textContent = (S.quran.fontSize||21)+"px";
 }
 
 var surahListAsked = false;
@@ -1053,7 +1053,7 @@ function adhProgress(){
   var done = 0;
   list.forEach(function(it){ if((counts[it.id]||0) >= it.n) done++; });
   var pEl = $("adhkarProgress"), bEl = $("adhkarBar");
-  if(pEl) pEl.textContent = toAr(done)+" من "+toAr(list.length);
+  if(pEl) pEl.textContent = done+" من "+list.length;
   if(bEl) bEl.style.width = Math.round(done/list.length*100)+"%";
 }
 function adhCard(item, counts){
@@ -1062,7 +1062,7 @@ function adhCard(item, counts){
   card.className = "dhikr" + (c >= item.n ? " done":"");
   card.setAttribute("data-dh", item.id);
   card.innerHTML = '<p>'+item.t+'</p><div class="dfoot"><div class="cnt">'+
-    (c >= item.n ? "تم ✓" : toAr(c)+" من "+toAr(item.n))+'</div><button class="tap">'+
+    (c >= item.n ? "تم ✓" : c+" من "+item.n)+'</div><button class="tap">'+
     (c >= item.n ? "تم" : "اذكر")+'</button></div>';
   card.querySelector(".tap").addEventListener("click", function(){
     var st2 = adhkarToday();
@@ -1070,7 +1070,7 @@ function adhCard(item, counts){
     if(cc > item.n) cc = item.n;
     st2[adhPeriod][item.id] = cc; save();
     card.classList.toggle("done", cc >= item.n);
-    card.querySelector(".cnt").textContent = cc >= item.n ? "تم ✓" : toAr(cc)+" من "+toAr(item.n);
+    card.querySelector(".cnt").textContent = cc >= item.n ? "تم ✓" : cc+" من "+item.n;
     card.querySelector(".tap").textContent = cc >= item.n ? "تم" : "اذكر";
     adhProgress();
     if(cc >= item.n) toast("تم ✓");
@@ -1303,7 +1303,7 @@ $("minBefore").addEventListener("change", function(e){
 });
 $("fontRange").addEventListener("input", function(e){
   S.quran.fontSize = Number(e.target.value); save(); setQuranFont();
-  $("fontVal").textContent = toAr(S.quran.fontSize)+"px";
+  $("fontVal").textContent = S.quran.fontSize+"px";
 });
 $("notifyBtn").addEventListener("click", requestNotify);
 $("clearPosBtn").addEventListener("click", function(){
@@ -1473,7 +1473,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "97";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "98";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2195,7 +2195,7 @@ function stHeroRender(){
     '<div class="t"><div class="k"><b>جديد</b><span>' + epLine + '</span></div><h2>' + (s.name || '') + '</h2>' +
     '<i id="storyState">اضغط تسمع القصة</i></div></div>' + chips +
     '<div class="stbar"><div class="stfill" id="storyFill"></div></div>' +
-    '<div class="strow2"><span id="storyCur">٠:٠٠</span>' +
+    '<div class="strow2"><span id="storyCur">0:00</span>' +
       '<button class="stbtn" id="storyBack">'+IC_CCW+' ١٠ ث</button>' +
       '<button class="stbtn" id="storyTxt">النص</button>' +
       '<button class="stbtn" id="storyFwd">١٠ ث '+IC_CW+'</button>' +
