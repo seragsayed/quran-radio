@@ -1473,7 +1473,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "96";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "97";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1900,6 +1900,48 @@ function plPause(kind){
   PL.userPause = kind;
   try{ el.pause(); }catch(e){ PL.userPause = null; }
 }
+/* ===== الرجوع للتطبيق (النوتش/شاشة القفل): لو فيه صوت شغال، افتح شاشة مشغّله ===== */
+function plPlayingKind(){
+  try{
+    if(typeof stEl !== "undefined" && stEl && stEl.getAttribute("src") && !stEl.paused) return "story";
+    if(playIdx > -1 && qAudio && !qAudio.paused) return "quran";
+    if(audio && !audio.paused) return "radio";
+  }catch(e){}
+  return null;
+}
+var plNavLock = 0;
+function plShowPlaying(){
+  var k = plPlayingKind();
+  if(!k) return false;
+  var now = Date.now();
+  if(now - plNavLock < 900) return false;
+  plNavLock = now;
+  try{
+    if(k === "story"){
+      var act = document.querySelector(".view.active");
+      if(!act || act.id !== "view-stories") showView("stories");
+      return true;
+    }
+    if(k === "quran"){
+      var a2 = document.querySelector(".view.active");
+      if(!a2 || a2.id !== "view-quran") showView("quran");
+      if($("readerView") && playIdx > -1) $("readerView").style.display = "block";
+      return true;
+    }
+    if(k === "radio"){
+      var a3 = document.querySelector(".view.active");
+      if(!a3 || a3.id !== "view-radio") showView("radio");
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState === "visible") setTimeout(plShowPlaying, 80);
+});
+window.addEventListener("pageshow", function(){ setTimeout(plShowPlaying, 150); });
+window.addEventListener("focus", function(){ setTimeout(plShowPlaying, 150); });
+
 function plPaused(kind){
   if(PL.busy) return;
   if(PL.active !== kind) return;
