@@ -1473,7 +1473,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "94";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "95";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1728,6 +1728,8 @@ function msHandlers(){
       var eps = storyEpisodes(String(stCur || "").replace(/-\d+$/, ""));
       var ix = eps.indexOf(stCur);
       if(ix > -1 && ix < eps.length - 1){ openStory(eps[ix+1], true); return; }
+      /* مفيش حلقة بعدها (زي آدم): الزرار يبقى تقديم ١٥ ثانية — أحسن من زرار ميت */
+      var sa = storyAudio(); if(sa && isFinite(sa.duration)){ try{ sa.currentTime = Math.min(sa.duration, sa.currentTime + 15); }catch(e){} msPosition(); }
       return;
     }
     if(k === "quran"){ if(playIdx > -1 && playIdx < curAyahs.length - 1) playAyah(playIdx + 1); else surahStep(1); return; }
@@ -1739,22 +1741,36 @@ function msHandlers(){
       var eps = storyEpisodes(String(stCur || "").replace(/-\d+$/, ""));
       var ix = eps.indexOf(stCur);
       if(ix > 0){ openStory(eps[ix-1], true); return; }
-      var a0 = storyAudio(); if(a0) a0.currentTime = 0;
+      var a0 = storyAudio();
+      if(a0){ try{ a0.currentTime = Math.max(0, a0.currentTime - 15); }catch(e){} msPosition(); }
       return;
     }
     if(k === "quran"){ if(playIdx > 0) playAyah(playIdx - 1); else surahStep(-1); return; }
     if(isReciter()) surahStep(-1);
   });
 }
+var msPosOK = 0, msPosFail = 0, msLastPos = null;
 function msPosition(){
   if(!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState) return;
   var a = msAudio();
   if(!a) return;
+  var d = a.duration;
+  /* المدة لسه مش معروفة (Infinity/NaN قبل الميتاداتا): منبعتش قيم غلط — بس نعيد المحاولة
+     على loadedmetadata / durationchange / canplay، وإلا الشريط بيفضل فاضي */
+  if(!isFinite(d) || d <= 0) return;
+  var p = Math.min(Math.max(0, a.currentTime || 0), d);
   try{
-    if(a.duration && isFinite(a.duration) && a.duration > 0){
-      navigator.mediaSession.setPositionState({duration: a.duration, position: Math.min(a.currentTime, a.duration), playbackRate: a.playbackRate || 1});
-    }
-  }catch(e){}
+    navigator.mediaSession.setPositionState({duration: d, position: p, playbackRate: (a.playbackRate || 1)});
+    msPosOK++; msLastPos = {duration: d, position: p, rate: a.playbackRate || 1};
+  }catch(e){ msPosFail++; }
+}
+/* كل حدث ممكن يغيّر المدة أو الموضع — مربوط على المشغلات التلاتة */
+function msBind(a){
+  if(!a || a.__msBound) return;
+  a.__msBound = true;
+  ["loadedmetadata","durationchange","canplay","canplaythrough","seeked","seeking","play","playing","pause","timeupdate","ratechange","ended"].forEach(function(ev){
+    a.addEventListener(ev, function(){ msPosition(); }, {passive:true});
+  });
 }
 
 /* ================= v40 — الرئيسية الجديدة + صفحة القارئ + قصص الأنبياء ================= */
@@ -1850,7 +1866,9 @@ function storyAudio(){
     stEl.setAttribute("preload", "none");
     stEl.setAttribute("playsinline", "");
     document.body.appendChild(stEl);
-    stEl.addEventListener("play", function(){ stPaint(true); msSet("story"); msHandlers(); msState("playing"); });
+    msBind(stEl);
+    stEl.addEventListener("play", function(){ stPaint(true); msSet("story"); msHandlers(); msState("playing"); msPosition(); });
+    stEl.addEventListener("loadedmetadata", function(){ msPosition(); });
     stEl.addEventListener("pause", function(){ stPaint(false); if(!stEl.ended) msState("paused"); });
     stEl.addEventListener("timeupdate", function(){
       msPosition();
@@ -1885,6 +1903,38 @@ function stPlayable(){
   }
   return null;
 }
+/* ===== شريط تقدم القصة: ضغطة أو سحب بالإصبع ===== */
+function stSeekAt(clientX, barEl){
+  var a = storyAudio();
+  var d = a ? a.duration : NaN;
+  if(!barEl || !isFinite(d) || d <= 0) return;
+  var r = barEl.getBoundingClientRect();
+  if(!r.width) return;
+  var ratio = (r.right - clientX) / r.width;      /* الواجهة RTL: بداية الشريط على اليمين */
+  ratio = Math.max(0, Math.min(1, ratio));
+  try{ a.currentTime = ratio * d; }catch(e){ return; }
+  if($("storyFill")) $("storyFill").style.width = (ratio*100) + "%";
+  if($("storyCur")) $("storyCur").textContent = stClock(ratio*d);
+  msPosition();
+}
+(function storySeekWire(){
+  document.addEventListener("pointerdown", function(e){
+    var bar = e.target && e.target.closest ? e.target.closest(".stbar") : null;
+    if(!bar) return;
+    e.preventDefault();
+    stSeekAt(e.clientX, bar);
+    var move = function(ev){ stSeekAt(ev.clientX, bar); };
+    var up = function(){
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      document.removeEventListener("pointercancel", up);
+    };
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+    document.addEventListener("pointercancel", up);
+  }, {passive:false});
+})();
+
 function stLoadAudio(play){
   var s = stPlayable();
   if(!s) return null;
@@ -3586,4 +3636,4 @@ function skelPage(){
 renderStats();
 renderContinue();
 msHandlers();
-})();
+(function msBindAll(){ try{ msBind(qAudio); msBind(audio); }catch(e){} })();})();
