@@ -106,7 +106,7 @@ html[data-dark] .mbasm{color:var(--gold-soft)}
 .mlines.qcf .qcfnum{font-size:1.4em;vertical-align:-.2em;width:auto;height:auto;margin:0 .05em;display:inline;color:#0b3f42;-webkit-text-fill-color:#0b3f42}
 
 /* ===== قارئ المصحف بعرض الشاشة كاملة + قيم قابلة للضبط ===== */
-:root{--mratio:1.62;--mpad-top:6px;--mpad-x:18px;--mpad-bot:26px;--mband-gap:0.40;--mband-fit:0.62}
+:root{--mratio:1.89;--mpad-top:6px;--mpad-x:18px;--mpad-bot:26px;--mband-gap:0.40;--mband-fit:0.62}
 #view-quran.reading .viewhead,
 #view-quran.reading #surahListView{display:none!important}
 #view-quran.reading #readerView{padding-top:6px}
