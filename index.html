@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <script>try{var _t=JSON.parse(localStorage.getItem("qr_v2")||"null");if(_t&&_t.theme)document.documentElement.setAttribute("data-theme",_t.theme==="navy"?"navy":"teal");}catch(e){}</script>
-<link rel="stylesheet" href="./styles.css?v=45">
+<link rel="stylesheet" href="./styles.css?v=47">
 <link rel="stylesheet" href="./v2.css?v=1">
 <link rel="stylesheet" href="./v3.css?v=3">
 <link rel="stylesheet" href="./v4.css?v=4">
@@ -204,6 +204,13 @@
         </div>
         <div class="surahrow">
           <select id="surahPick" aria-label="اختر السورة"></select>
+        </div>
+        <div class="speedrow" id="speedRow" role="group" aria-label="سرعة التلاوة">
+          <span class="speedlbl">السرعة</span>
+          <button class="spchip" data-rate="0.75">٠٫٧٥×</button>
+          <button class="spchip sel" data-rate="1">١×</button>
+          <button class="spchip" data-rate="1.25">١٫٢٥×</button>
+          <button class="spchip" data-rate="1.5">١٫٥×</button>
         </div>
       </div>
       <div class="volrow">
@@ -444,6 +451,8 @@
     <svg id="miniPause" viewBox="0 0 24 24" style="display:none"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
   </button>
   <div class="mm"><b id="miniName">إذاعة القرآن الكريم</b><span id="miniState">متوقف</span></div>
+  <span class="minisleep" id="miniSleep" style="display:none"></span>
+  <button id="miniOpen" aria-label="افتح المشغل"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6-1.4-1.4L12.2 12 7.6 7.4z"/></svg></button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -459,6 +468,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=2"></script>
-<script src="./app.js?v=75"></script>
+<script src="./app.js?v=77"></script>
 </body>
 </html>

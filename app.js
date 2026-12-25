@@ -103,6 +103,7 @@ function defaults(){
     vol:80,
     sleepEnd:0,
     sleepMin:0,
+    rate:1,
     quran:{surah:1,ayah:0,reciter:"ar.alafasy",fontSize:21},
     reciterSurah:1,
     settings:{city:"benisuef",method:5,minutesBefore:10,notify:{Fajr:true,Dhuhr:true,Asr:false,Maghrib:true,Isha:false}},
@@ -116,7 +117,7 @@ function load(){
   try{ s = JSON.parse(localStorage.getItem(KEY) || "null"); }catch(e){}
   var d = defaults();
   if(!s || typeof s !== "object") return d;
-  ["station","favs","vol","quran","settings","wird","adhkar","notified","reciterSurah","theme","sleepEnd","sleepMin"].forEach(function(k){
+  ["station","favs","vol","quran","settings","wird","adhkar","notified","reciterSurah","theme","sleepEnd","sleepMin","rate"].forEach(function(k){
     if(s[k] === undefined) s[k] = d[k];
   });
   if(!s.quran) s.quran = d.quran;
@@ -218,6 +219,14 @@ function renderSleep(){
     var m = Number(c.getAttribute("data-min")) || 0;
     c.classList.toggle("sel", !!(S.sleepEnd && m > 0 && m === S.sleepMin));
   });
+  var mb = $("miniSleep");
+  if(mb){
+    if(rem > 0){
+      var m2 = Math.floor(rem/60000), s2 = Math.floor((rem%60000)/1000);
+      mb.textContent = toAr(m2) + ":" + (s2<10?"0":"") + toAr(s2);
+      mb.style.display = "inline-flex";
+    } else { mb.style.display = "none"; }
+  }
   var note = $("sleepNote");
   if(!note) return;
   if(rem > 0){
@@ -454,6 +463,7 @@ function toggleRadio(){
 
 $("playBtn").addEventListener("click", toggleRadio);
 $("miniBtn").addEventListener("click", toggleRadio);
+if($("miniOpen")) $("miniOpen").addEventListener("click", function(){ showView("radio"); });
 $("retryBtn").addEventListener("click", startRadio);
 audio.addEventListener("playing", function(){ clearTimeout(connectTimer); $("retryBtn").classList.remove("show"); setRadioState("playing"); });
 audio.addEventListener("waiting", function(){ if(radioState.want) setRadioState("loading", isReciter() ? "جارٍ تحميل التلاوة…" : "جارٍ التحميل…"); });
@@ -508,6 +518,20 @@ $("scrub").addEventListener("input", function(e){
   if(isFinite(audio.duration)) audio.currentTime = v;
   setScrubP();
   $("elapsed").textContent = fmtTime(v);
+});
+/* سرعة التلاوة */
+function applyRate(){
+  var r = Number(S.rate) || 1;
+  try{ audio.playbackRate = r; }catch(e){}
+  $$("#speedRow .spchip").forEach(function(c){
+    c.classList.toggle("sel", Math.abs((Number(c.getAttribute("data-rate"))||1) - r) < 0.01);
+  });
+}
+$$("#speedRow .spchip").forEach(function(c){
+  c.addEventListener("click", function(){
+    S.rate = Number(c.getAttribute("data-rate")) || 1; save(); applyRate();
+    toast("السرعة " + (S.rate === 1 ? "عادية" : toAr(String(S.rate).replace(".","٫")) + "×"));
+  });
 });
 $("skipBack").addEventListener("click", function(){
   if(!isReciter()) return;
@@ -1239,7 +1263,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "75";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "77";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;

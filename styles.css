@@ -596,3 +596,15 @@ input,select,textarea,button{touch-action:manipulation}
 .readerbar select,.qtext select,select{min-height:44px}
 input[type=range]{min-height:44px}
 .stsrc a{display:inline-block;min-height:44px;line-height:44px}
+
+/* ===== سرعة التلاوة + مؤقت النوم في المشغل المصغّر ===== */
+.speedrow{display:flex;align-items:center;gap:7px;padding:9px 0 2px;flex-wrap:wrap}
+.speedrow .speedlbl{font-size:11px;color:var(--muted);margin-inline-end:2px}
+.spchip{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);
+  border-radius:999px;padding:8px 12px;min-height:44px;font-size:11.5px;font-family:inherit;cursor:pointer}
+.spchip.sel{background:linear-gradient(160deg,#e8cd94,var(--gold));color:#0b1524;border-color:transparent;font-weight:700}
+.mini .minisleep{font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--gold-soft);
+  border:1px solid var(--line);border-radius:999px;padding:3px 8px;margin-inline-start:6px}
+.mini #miniOpen{background:none;border:0;color:var(--muted);width:44px;height:44px;display:flex;
+  align-items:center;justify-content:center;cursor:pointer;margin-inline-start:auto}
+.mini #miniOpen svg{width:18px;height:18px;fill:currentColor;transform:rotate(180deg)}
