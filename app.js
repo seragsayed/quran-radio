@@ -1267,14 +1267,17 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "58";   /* يطابق رقم ?v= في index.html — نفس الرقم، عشان فحص التحديث ما يعملش reload كل مرة */
+var APPVER = "59";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
+  if(reloadedOnce) return false;
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
     sessionStorage.setItem("qr_reloaded", v);
-  }catch(e){}
+  }catch(e){ /* لو التخزين ممنوع، الحارس اللي فوق بيمنع التكرار */ }
   if(!audio.paused || !qAudio.paused) return false;   /* audio playing: next launch */
-  location.reload();
+  reloadedOnce = true;
+  setTimeout(function(){ location.reload(); }, 40);
   return true;
 }
 function checkBuild(){
@@ -1962,11 +1965,10 @@ function renderPage(n, markAyah){
     loadQcf(n, function(qd){
       if(pageNo !== n) return;
       if(qd && qd.lines && qd.lines.length){ paintQcf(qd, n); return; }
-      loadPageLines(n, function(lines){
-        if(pageNo !== n) return;
-        if(lines && Object.keys(lines).length) paintLines(lines, n);
-        else paintPage(out, n);
-      });
+      /* مفيش بيانات للصفحة: نقولها بوضوح — ممنوع نرجع للتخطيط القديم المؤطّر */
+      document.getElementById("view-quran").classList.add("reading");
+      host.innerHTML = '<div class="empty">صفحة ' + arNum(n) + ' مش موجودة في نسخة المصحف المحمّلة.<br>'
+        + 'اتأكد إن فيه نت وافتح الصفحة تاني.</div>';
     });
     if(markAyah){
       var i = -1;
@@ -2253,6 +2255,14 @@ function qcfFontFace(name){
   st.textContent = '@font-face{font-family:"' + name + '";src:url("fonts/qcf/' + file + '") format("woff2");font-display:block;}';
   document.head.appendChild(st);
 }
+var PAGEJUZ = null;                                  /* رقم الجزء لكل صفحة، محسوب مقدمًا من quran/pages.json + juz.json */
+function loadPageJuz(n, cb){
+  var key = String(n);
+  if(PAGEJUZ) return cb(PAGEJUZ[key] || 1);
+  fetch("quran/pagejuz.json").then(function(r){ return r.json(); }).then(function(m){
+    PAGEJUZ = m; cb(m[key] || 1);
+  }).catch(function(){ cb(1); });
+}
 var JUZ_STARTS = null;
 function loadJuz(cb){
   if(JUZ_STARTS) return cb(JUZ_STARTS);
@@ -2289,7 +2299,8 @@ function paintQcf(d, n){
   var jz = juzOf(sNo, sAyah);
   var sm = surahMeta(sNo) || {name: ""};
 
-  var html = '<div class="mhead"><span class="mjuz">الجزء ' + arNum(jz) + '</span>'
+  var jzKnown = PAGEJUZ ? (PAGEJUZ[String(n)] || 1) : 0;
+  var html = '<div class="mhead"><span class="mjuz">' + (jzKnown ? "الجزء " + arNum(jzKnown) : "") + '</span>'
            + '<span class="msep"></span>'
            + '<span class="msname">' + escHtml(sm.name || "") + '</span></div>';
   html += '<div class="mpage mlines qcf" data-noframe="1" data-nlines="' + lines.length + '" style="grid-template-rows:repeat(15,var(--mpitch,34px))">';
@@ -2327,7 +2338,11 @@ function paintQcf(d, n){
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost", "qcfhost");
   document.getElementById("view-quran").classList.add("reading");
-  loadJuz(function(){ var el = host.querySelector(".mjuz"); if(el) el.textContent = "الجزء " + arNum(jzOf(sNo, sAyah)); });
+  var cnt = 0;
+  (d.surahs || []).forEach(function(s){ cnt += Math.max(0, (s.verse_end - s.verse_start + 1)); });
+  var subEl = $("readerSub");
+  if(subEl) subEl.textContent = "صفحة " + arNum(n) + (cnt ? " · " + arNum(cnt) + " آية" : "");
+  loadPageJuz(n, function(j){ var el = host.querySelector(".mjuz"); if(el) el.textContent = "الجزء " + arNum(j); });
   sizePage(host);
   var waits = usedNames.map(function(fn){
     try { return document.fonts.load('16px "' + fn + '"', '\u0627'); } catch(e){ return Promise.resolve(); }
