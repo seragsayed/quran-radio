@@ -1499,7 +1499,17 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "111";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "111";
+/* ===== جسر features.js — نقطة الربط الوحيدة ===== */
+window.QR = {
+  openSurah: function(n, a){ return openSurah(n, a); },
+  surahMeta: function(n){ return surahMeta(n); },
+  surahName: function(n){ return surahName(n); },
+  showView: function(v){ return showView(v); },
+  toast: function(m){ return toast(m); },
+  save: function(){ return save(); },
+  state: function(){ return { S: S, surah: curSurah, ayahs: curAyahs, page: pageNo }; }
+};   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
