@@ -194,6 +194,9 @@ var audio = $("audio"), radioState = {playing:false, idx:0, urls:[], want:false}
 })();
 
 /* ---------------- sleep timer ---------------- */
+function fmtTimeAr(t){                       /* 05:15 -> ٥:١٥ (الصفر اللي في الأول بيبان كنقطة ويلخبط) */
+  return toAr(String(t||"").replace(/^0(\d):/,"$1:"));
+}
 function toAr(n){
   var d = "٠١٢٣٤٥٦٧٨٩";
   return String(n).replace(/[0-9]/g, function(c){ return d[Number(c)]; });
@@ -574,7 +577,7 @@ function renderPrayerList(){
   var nk = nextPrayerKey(nowMin), html = "";
   for(var i=0;i<PRAYERS.length;i++){
     var p = PRAYERS[i], t = cleanTime(timings[p.key]);
-    html += '<div class="pitem'+(p.key===nk?" now":"")+'"><div class="n">'+p.name+'</div><div class="t">'+toAr(t)+'</div></div>';
+    html += '<div class="pitem'+(p.key===nk?" now":"")+'"><div class="n">'+p.name+'</div><div class="t">'+fmtTimeAr(t)+'</div></div>';
   }
   $("plist").innerHTML = html;
 }
@@ -591,7 +594,7 @@ function tickCountdown(){
   var _pl = $("prayerPlace");                     /* اسم المدينة في ترويسة المواقيت (كان بيفضل «—») */
   if(_pl) _pl.textContent = city().name;
   $("nextName").textContent = obj.name;
-  $("nextTime").textContent = toAr(tstr);
+  $("nextTime").textContent = fmtTimeAr(tstr);
   $("countdown").textContent = "باقي " + arDur(leftMin);
 }
 
@@ -1231,7 +1234,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "67";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "68";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1768,7 +1771,7 @@ function openReciter(id){
     if(!rows) return;
     if(!surahList || !surahList.length){ rows.innerHTML = '<div class="dempty">مش قادر يجيب السور دلوقتي.</div>'; return; }
     var html = "";
-    surahList.slice(0, 14).forEach(function(su){
+    surahList.slice().forEach(function(su){
       html += '<div class="trow' + (S.station===st.id && Number(S.reciterSurah)===su.number ? ' on' : '') + '" data-surah="' + su.number + '">' +
         '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
         '<div class="tt"><b>سورة ' + su.name + '</b><span>' + ayahCount(su.numberOfAyahs) + '</span></div></div>';
