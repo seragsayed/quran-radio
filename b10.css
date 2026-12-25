@@ -214,3 +214,10 @@ html[data-theme="green"] .v2-t .ic svg{stroke:var(--gold-soft)}
 html[data-theme="green"] .v2-t .v2-lb{color:#dbe8dc}
 html[data-theme="navy"] .v2-t .ic{background:transparent !important;border:1.5px solid rgba(201,168,106,.55);border-radius:50%}
 html[data-theme="navy"] .v2-t .ic svg{stroke:var(--gold-soft)}
+
+/* ===== v92: الوضع الليلي كإعداد ===== */
+.darkrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}
+.darkrow button{min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--fieldbg);
+  color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.darkrow button.on{background:var(--gold);border-color:var(--gold);color:#0b1524}
+html[data-theme="teal"] .darkrow button.on{background:#0e797f;border-color:#0e797f;color:#fff}

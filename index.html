@@ -13,7 +13,15 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<script>try{var _t=JSON.parse(localStorage.getItem("qr_v2")||"null");var _th=_t&&_t.theme;if(_th!=="teal"&&_th!=="navy"&&_th!=="green")_th=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"navy":"teal";document.documentElement.setAttribute("data-theme",_th);if(_th!=="teal")document.documentElement.setAttribute("data-dark","");}catch(e){}</script>
+<script>try{
+var _t=JSON.parse(localStorage.getItem("qr_v2")||"null")||{};
+var _th=_t.theme,_dk=_t.dark;
+var _sys=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+var _want=(_dk==="on")?true:(_dk==="off")?false:_sys;
+_th=_want?((_th==="green")?"green":"navy"):"teal";
+document.documentElement.setAttribute("data-theme",_th);
+if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
+}catch(e){}</script>
 <link rel="stylesheet" href="./styles.css?v=50">
 <link rel="stylesheet" href="./v2.css?v=1">
 <link rel="stylesheet" href="./v3.css?v=3">
@@ -23,7 +31,7 @@
 <link rel="stylesheet" href="./v7.css?v=75">
 <link rel="stylesheet" href="./v8.css?v=2">
 <link rel="stylesheet" href="./v9.css?v=3">
-<link rel="stylesheet" href="./b10.css?v=11">
+<link rel="stylesheet" href="./b10.css?v=12">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -423,6 +431,15 @@
       <div class="shead"><div class="stitle">المظهر</div><div class="smeta" id="themeName">أزرق ليلي</div></div>
       <div class="themes" id="themeRow"></div>
     </div>
+    <div class="card">
+      <div class="shead"><div class="stitle">الوضع الليلي</div><div class="smeta" id="darkName">تلقائي</div></div>
+      <div class="darkrow" id="darkRow" role="group" aria-label="الوضع الليلي">
+        <button data-dark="auto">تلقائي</button>
+        <button data-dark="on">مفعّل</button>
+        <button data-dark="off">مقفول</button>
+      </div>
+      <div class="noterow">«تلقائي» بيمشي على إعداد الموبايل، و«مفعّل/مقفول» بيثبتوا اختيارك مهما كان إعداد الجهاز.</div>
+    </div>
 
     <div class="card">
       <div class="shead"><div class="stitle">إحصائيات القراءة</div><div class="smeta" id="statsMeta">—</div></div>
@@ -523,6 +540,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=3"></script>
-<script src="./app.js?v=91"></script>
+<script src="./app.js?v=92"></script>
 </body>
 </html>

@@ -100,6 +100,7 @@ function defaults(){
   return {
     station:"cairo",
     theme: (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "navy" : "teal",
+    dark:"auto",
     favs:[],
     vol:80,
     sleepEnd:0,
@@ -1170,8 +1171,15 @@ function themeInfo(id){
   for(var i=0;i<THEMES.length;i++) if(THEMES[i].id===id) return THEMES[i];
   return THEMES[0];
 }
-function applyTheme(id){
-  var t = themeInfo(id);
+/* الوضع الليلي إعداد مستقل عن الثيم: تلقائي / مفعّل / مقفول */
+function sysDark(){ return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); }
+function darkPalette(){
+  var want = (S.dark === "on") ? true : (S.dark === "off") ? false : sysDark();
+  if(!want) return "teal";
+  return (S.theme === "green") ? "green" : "navy";
+}
+function applyDark(){
+  var t = themeInfo(darkPalette());
   document.documentElement.setAttribute("data-theme", t.id);
   if(t.id === "teal") document.documentElement.removeAttribute("data-dark");
   else document.documentElement.setAttribute("data-dark", "");
@@ -1180,8 +1188,39 @@ function applyTheme(id){
   S.theme = t.id; save();
   var nm = $("themeName");
   if(nm) nm.textContent = t.name;
+  var dn = $("darkName");
+  if(dn) dn.textContent = (S.dark === "on" ? "مفعّل" : S.dark === "off" ? "مقفول" : "تلقائي");
   renderThemeRow();
+  renderDarkRow();
 }
+function renderDarkRow(){
+  var host = $("darkRow");
+  if(!host) return;
+  var bs = host.querySelectorAll("button");
+  for(var i=0;i<bs.length;i++){
+    var on = bs[i].getAttribute("data-dark") === (S.dark || "auto");
+    bs[i].classList.toggle("on", on);
+    bs[i].setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function applyTheme(id){
+  S.theme = (id === "green" || id === "navy") ? id : "teal";
+  S.dark = (S.theme === "teal") ? "off" : "on";
+  applyDark();
+}
+if(window.matchMedia){
+  var _mq = window.matchMedia("(prefers-color-scheme: dark)");
+  var _mqH = function(){ if((S.dark||"auto") === "auto") applyDark(); };
+  if(_mq.addEventListener) _mq.addEventListener("change", _mqH);
+  else if(_mq.addListener) _mq.addListener(_mqH);
+}
+$("darkRow").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-dark]") : null;
+  if(!b) return;
+  S.dark = b.getAttribute("data-dark");
+  applyDark();
+  toast("الوضع الليلي: " + (S.dark === "on" ? "مفعّل" : S.dark === "off" ? "مقفول" : "تلقائي"));
+});
 function renderThemeRow(){
   var host = $("themeRow");
   if(!host) return;
@@ -1273,7 +1312,7 @@ $("resetBtn").addEventListener("click", function(){
 });
 
 /* ---------------- init ---------------- */
-applyTheme(S.theme);
+applyDark();
 fillSelects();
 renderStations();
 setRadioState("idle","اضغط للتشغيل");
@@ -1426,7 +1465,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "91";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "92";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
