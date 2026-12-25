@@ -292,7 +292,7 @@ function fmtTime(sec){
   var out;
   if(h > 0) out = h + ":" + (m<10?"0":"") + m + ":" + (s<10?"0":"") + s;
   else out = m + ":" + (s<10?"0":"") + s;
-  return arNum(out);
+  return out;   /* v77.3: أرقام لاتينية — الصفر العربي بيتقري كأنه ناقص في الحجم الصغير */
 }
 
 function stationRow(st){
@@ -1263,7 +1263,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "77";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "78";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
