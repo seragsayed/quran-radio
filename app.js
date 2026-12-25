@@ -2011,7 +2011,7 @@ function paintPage(list, n){
 var LINE_CACHE = {};
 function loadPageLines(n, cb){
   if(LINE_CACHE[n]) return cb(LINE_CACHE[n]);
-  fetch("quran/lines/"+n+".json").then(function(r){
+  fetch("quran/lines2/"+n+".json").then(function(r){
     if(!r.ok) throw new Error("no local lines");
     return r.json();
   }).then(function(lines){
@@ -2069,9 +2069,9 @@ function bandPattern(variant){
   if(variant === "c"){
     /* شريط رفيع: ورقة مزدوجة باهتة بين خطين */
     return '<pattern id="mband" width="16" height="16" patternUnits="userSpaceOnUse">'
-      + '<path d="M0 8 C4.6 2.4 11.4 2.4 16 8" fill="none" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.30"/>'
-      + '<path d="M0 8 C4.6 13.6 11.4 13.6 16 8" fill="none" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.30"/>'
-      + '<circle cx="8" cy="8" r="0.85" fill="'+GOLD+'" opacity="0.34"/>'
+      + '<path d="M0 8 C4.6 2.4 11.4 2.4 16 8" fill="none" stroke="'+GOLD+'" stroke-width="0.85" opacity="0.48"/>'
+      + '<path d="M0 8 C4.6 13.6 11.4 13.6 16 8" fill="none" stroke="'+GOLD+'" stroke-width="0.85" opacity="0.48"/>'
+      + '<circle cx="8" cy="8" r="0.95" fill="'+GOLD+'" opacity="0.55"/>'
       + '</pattern>';
   }
   if(variant === "b"){
@@ -2111,7 +2111,7 @@ function frameSVG(w, h, variant){
       + '<rect x="2" y="2" width="'+(w-4)+'" height="'+(h-4)+'" rx="6" fill="none" stroke="'+GOLD+'" stroke-width="1.5"/>'
       + '<rect x="8" y="8" width="'+(w-16)+'" height="'+(h-16)+'" rx="4" fill="url(#mband)"/>'
       + '<rect x="8" y="8" width="'+(w-16)+'" height="'+(h-16)+'" rx="4" fill="none" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.85"/>'
-      + '<rect x="24" y="24" width="'+(w-48)+'" height="'+(h-48)+'" rx="3" fill="#fdfaf3" stroke="'+GOLD+'" stroke-width="1"/>'
+      + '<rect x="24" y="24" width="'+(w-48)+'" height="'+(h-48)+'" rx="3" fill="#fdfaf3" stroke="'+GOLD+'" stroke-width="1.35"/>'
       + '<rect x="27.5" y="27.5" width="'+(w-55)+'" height="'+(h-55)+'" rx="2" fill="none" stroke="'+GOLD+'" stroke-width="0.55" opacity="0.7"/>'
       + cs
       + '</svg>';
@@ -2137,6 +2137,10 @@ function frameSVG(w, h, variant){
     + '<rect x="'+(b+6)+'" y="'+(b+6)+'" width="'+(w-2*b-12)+'" height="'+(h-2*b-12)+'" rx="5" fill="none" stroke="'+GOLD+'" stroke-width="0.6" opacity="0.85"/>'
     + corners
     + '</svg>';
+}
+function medalVariant(){
+  var m = (location.search.match(/[?&]medal=([a-z]+)/) || [])[1];
+  return m || "rosette";
 }
 function frameVariant(){
   var m = (location.search.match(/[?&]frame=([abc])/) || [])[1];
@@ -2178,27 +2182,25 @@ function paintLines(lines, n){
   var firstSurah = curAyahs.length ? curAyahs[0].surah : 1;
   var meta = surahMeta(firstSurah) || {name:"سورة "+firstSurah};
   var startsSurah = curAyahs.length && curAyahs[0].numberInSurah === 1;
-  var lastUsed = 0;
-  for(var k in lines) if(lines[k] && lines[k].length) lastUsed = Math.max(lastUsed, Number(k));
-
-  var usedRows = 0;
-  for(var q = 1; q <= 15; q++){
-    var hdrQ = (q === 1 && startsSurah) || (q === 2 && startsSurah && firstSurah !== 1 && firstSurah !== 9);
-    if(hdrQ || (lines[q] && lines[q].length)) usedRows++;
+  var lastUsed = 0, hasHdr = false;
+  for(var k in lines) if(lines[k] && lines[k].length){
+    lastUsed = Math.max(lastUsed, Number(k));
+    if(lines[k][0] && lines[k][0].h) hasHdr = true;
   }
-  if(!usedRows) usedRows = 1;
-  var html = '<div class="mpage mlines" style="grid-template-rows:repeat(' + usedRows + ',1fr)">';
+
+  var html = '<div class="mpage mlines">';
   for(var ln = 1; ln <= 15; ln++){
     var isLast = (ln === lastUsed);
-    var hdr0 = (ln === 1 && startsSurah) || (ln === 2 && startsSurah && firstSurah !== 1 && firstSurah !== 9);
-    html += '<div class="mline' + (isLast ? ' end' : '') + (hdr0 ? ' hdr' : '') + '" data-ln="' + ln + '">';
-    var hdr = (ln === 1 && startsSurah) || (ln === 2 && startsSurah && firstSurah !== 1 && firstSurah !== 9);
-    if(hdr) html += '<span class="' + (ln === 1 ? 'msurah' : 'mbasm') + '">' + (ln === 1 ? meta.name : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</span>';
+    var hdrKind = (lines[ln] && lines[ln][0] && lines[ln][0].h) ? lines[ln][0].h : null;
+    if(!hdrKind && !hasHdr && ln === 1 && startsSurah) hdrKind = 'surah';
+    html += '<div class="mline' + (isLast ? ' end' : '') + (hdrKind ? ' hdr' : '') + '" data-ln="' + ln + '">';
+    if(hdrKind) html += '<span class="' + (hdrKind === 'surah' ? 'msurah' : 'mbasm') + '">' + (hdrKind === 'surah' ? meta.name : 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ') + '</span>';
     else if(lines[ln] && lines[ln].length){
       var buf = "";
       lines[ln].forEach(function(w){
+        if(w.h) return;
         var t = escHtml(w.t);
-        if(w.e) buf += '<span class="num">' + medallionSVG(frameVariant(), 40) + '<b>' + t + '</b></span>';
+        if(w.e) buf += '<span class="num">' + medallionSVG(medalVariant() === 'star' ? 'b' : 'a', 40) + '<b>' + t + '</b></span>';
         else buf += (buf ? " " : "") + t;
       });
       html += buf;
