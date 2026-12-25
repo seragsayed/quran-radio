@@ -577,3 +577,22 @@ input,select,textarea,button{touch-action:manipulation}
 .stvr{font-size:9.5px;color:var(--muted2);text-align:center;margin:4px 0 14px}
 .stn{font-size:11px;line-height:1.85;color:var(--muted);background:var(--fieldbg);border:1px solid var(--line2);border-inline-start:2px solid var(--gold);border-radius:12px;padding:9px 11px;margin:0 0 14px}
 .stsrc{font-size:9.5px;color:var(--muted2);line-height:1.8;margin-top:14px;border-top:1px solid var(--line2);padding-top:10px}
+
+/* ===== أهداف اللمس: كل زرار أو لينك ٤٤×٤٤ على الأقل من غير ما يتغير الشكل ===== */
+.hside,.sall,.readerbar .back,.v2-back,.vback,.stbtn,.sw,.chip,.strow2 .stbtn,
+.stsrc a,.qbar button,.vhead .vback,.shead .sall{position:relative}
+.hside::after,.sall::after,.readerbar .back::after,.v2-back::after,.vback::after,
+.stbtn::after,.sw::after,.chip::after,.stsrc a::after{
+  content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:100%;height:100%;min-width:44px;min-height:44px}
+.stbtn{padding:7px 12px}
+.chip{padding-top:9px;padding-bottom:9px}
+
+.hside{min-width:44px;min-height:44px}
+.sall{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.readerbar .back,.v2-back,.vback{min-width:44px;min-height:44px}
+.stbtn{min-height:44px}
+.chip{min-height:44px}
+.readerbar select,.qtext select,select{min-height:44px}
+input[type=range]{min-height:44px}
+.stsrc a{display:inline-block;min-height:44px;line-height:44px}
