@@ -131,7 +131,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
   height:30px;min-width:70%;max-width:86%;padding:0 10px;border-radius:7px;background:#f8f1df;
   border:1px solid #c2ad78;
   box-shadow:inset 0 0 0 1px #f8f1df,inset 0 0 0 2px rgba(194,173,120,.75),0 1px 2px rgba(11,63,66,.18)}
-.mband2 .bnm .bw{display:block;line-height:1;color:#0b3f42;-webkit-text-fill-color:#0b3f42;font-size:19px;letter-spacing:0}
+.mband2 .bnm .bw{display:block;line-height:1;color:#0b3f42;-webkit-text-fill-color:#0b3f42;font-size:16px;letter-spacing:0}
 .mband2 .bmed{width:26px;height:26px;display:block;line-height:0;position:relative;z-index:1}
 .mband2 .bmed svg{display:block}
 .mlines.qcf .mpageno,.mpageno{font-size:15px;font-weight:700;color:#0a5c61;opacity:1;text-align:center;padding-top:8px;font-family:'Cairo',sans-serif;letter-spacing:.5px}
@@ -146,10 +146,14 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 
 /* ===== v70: خرطوشة السورة: معيّن عريض بأطراف مدببة ومساحة حقيقية حوالين الاسم ===== */
 .mpage.mlines.qcf .mline.band{height:auto!important}
-.mband2{height:calc(100% - 6px);max-height:34px;border-radius:0;border:0;box-shadow:none}
-.mband2 .bmed{width:15px;height:26px}
+.mband2{height:calc(100% - 6px);max-height:34px;border-radius:3px;
+  border:1.3px solid #0e797f;background-color:#fbf7ee;background-image:none;padding:0 3px;
+  box-shadow:inset 0 0 0 2px #fbf7ee,inset 0 0 0 3px rgba(194,173,120,.8)}
+.mband2 .bmed{width:46px;height:100%;border-radius:2px;background-size:20px 20px;background-repeat:repeat;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mband2 .bmed svg{width:26px;height:26px}
 .mband2 .bnm{
-  min-width:74%;height:calc(100% - 2px);padding:0 2.6em;box-sizing:border-box;
+  min-width:66%;height:calc(100% - 4px);padding:0 2.2em;box-sizing:border-box;
   border:0;border-radius:0;box-shadow:none;background-color:transparent;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'><path d='M1 20 L20 2 H220 L239 20 L220 38 H20 Z' fill='%23fdfaf3' stroke='%23c2ad78' stroke-width='2'/><path d='M7 20 L23 6 H217 L233 20 L217 34 H23 Z' fill='none' stroke='%23e9dcb6' stroke-width='1.2'/></svg>");
   background-size:100% 100%;background-repeat:no-repeat;

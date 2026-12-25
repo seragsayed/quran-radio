@@ -1239,7 +1239,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "72";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "73";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2191,7 +2191,7 @@ function sizePage(host){
   /* v72: إيقاع رأسي — كل الصفوف بنفس المقاس، وتتوزّع على ارتفاع الصفحة كله */
   var nRows = parseInt(pg.getAttribute("data-rows"), 10) || 15;
   var natural = Math.max(12, innerH / 15);
-  var pitch = Math.max(natural, Math.min(innerH / nRows, natural * 1.35));
+  var pitch = Math.max(natural, innerH / nRows);
   pg.style.gridTemplateRows = "repeat(" + nRows + ", " + (Math.round(pitch * 100) / 100) + "px)";
   pg.style.setProperty("--mpitch", (Math.round(pitch * 100) / 100) + "px");            /* شبكة 15 سطر مطبوعة */
   pg.style.setProperty("--mpitch", (Math.round(pitch*100)/100) + "px");
@@ -2305,10 +2305,10 @@ function paintQcf(d, n){
       var bNo = ln.words[0].sura || sNo;
       var bm = surahMeta(bNo) || sm;
       var bw = ln.words[0];
-      html += '<span class="mband2" style="background-image:' + floralTile() + '">'
-            + '<i class="bmed">' + floralMedallionSVG() + '</i>'
+      html += '<span class="mband2">'
+            + '<i class="bmed" style="background-image:' + floralTile() + '">' + floralMedallionSVG() + '</i>'
             + '<b class="bnm"><span class="bw" style="font-family:\'' + (bw.font || "QCF4_QBSML") + '\'">' + escHtml(bw.char || "") + '</span></b>'
-            + '<i class="bmed">' + floralMedallionSVG() + '</i></span></div>';
+            + '<i class="bmed" style="background-image:' + floralTile() + '">' + floralMedallionSVG() + '</i></span></div>';
       return;
     }
     var runFont = null, buf = "";
