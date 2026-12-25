@@ -1267,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "62";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "63";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2323,6 +2323,13 @@ function paintQcf(d, n){
   }
   var sNo = firstKey ? parseInt(firstKey.split(":")[0],10) : ((d.surahs && d.surahs[0] && d.surahs[0].id) || 1);
   var sAyah = firstKey ? parseInt(firstKey.split(":")[1],10) : 1;
+  /* اسم السورة في الترويسة = آخر سورة بتبدأ في الصفحة دي (مش أول سورة فيها) */
+  for(var lj=lines.length-1; lj>=0; lj--){
+    var ws0 = lines[lj].words;
+    for(var wj=0; wj<ws0.length; wj++){
+      if(ws0[wj].type === "surah_header" && ws0[wj].sura){ sNo = ws0[wj].sura; sAyah = 1; lj = -1; break; }
+    }
+  }
   var jz = juzOf(sNo, sAyah);
   var sm = surahMeta(sNo) || {name: ""};
 
