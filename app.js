@@ -588,6 +588,8 @@ function tickCountdown(){
   if(target <= now) target.setDate(target.getDate()+1);
   var diff = Math.max(0, target-now);
   var leftMin = Math.floor(diff/60000);
+  var _pl = $("prayerPlace");                     /* اسم المدينة في ترويسة المواقيت (كان بيفضل «—») */
+  if(_pl) _pl.textContent = city().name;
   $("nextName").textContent = obj.name;
   $("nextTime").textContent = toAr(tstr);
   $("countdown").textContent = "باقي " + arDur(leftMin);
@@ -1229,7 +1231,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "66";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "67";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
