@@ -2066,6 +2066,14 @@ function medallionSVG(variant, size){
   return '<svg class="rosette" viewBox="0 0 40 40" width="'+s+'" height="'+s+'" aria-hidden="true">'+shape+'</svg>';
 }
 function bandPattern(variant){
+  if(variant === "c"){
+    /* شريط رفيع: ورقة مزدوجة باهتة بين خطين */
+    return '<pattern id="mband" width="16" height="16" patternUnits="userSpaceOnUse">'
+      + '<path d="M0 8 C4.6 2.4 11.4 2.4 16 8" fill="none" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.30"/>'
+      + '<path d="M0 8 C4.6 13.6 11.4 13.6 16 8" fill="none" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.30"/>'
+      + '<circle cx="8" cy="8" r="0.85" fill="'+GOLD+'" opacity="0.34"/>'
+      + '</pattern>';
+  }
   if(variant === "b"){
     return '<pattern id="mband" width="22" height="22" patternUnits="userSpaceOnUse">'
       + '<path d="M11 1 L21 11 L11 21 L1 11 Z" fill="none" stroke="'+GOLD+'" stroke-width="0.85"/>'
@@ -2080,16 +2088,43 @@ function bandPattern(variant){
     + '<circle cx="0" cy="15" r="1.1" fill="'+GOLD+'" opacity="0.8"/>'
     + '</pattern>';
 }
+function arabesqueCorner(x, y, sx, sy, s){
+  /* ركن أرابيسك: وردة صغيرة + ساقان تنحنيان على الخطين */
+  var g = '<g transform="translate('+x+' '+y+') scale('+sx+' '+sy+')">';
+  g += '<path d="'+rosettePath(8, s*0.92, s*0.55, 0, 0)+'" fill="#fdfaf3" stroke="'+GOLD+'" stroke-width="1.05"/>';
+  g += '<circle cx="0" cy="0" r="'+(s*0.22).toFixed(2)+'" fill="'+GOLD+'" opacity="0.55"/>';
+  g += '<path d="M'+(-s*0.92)+' '+(s*0.30)+' C'+(-s*1.5)+' '+(s*0.02)+' '+(-s*1.5)+' '+(-s*0.34)+' '+(-s*0.86)+' '+(-s*0.72)+'" fill="none" stroke="'+GOLD+'" stroke-width="0.95"/>';
+  g += '<path d="M'+(s*0.30)+' '+(-s*0.92)+' C'+(s*0.02)+' '+(-s*1.5)+' '+(-s*0.34)+' '+(-s*1.5)+' '+(-s*0.72)+' '+(-s*0.86)+'" fill="none" stroke="'+GOLD+'" stroke-width="0.95"/>';
+  g += '</g>';
+  return g;
+}
 function frameSVG(w, h, variant){
-  var b = 21;            /* سماكة الشريط */
+  if(variant === "c"){
+    var s = 12;
+    var cs = "";
+    cs += arabesqueCorner(19, 19, 1, 1, s);
+    cs += arabesqueCorner(w-19, 19, -1, 1, s);
+    cs += arabesqueCorner(19, h-19, 1, -1, s);
+    cs += arabesqueCorner(w-19, h-19, -1, -1, s);
+    return '<svg class="mframe" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="none" aria-hidden="true">'
+      + '<defs>'+bandPattern("c")+'</defs>'
+      + '<rect x="2" y="2" width="'+(w-4)+'" height="'+(h-4)+'" rx="6" fill="none" stroke="'+GOLD+'" stroke-width="1.5"/>'
+      + '<rect x="8" y="8" width="'+(w-16)+'" height="'+(h-16)+'" rx="4" fill="url(#mband)"/>'
+      + '<rect x="8" y="8" width="'+(w-16)+'" height="'+(h-16)+'" rx="4" fill="none" stroke="'+GOLD+'" stroke-width="0.7" opacity="0.85"/>'
+      + '<rect x="24" y="24" width="'+(w-48)+'" height="'+(h-48)+'" rx="3" fill="#fdfaf3" stroke="'+GOLD+'" stroke-width="1"/>'
+      + '<rect x="27.5" y="27.5" width="'+(w-55)+'" height="'+(h-55)+'" rx="2" fill="none" stroke="'+GOLD+'" stroke-width="0.55" opacity="0.7"/>'
+      + cs
+      + '</svg>';
+  }
+  var b = 21;
   var corner = variant === "b" ? 26 : 30;
   var corners = "";
   var pos = [[b/2+2,b/2+2],[w-b/2-2,b/2+2],[b/2+2,h-b/2-2],[w-b/2-2,h-b/2-2]];
   pos.forEach(function(p){
     if(variant === "b"){
-      corners += '<path d="'+starPath(8,corner*0.52,corner*0.3,p[0],p[1],-Math.PI/8)+'" fill="#f6f2e8" stroke="'+GOLD+'" stroke-width="1.3" stroke-linejoin="round"/>';
+      corners += '<path d="'+starPath(8,corner*0.52,corner*0.3,p[0],p[1],-Math.PI/8)+'" fill="#fdfaf3" stroke="'+GOLD+'" stroke-width="1.3" stroke-linejoin="round"/>';
     } else {
-      corners += '<path d="'+rosettePath(8,corner*0.5,corner*0.32,p[0],p[1])+'" fill="#f6f2e8" stroke="'+GOLD+'" stroke-width="1.2"/>'
+      corners += '<path d="'+rosettePath(8,corner*0.5,corner*0.32,p[0],p[1])+'" fill="#fdfaf3" stroke="'+GOLD+'" stroke-width="1.2"/>'
               + '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(corner*0.15)+'" fill="none" stroke="'+GOLD+'" stroke-width="0.8"/>';
     }
   });
@@ -2104,7 +2139,7 @@ function frameSVG(w, h, variant){
     + '</svg>';
 }
 function frameVariant(){
-  var m = (location.search.match(/[?&]frame=([ab])/) || [])[1];
+  var m = (location.search.match(/[?&]frame=([abc])/) || [])[1];
   return m || S.frame || "a";
 }
 function applyFrame(pg){
@@ -2116,6 +2151,26 @@ function applyFrame(pg){
   if(w < 40 || h < 40) return;
   pg.insertAdjacentHTML("afterbegin", frameSVG(w, h, v));
   pg.classList.add("framed");
+}
+
+function sizePage(host){
+  var pg = host && host.querySelector(".mpage.mlines");
+  if(!pg) return;
+  var pgTop = pg.getBoundingClientRect().top;
+  var qb = document.querySelector(".qbar");
+  var limit = qb ? qb.getBoundingClientRect().top : (window.innerHeight - 140);
+  if(!limit || limit < pgTop + 200) limit = window.innerHeight - 140;
+  var avail = limit - pgTop - 46;
+  var w = Math.round(pg.clientWidth) || 344;
+  var ratio = 1.55;                    /* نسبة صفحة المصحف المطبوعة */
+  var target = Math.min(avail > 320 ? avail : 0, Math.round(w * ratio));
+  if(target > 320){
+    pg.style.height = target + "px";
+    pg.style.marginLeft = "auto";
+    pg.style.marginRight = "auto";
+  }
+  applyFrame(pg);
+  fitLines();
 }
 
 function paintLines(lines, n){
@@ -2153,14 +2208,14 @@ function paintLines(lines, n){
   html += '</div><div class="mpageno">صفحة ' + arNum(n) + '</div>';
   host.innerHTML = html;
   host.classList.add("mpagehost", "linehost");
-  var pg = host.querySelector(".mpage.mlines");
-  if(pg){
-    var top = host.getBoundingClientRect().top;
-    var avail = window.innerHeight - top - 150;
-    if(avail > 320) pg.style.height = Math.round(avail) + "px";
-    applyFrame(pg);
+  sizePage(host);
+  setTimeout(function(){ sizePage(host); }, 200);
+  if(!window.__lineResize){
+    window.__lineResize = true;
+    window.addEventListener("resize", function(){
+      var h = $("qtext"); if(h && h.querySelector(".mpage.mlines")) sizePage(h);
+    });
   }
-  var ay = 0;
   $$("#qtext .mline").forEach(function(el){
     el.addEventListener("click", function(ev){
       var r = host.getBoundingClientRect(), x = ev.clientX - r.left;

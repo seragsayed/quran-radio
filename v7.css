@@ -85,6 +85,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 
 /* ===== إطار المصحف والميداليات ===== */
 .mpage.mlines{position:relative;box-sizing:border-box;padding:34px 30px 26px}
+.mpage.mlines[data-frame="c"]{padding:34px 26px 24px}
 .mpage .mframe{position:absolute;inset:0;pointer-events:none;display:block;z-index:0}
 .mlines .mline{position:relative;z-index:1}
 .mlines .num{position:relative;display:inline-flex;align-items:center;justify-content:center;
