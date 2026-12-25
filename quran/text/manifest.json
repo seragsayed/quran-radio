@@ -1,0 +1,728 @@
+{
+ "schema": "quran-text-manifest/1",
+ "bundle": {
+  "file": "uthmani.json",
+  "bytes": 1605736,
+  "sha256": "5578fbbdb5f846d8ed8c000ff69b8fec10353a97f889f30789ee2752d121ffbe"
+ },
+ "source": {
+  "name": "Tanzil Quran Text (Uthmani)",
+  "project": "Tanzil Project",
+  "version": "1.1",
+  "license": "Creative Commons Attribution 3.0",
+  "copyright": "Copyright (C) 2007-2026 Tanzil Project",
+  "url": "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&marks=true&sajdah=true&rub=true&alef=true&tatweel=true&agree=true",
+  "reference": "https://tanzil.net/download/",
+  "options": {
+   "marks": true,
+   "sajdah": true,
+   "rub": true,
+   "alef": true,
+   "tatweel": true,
+   "laa": false,
+   "stanween": false
+  },
+  "bytes": 1396684,
+  "sha256": "7f30c647331a61100ebf24a80507dc0fcdd9f2df97f1312b5b2dfcb982a7f326"
+ },
+ "totals": {
+  "surahs": 114,
+  "ayahs": 6236,
+  "words": 77881,
+  "words_without_basmala": 77433,
+  "characters": 710229
+ },
+ "basmala_surahs": 112,
+ "surahs": [
+  {
+   "surah": 1,
+   "ayahs": 7,
+   "bytes": 849,
+   "sha256": "168d2ae1b02b51e3e406e20a0f1f245b7a2bca8cdcf1f10e5c4e46b9455e50ab"
+  },
+  {
+   "surah": 2,
+   "ayahs": 286,
+   "bytes": 118485,
+   "sha256": "a9ca7f4f0973e615abf2b50c8bababe97366581f9f4ecfa4267cf07a6d0bd2fb"
+  },
+  {
+   "surah": 3,
+   "ayahs": 200,
+   "bytes": 68779,
+   "sha256": "95f14be7e6c2b003fb4441291098cefdc23c0323f43b8afdcc942085e9355b5d"
+  },
+  {
+   "surah": 4,
+   "ayahs": 176,
+   "bytes": 72893,
+   "sha256": "89bb89b214d868bacad8efb9883f03f1421451ed2324eb37ce306b013d2a17fa"
+  },
+  {
+   "surah": 5,
+   "ayahs": 120,
+   "bytes": 54366,
+   "sha256": "c81faba7684766fbc306cb73aa3e8f3da41ce9f2946b5c75fd4d3ff37ef75c8f"
+  },
+  {
+   "surah": 6,
+   "ayahs": 165,
+   "bytes": 59145,
+   "sha256": "32c27b097bbd40a8368f212562096ffab07382b3b851c6691640826b5aa6a20d"
+  },
+  {
+   "surah": 7,
+   "ayahs": 206,
+   "bytes": 67056,
+   "sha256": "5cc3ad17feb99d2794b7b0fa560ec8e58778fb4eede52f867f5bdf88c4b61766"
+  },
+  {
+   "surah": 8,
+   "ayahs": 75,
+   "bytes": 24931,
+   "sha256": "4348c85163abb3ae08c7673eccb3e66853d09ad6c7154834c92d6f81ac82e13d"
+  },
+  {
+   "surah": 9,
+   "ayahs": 129,
+   "bytes": 49957,
+   "sha256": "4f4f7ff5b73af58f40682996b5e285a1da2518f6b509f9906d34213ddc8b7da6"
+  },
+  {
+   "surah": 10,
+   "ayahs": 109,
+   "bytes": 35562,
+   "sha256": "fdd37cac94d5c2310b51b64444f275c6e1544ac105c7cf9bc0709648a4f9d6cb"
+  },
+  {
+   "surah": 11,
+   "ayahs": 123,
+   "bytes": 37230,
+   "sha256": "58acd4350759ba667ab6cd9c7ca36119ab932059d2f230db36a67b689ad42577"
+  },
+  {
+   "surah": 12,
+   "ayahs": 111,
+   "bytes": 34546,
+   "sha256": "0acc7d0ab93f176f87acd2405a2aae978561f7e90f101492339c2fac8a49e80d"
+  },
+  {
+   "surah": 13,
+   "ayahs": 43,
+   "bytes": 16459,
+   "sha256": "9cdcfc7b45a4c27678b15dbc769b5e66414938253fe5cada5e969cc4a6065f87"
+  },
+  {
+   "surah": 14,
+   "ayahs": 52,
+   "bytes": 16594,
+   "sha256": "191427c8a667d7d4334730f3f4c0850481779a972275a65bad49d4b797928122"
+  },
+  {
+   "surah": 15,
+   "ayahs": 99,
+   "bytes": 15636,
+   "sha256": "71410718cae8c18932f09ce1d735341ff6a7a04d2cf8364f6240c62ccbba87d6"
+  },
+  {
+   "surah": 16,
+   "ayahs": 128,
+   "bytes": 37187,
+   "sha256": "2153afa03d3bd98478e8ee88b71835cae81e72bc5e634d38107bd10318fc5358"
+  },
+  {
+   "surah": 17,
+   "ayahs": 111,
+   "bytes": 31584,
+   "sha256": "78136f23ef6b486266b42f86a40d3f18ba2b227ce470a6868778649a7865d421"
+  },
+  {
+   "surah": 18,
+   "ayahs": 110,
+   "bytes": 31195,
+   "sha256": "716d1d69a61715dc7ef8cc8e87aa53a873109ee5b7df27b84bb98a14f98933e6"
+  },
+  {
+   "surah": 19,
+   "ayahs": 98,
+   "bytes": 20171,
+   "sha256": "54512e0c9654bf136ba93be98ff880a27c88a2999cf5bb7832b789d12d25fc6c"
+  },
+  {
+   "surah": 20,
+   "ayahs": 135,
+   "bytes": 27767,
+   "sha256": "ed171616eeb7653bb77ca266aac7fa998b423c9578ee6b110a03dd97a0e818ac"
+  },
+  {
+   "surah": 21,
+   "ayahs": 112,
+   "bytes": 25209,
+   "sha256": "c2ef2cfc3815ff2aa4f364ff5a5593ac1aedec3b5f9d1b56484e2ad19812e495"
+  },
+  {
+   "surah": 22,
+   "ayahs": 78,
+   "bytes": 24854,
+   "sha256": "25c0545906e297b6ec3d5b9220824349bc2619edd698fa856e957bbb207ca440"
+  },
+  {
+   "surah": 23,
+   "ayahs": 118,
+   "bytes": 22969,
+   "sha256": "d1867881b2efe0c1b94062c483c832519e5ece04940a28636cc834337801f20b"
+  },
+  {
+   "surah": 24,
+   "ayahs": 64,
+   "bytes": 26163,
+   "sha256": "f0c09f0aed75dd4cd590b55f24e021d918ca92497e4e0b3178dd20e90b1dfaa8"
+  },
+  {
+   "surah": 25,
+   "ayahs": 77,
+   "bytes": 18685,
+   "sha256": "0c8b3e13ddf708937d5ae39d75c4b6ea651d04435511b5bce6dcd1c3b61aa7dd"
+  },
+  {
+   "surah": 26,
+   "ayahs": 227,
+   "bytes": 31805,
+   "sha256": "c71a0d3a7669c089afca28cf4025cb66440625d6f32b0b89fde3d3f749486004"
+  },
+  {
+   "surah": 27,
+   "ayahs": 93,
+   "bytes": 23403,
+   "sha256": "8bedcad0ba22e281b0a68ed305d0fd3fae5495ae7b44af2a8ca781be4c3f615e"
+  },
+  {
+   "surah": 28,
+   "ayahs": 88,
+   "bytes": 27903,
+   "sha256": "0e556a188ba630494999598c68f41f82cf833e0b8fbb99cd39584b526a3426e5"
+  },
+  {
+   "surah": 29,
+   "ayahs": 69,
+   "bytes": 20364,
+   "sha256": "0fd2c880912319065bf795b59ea72e268741793e213ce9976bef5d330261c85b"
+  },
+  {
+   "surah": 30,
+   "ayahs": 60,
+   "bytes": 16713,
+   "sha256": "020472d40a759c0cdbab0c6aa1c2c2cba1ab30859afa8e263946396cf694cb37"
+  },
+  {
+   "surah": 31,
+   "ayahs": 34,
+   "bytes": 10329,
+   "sha256": "8376854c539f0653714a7adac4e198d169aff5a83d095b2a76206bb276e81daf"
+  },
+  {
+   "surah": 32,
+   "ayahs": 30,
+   "bytes": 7627,
+   "sha256": "86da7505c5e8c3403f7f2e197f40ce75e0a3478c4f3721fb1c7c7accff1c9bab"
+  },
+  {
+   "surah": 33,
+   "ayahs": 73,
+   "bytes": 26210,
+   "sha256": "ec28bfca4c0a398a347eed9c5cbeb7fdf67029fd7ae79482130e560f6ba633a6"
+  },
+  {
+   "surah": 34,
+   "ayahs": 54,
+   "bytes": 16928,
+   "sha256": "a3044008de31a6e3fbc5684732dc6d8c48e4e4c682b64493d55a2f6064a8fc21"
+  },
+  {
+   "surah": 35,
+   "ayahs": 45,
+   "bytes": 15057,
+   "sha256": "54dd820215acc1fbb1bf530a0997dec3b8c9565f701af6acb46beee3d7e7d8b3"
+  },
+  {
+   "surah": 36,
+   "ayahs": 83,
+   "bytes": 15757,
+   "sha256": "5cd41b31cfa90c511223f54dcf5c462919f1d0bd30430e025b3abe3d47ad6ba7"
+  },
+  {
+   "surah": 37,
+   "ayahs": 182,
+   "bytes": 22973,
+   "sha256": "3b1706fc8e446f54ee34774ff7bca995d4d6c187156a234262363991d81fb035"
+  },
+  {
+   "surah": 38,
+   "ayahs": 88,
+   "bytes": 16151,
+   "sha256": "35c7801a9beaa0376db7fabb806c33dae9e243c1aa2f735cc16207fcd903224f"
+  },
+  {
+   "surah": 39,
+   "ayahs": 75,
+   "bytes": 23058,
+   "sha256": "0387f5594232feb4b3c36d78533610e4c53f3108ee12afd8347a274ea03a6213"
+  },
+  {
+   "surah": 40,
+   "ayahs": 85,
+   "bytes": 24251,
+   "sha256": "b3f9e4b4f72c5c37e067341706aeef1fc893fec33e92e7095e506d99070361ae"
+  },
+  {
+   "surah": 41,
+   "ayahs": 54,
+   "bytes": 15983,
+   "sha256": "31f603dc14c574e48ae19da44a1eee983300888fe4a5332bcd1d4fc4f8b70c28"
+  },
+  {
+   "surah": 42,
+   "ayahs": 53,
+   "bytes": 16584,
+   "sha256": "71a71186f663a2cc465d9b4fdeab182a929a3a8ae7c15000a34be5b1e2e5c65f"
+  },
+  {
+   "surah": 43,
+   "ayahs": 89,
+   "bytes": 18394,
+   "sha256": "401f325f7aac613dae7cbba89fce41162060f293eb4fededf92cd00967188862"
+  },
+  {
+   "surah": 44,
+   "ayahs": 59,
+   "bytes": 8394,
+   "sha256": "0d0a5252532dc882ab1ed36aba780ddcaceb56a392ff8ce98ca9c09589f18d31"
+  },
+  {
+   "surah": 45,
+   "ayahs": 37,
+   "bytes": 10082,
+   "sha256": "bdb85fd761f8f01bb01a407735a4b0c1f9ff508a21c7297ae37c5b32b36f35b3"
+  },
+  {
+   "surah": 46,
+   "ayahs": 35,
+   "bytes": 12388,
+   "sha256": "a21c18abcd63f0533e0c06737996fcca809855c2463cdef8fcdf4c36bd32ffa8"
+  },
+  {
+   "surah": 47,
+   "ayahs": 38,
+   "bytes": 11548,
+   "sha256": "f2d6caf2f2fcb83588c4ab0d30d10ebbcdb21041d30123dec2cae5118d6ad07c"
+  },
+  {
+   "surah": 48,
+   "ayahs": 29,
+   "bytes": 11322,
+   "sha256": "1900382c16d1bdecfae9de68d88caa782a5be9cd6c825a614cae55874bb95bde"
+  },
+  {
+   "surah": 49,
+   "ayahs": 18,
+   "bytes": 7063,
+   "sha256": "b7d79a9bca2d39fb9c4d27267ef66610da46308d2e7850f91b4fd1180ac8761a"
+  },
+  {
+   "surah": 50,
+   "ayahs": 45,
+   "bytes": 8019,
+   "sha256": "f6cda67493e8b3085e750fe81475217c07de71c6b7bf9135510f40ce7e14c4b4"
+  },
+  {
+   "surah": 51,
+   "ayahs": 60,
+   "bytes": 8668,
+   "sha256": "c7a1c60d8b99dd63baa7b59fe35d2ee583d160a53b2e567008c1001de25eb924"
+  },
+  {
+   "surah": 52,
+   "ayahs": 49,
+   "bytes": 7400,
+   "sha256": "998f900a7a6cdab860becc8ef48a5e646856876be117e1a0d22adcd0ce1e5a19"
+  },
+  {
+   "surah": 53,
+   "ayahs": 62,
+   "bytes": 8449,
+   "sha256": "2348cc7dc61ef4c037b862852565fb285bb68b6c25a26804b880013111abca8e"
+  },
+  {
+   "surah": 54,
+   "ayahs": 55,
+   "bytes": 8306,
+   "sha256": "5c38f4cc4638cbe1f5b7ddc6db0cd2cb60af15e85e5d4f51fb8f8346d587170f"
+  },
+  {
+   "surah": 55,
+   "ayahs": 78,
+   "bytes": 9931,
+   "sha256": "941cde2c3dabf068dc88038258e20fda1b85817c5c6a856030c87d4e0c2a255a"
+  },
+  {
+   "surah": 56,
+   "ayahs": 96,
+   "bytes": 10881,
+   "sha256": "3e47efa3499b36bea07ccbb6a4178498b0f5197508349a1a229d0690b991e048"
+  },
+  {
+   "surah": 57,
+   "ayahs": 29,
+   "bytes": 11531,
+   "sha256": "4fdcdbb3a15e603fda245d6ec0d540c334c7f26e331fe67f199197329780c86e"
+  },
+  {
+   "surah": 58,
+   "ayahs": 22,
+   "bytes": 9334,
+   "sha256": "7ca1e17d332862478975c22a62cda5f24028ec26ff6f26c0506b3db1e60cc915"
+  },
+  {
+   "surah": 59,
+   "ayahs": 24,
+   "bytes": 8997,
+   "sha256": "32eadf480d6cf8c2c680a5198fadfe561d5a6ba8716162efad803db595fa0216"
+  },
+  {
+   "surah": 60,
+   "ayahs": 13,
+   "bytes": 6969,
+   "sha256": "21f13fdc99ee1b0d055da9c04031e83e2a07cee0532077dce4ed0a77792f5aa6"
+  },
+  {
+   "surah": 61,
+   "ayahs": 14,
+   "bytes": 4536,
+   "sha256": "5704e9e3519ae770e0fed8258af52ca60bba61dc90921c72d3e061d64525ab3b"
+  },
+  {
+   "surah": 62,
+   "ayahs": 11,
+   "bytes": 3612,
+   "sha256": "dd0e2fdf226b37ca71c4f553fe500ec0b4a650708bd36a536f302b5ecf968586"
+  },
+  {
+   "surah": 63,
+   "ayahs": 11,
+   "bytes": 3816,
+   "sha256": "d8172b74c68b89d4a72ae73f3b730c4423d713a6be74f165201daac42525a0c5"
+  },
+  {
+   "surah": 64,
+   "ayahs": 18,
+   "bytes": 5230,
+   "sha256": "f44903df22a77de228d2682901308a2eae682e42eee0b665d6a77e2d7f50290e"
+  },
+  {
+   "surah": 65,
+   "ayahs": 12,
+   "bytes": 5606,
+   "sha256": "c10f0dedb26e32738d4cc2b0cabf28883f3edb206f379517cb4587d5c6428046"
+  },
+  {
+   "surah": 66,
+   "ayahs": 12,
+   "bytes": 5068,
+   "sha256": "00bc544f182ae56becfb77a1009a40ccd05b67550f2ef286309a48b20a5e9ea8"
+  },
+  {
+   "surah": 67,
+   "ayahs": 30,
+   "bytes": 6753,
+   "sha256": "4189fec1bb5d6c9e73b87102dd7705d28a94040a43d3ad95e2a461184fa95b3b"
+  },
+  {
+   "surah": 68,
+   "ayahs": 52,
+   "bytes": 7370,
+   "sha256": "3edfbf203e25f012fcf04c49dc4f42fae4b66666eb67ae2aaeb67a065ef2d80f"
+  },
+  {
+   "surah": 69,
+   "ayahs": 52,
+   "bytes": 6683,
+   "sha256": "6ccc560089f991382180856fb1b63f703a57f32b4519d3d4ccebc5b77c870682"
+  },
+  {
+   "surah": 70,
+   "ayahs": 44,
+   "bytes": 5743,
+   "sha256": "feb0c1fc792eb64d2a8902bd6ad32802f16342b0d289663a901fc0d1787506e4"
+  },
+  {
+   "surah": 71,
+   "ayahs": 28,
+   "bytes": 5050,
+   "sha256": "6a27698189d2af94fb8a0adc926c4155aac3d4fd862cbf54dd7eb87359084236"
+  },
+  {
+   "surah": 72,
+   "ayahs": 28,
+   "bytes": 5755,
+   "sha256": "98ea0fda8a807b0318ea4da940404aee84b8a2882bb9f4445b75d268b6108ddc"
+  },
+  {
+   "surah": 73,
+   "ayahs": 20,
+   "bytes": 4318,
+   "sha256": "3821b3fdb41f5b9e6de9ecdd8cfc755cc36781aaabb8b1b96fe101116133c756"
+  },
+  {
+   "surah": 74,
+   "ayahs": 56,
+   "bytes": 6545,
+   "sha256": "1f8d929fe61b9f948e003fc97b82a6d663b8df805fa86e98af407828e4943443"
+  },
+  {
+   "surah": 75,
+   "ayahs": 40,
+   "bytes": 4490,
+   "sha256": "204b92f1ef5f966edcc63b83773b1003c202b7a77c157bda9e7e6ace4f6d0e5c"
+  },
+  {
+   "surah": 76,
+   "ayahs": 31,
+   "bytes": 5620,
+   "sha256": "6d2bae91e98c7800036bdc4d30a137f614a3134d76c69771db113f5fe4628611"
+  },
+  {
+   "surah": 77,
+   "ayahs": 50,
+   "bytes": 5447,
+   "sha256": "d075f197fb054f83d540bfc6ad73a691856f3e155fa3ad6c57a14003d55ed22f"
+  },
+  {
+   "surah": 78,
+   "ayahs": 40,
+   "bytes": 4773,
+   "sha256": "8c6462f74c29edcfbdb311b37f1e4768f424c8f35c866b25ed9b06594509c5e5"
+  },
+  {
+   "surah": 79,
+   "ayahs": 46,
+   "bytes": 5069,
+   "sha256": "c4235bb7aca3bcadb32f1b9bd47c8ad1bd220e064e57551806c6f779517b2778"
+  },
+  {
+   "surah": 80,
+   "ayahs": 42,
+   "bytes": 4070,
+   "sha256": "95ee776426c29a2de0f6425b20101adba05a37089c272556d857c5f2b3c3303a"
+  },
+  {
+   "surah": 81,
+   "ayahs": 29,
+   "bytes": 2956,
+   "sha256": "c5de34156f7b5c7ba83d44df792e89a9db937604abf77242bf0b6e857539bbe0"
+  },
+  {
+   "surah": 82,
+   "ayahs": 19,
+   "bytes": 2175,
+   "sha256": "b8dda3b92b81a41e64f83cfa66ab27cdbe939803521e2552ab825bc495039fe1"
+  },
+  {
+   "surah": 83,
+   "ayahs": 36,
+   "bytes": 4529,
+   "sha256": "a45c4b7d6ce9af3222bc832a5795048b44fce65a5eec75535b01fd1643b663a1"
+  },
+  {
+   "surah": 84,
+   "ayahs": 25,
+   "bytes": 2886,
+   "sha256": "a261a73358e7f45bf5c0ea4415cd9cbe22a4457b8750a937131fa6f93fd81340"
+  },
+  {
+   "surah": 85,
+   "ayahs": 22,
+   "bytes": 2808,
+   "sha256": "563bc3b7825b33d7d2084dab1c00e9b8c5334d17e89a3f2480e0c32a838aa798"
+  },
+  {
+   "surah": 86,
+   "ayahs": 17,
+   "bytes": 1775,
+   "sha256": "a5ab8c9a595bae739492d3f6ba15ff1bab58a47f570c1feaec6348b062eeddbf"
+  },
+  {
+   "surah": 87,
+   "ayahs": 19,
+   "bytes": 2055,
+   "sha256": "1916d91f78414bd078e96b2a58e7d86b5550a97893c926549cd0a51f769ac66e"
+  },
+  {
+   "surah": 88,
+   "ayahs": 26,
+   "bytes": 2645,
+   "sha256": "e42a6b6fc3a356dfa5269569b8868021c2ff256363fa568bb197229ced1f313a"
+  },
+  {
+   "surah": 89,
+   "ayahs": 30,
+   "bytes": 3644,
+   "sha256": "d0bb58cbaebeb2e0fc7bc1dd52d57d1e549adecbaa6b754c5980da0636514f1d"
+  },
+  {
+   "surah": 90,
+   "ayahs": 20,
+   "bytes": 2273,
+   "sha256": "7589df554147a30a989ab346c52bf3907c17ce45a6bfe1410001ece6867234e9"
+  },
+  {
+   "surah": 91,
+   "ayahs": 15,
+   "bytes": 1664,
+   "sha256": "8dbf73ed2a7029da1541e6de5752cba6b35643d818a94680c078013e86db44ba"
+  },
+  {
+   "surah": 92,
+   "ayahs": 21,
+   "bytes": 2215,
+   "sha256": "c33bb11746bc090769f0cdb9ff150c2630a6566005c2408317a850b6442b516e"
+  },
+  {
+   "surah": 93,
+   "ayahs": 11,
+   "bytes": 1208,
+   "sha256": "fdde9c127063380ffe7845d33e1c2aced0511518a0cfedc55b9a7525a1ffdc8c"
+  },
+  {
+   "surah": 94,
+   "ayahs": 8,
+   "bytes": 819,
+   "sha256": "1aaa35ba8036ec27e3d330e978c523399dc0a787576d6b42aa74fe72c1488dcf"
+  },
+  {
+   "surah": 95,
+   "ayahs": 8,
+   "bytes": 1044,
+   "sha256": "4cd6e9c9338adb8b757843a831f556a2d4e33082a48ea6293e2e5cb7a26292f6"
+  },
+  {
+   "surah": 96,
+   "ayahs": 19,
+   "bytes": 2023,
+   "sha256": "f3e020610e29996814eb240a1bcc213132d123742ea23f4cb03481856e495bf5"
+  },
+  {
+   "surah": 97,
+   "ayahs": 5,
+   "bytes": 770,
+   "sha256": "b493f5a8b49fcda64c7dc9810842165baf3a1406441b84ca36737d296790229b"
+  },
+  {
+   "surah": 98,
+   "ayahs": 8,
+   "bytes": 2074,
+   "sha256": "650325b99addffff5991b050ba31e91f7e82e868fcfd366f59995eb551b142a5"
+  },
+  {
+   "surah": 99,
+   "ayahs": 8,
+   "bytes": 1040,
+   "sha256": "1bdc2f3786eb6a2ad2db1f5bcc49dda20fa0df101ef8d84ffa7a30a22ac21cce"
+  },
+  {
+   "surah": 100,
+   "ayahs": 11,
+   "bytes": 1224,
+   "sha256": "1692e114a0b922ca3da8e2ed85d9d0f24ad123cc5f9171ebb5db2dfa61ad728f"
+  },
+  {
+   "surah": 101,
+   "ayahs": 11,
+   "bytes": 1153,
+   "sha256": "a63e546ff6194112e94836713741509b4cd5c6e1f4978b45aeab68b351c79aa9"
+  },
+  {
+   "surah": 102,
+   "ayahs": 8,
+   "bytes": 916,
+   "sha256": "9e47161002b05d4020f6165ebef29d93dacad8a55fa3250a4b5a17596b63504d"
+  },
+  {
+   "surah": 103,
+   "ayahs": 3,
+   "bytes": 505,
+   "sha256": "cbf74d09b62ae9bc748026ff85b6a81e3c1683262e27375368bc49f59a3da780"
+  },
+  {
+   "surah": 104,
+   "ayahs": 9,
+   "bytes": 1021,
+   "sha256": "bfe12bb71320aa278a6b862f9d5fa1250317cdde457d65538f6eca249451e132"
+  },
+  {
+   "surah": 105,
+   "ayahs": 5,
+   "bytes": 690,
+   "sha256": "692da09828fb38951a347cc60c34120b448a584085d0a3290b11d5a953bdd9e3"
+  },
+  {
+   "surah": 106,
+   "ayahs": 4,
+   "bytes": 573,
+   "sha256": "07baefc17db7acb412e89e0ab044bdb123fe2ba42aeee7df208b8015af7bd1d1"
+  },
+  {
+   "surah": 107,
+   "ayahs": 7,
+   "bytes": 822,
+   "sha256": "f23e55195d6cbc5de4375d1eeebf65a3eb15ecbc7c9eff1d7389e98a8f5daf92"
+  },
+  {
+   "surah": 108,
+   "ayahs": 3,
+   "bytes": 399,
+   "sha256": "0a6ec1515d2d726507e5b7030d4b7bdc06726ff2a935fec4e32c2497e893757a"
+  },
+  {
+   "surah": 109,
+   "ayahs": 6,
+   "bytes": 736,
+   "sha256": "0841bcd11aad124d8300bec2e89b54291ce9faad3fb58232bda31ebc9b7c88ec"
+  },
+  {
+   "surah": 110,
+   "ayahs": 3,
+   "bytes": 541,
+   "sha256": "4be3c412f887815a29968946f8a2c115478fa8a01213d931e4635184db675da4"
+  },
+  {
+   "surah": 111,
+   "ayahs": 5,
+   "bytes": 632,
+   "sha256": "c6295ece914f5de63ec9f3513720561a7efc502e18bf0b0318098ab2a9ee7978"
+  },
+  {
+   "surah": 112,
+   "ayahs": 4,
+   "bytes": 453,
+   "sha256": "132750b0e5a72e2f3d80eb991ec45807e4b3ddaac75fefe48a451008ce630970"
+  },
+  {
+   "surah": 113,
+   "ayahs": 5,
+   "bytes": 594,
+   "sha256": "0cb2905797609267436f6de1e91690868cb18936a61510b1b071033e60d1cec8"
+  },
+  {
+   "surah": 114,
+   "ayahs": 6,
+   "bytes": 646,
+   "sha256": "8692fde8a424bfbcf534287158052aa458910ef38d78ceb1c7798bf924be0ee4"
+  }
+ ],
+ "pages": {
+  "file": "../pages.json",
+  "count": 604,
+  "bytes": 4936,
+  "sha256": "a118a98b630bc9caebca2d5cb1ee03c6f02cdf654e7255c0dad8ed3298637ada"
+ }
+}
