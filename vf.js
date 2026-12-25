@@ -11,7 +11,7 @@
 (function () {
   'use strict';
 
-  var RATIO = 1.62;                 /* ارتفاع صفحة المصحف ÷ عرضها */
+  var RATIO = 1.89;                 /* نسبة صفحة تنزيل: ٣٧٥ عرض × ٧١٠ ارتفاع */
   var GOLD = '#c2ad78';
   var GOLD2 = '#e3d3a6';
   var TEAL = '#0e797f';
@@ -123,7 +123,7 @@
       var rail = window.matchMedia('(orientation:landscape) and (max-height:620px)').matches;
       var limit = rail ? (window.innerHeight - 6) : window.innerHeight;
       /* أقرب شريط سفلي (المشغّل الصغير أو شريط الأدوات) هو حد الصفحة — عشان رقم الصفحة ميتغطاش */
-      [bar, mini].forEach(function (el) {
+      [bar, mini, document.querySelector('.f-fabs')].forEach(function (el) {
         if (!el) return;
         var r = el.getBoundingClientRect();
         if (r.height > 4 && r.top > 60 && r.top < limit) limit = r.top;
@@ -176,9 +176,9 @@
       });
 
       /* حجم الخط: أكبر سطر يملأ عرض الصفحة، بشرط إن ١٥ سطر × ٢٫٣٢ يفضلوا جوّه الصفحة */
-      var fsW = maxNat > 0 ? 24 * (cw - 2) / maxNat : 24;
-      var fsH = ch / (15 * LH);            /* ١٥ سطر (أطول صفحة) لازم يدخلوا: حجم خط موحّد لكل الصفحات */
-      var fs = Math.min(fsW, fsH);
+      var fsW = maxNat > 0 ? 24 * (cw - 2) / maxNat : 24;   /* أكبر خط يملأ عرض الصفحة */
+      var fsH = ch / (rows * LH);                            /* وأكبر خط يدخّل سطور الصفحة دي في ارتفاعها */
+      var fs = Math.min(fsW, fsH);                           /* زي تنزيل: الخط بيتحسب لكل صفحة */
       fs = Math.floor(fs * 4) / 4;
       if (fs < 9) fs = 9;
       host.style.setProperty('--qsize', fs + 'px');
@@ -191,14 +191,12 @@
       pg.style.alignContent = 'start';
       H = pageH;
 
-      /* كتلة النص بعرض أوسع سطر عند الحجم الجديد، والباقي هوامش متساوية يمين وشمال */
-      var cwLine = Math.min(cw - 2, Math.round(maxNat * fs / 24));
-      var padLine = Math.max(4, Math.round((cw - cwLine) / 2));
+      /* كل سطر بياخد عرض محتوى الصفحة كامل، والتمديد بيملاه من الحد للحد */
+      var padLine = 4;
       lines.forEach(function (l) {
         if (l.classList.contains('hdr') || l.classList.contains('band')) return;
         l.style.paddingLeft = px(padLine); l.style.paddingRight = px(padLine);
       });
-      cw = cwLine;
 
       /* تبرير كل سطر: بنقيس ونعدّل لحد ما السطر يلمس الحدين (٣ محاولات كفاية) */
       lines.forEach(function (l) {
@@ -212,14 +210,20 @@
         l.style.wordSpacing = '0px';
         void l.offsetWidth;
         if (n < 2) return;
-        var ls = 0, LSMAX = 2.6;                 /* سقف التمديد: السطر القصير يفضل في نص الصفحة بدل ما يتفجّر */
+        var ls = 0, LSMAX = 3.4;                 /* سقف التمديد: السطر القصير يفضل في نص الصفحة بدل ما يتفجّر */
         for (var k = 0; k < 8; k++) {
           var w = lineW(l), d = (cw - 1) - w;      /* ١px أمان ضد تقريب المتصفح */
-          if (Math.abs(d) < 0.4) break;
-          ls = Math.max(0, ls + d / n);
+          if (Math.abs(d) < 0.25) break;
+          ls = Math.max(-1.2, ls + d / n);
           if (ls > LSMAX) { ls = LSMAX; l.style.letterSpacing = ls.toFixed(3) + 'px'; break; }
           l.style.letterSpacing = ls.toFixed(3) + 'px';
           void l.offsetWidth;
+        }
+        /* لو التمديد بالحروف وقف عند السقف، نكمّل الفرق بمسافة الكلمات */
+        var w2 = lineW(l), d2 = (cw - 1) - w2;
+        if (d2 > 0.5) {
+          var sp = (l.textContent.match(/\s/g) || []).length || 1;
+          l.style.wordSpacing = Math.min(9, d2 / sp).toFixed(3) + 'px';
         }
       });
 
@@ -293,6 +297,20 @@
     var o = pageParts();
     if (!o) return;
     if (!o.pg.style.getPropertyValue('--vf-pt')) { fit(); return; }
+    /* لو الشرائط السفلية ظهرت بعد ما الصفحة اترسمت، الصفحة بتبقى أطول من المساحة
+       (بتغطي رقم الصفحة) — بنعيد الضبط بمقاس المساحة الحقيقي */
+    var lim = window.innerHeight, hs = o.host.getBoundingClientRect().top;
+    [document.querySelector('.qbar.fixedbar'), document.querySelector('.mini.show'), document.querySelector('.f-fabs')].forEach(function (el) {
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (r.height > 4 && r.top > 60 && r.top < lim) lim = r.top;
+    });
+    if (o.pg.getBoundingClientRect().height > (lim - hs - 40) + 2) {
+      o.pg.style.removeProperty('--vf-pt');
+      o.pg.removeAttribute('data-vf');
+      fit();
+      return;
+    }
     fixPageNo(o.pg);
     fixSub(o.pg);
   }
