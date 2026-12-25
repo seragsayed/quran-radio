@@ -100,5 +100,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 
 /* QCF page mode */
 .mlines.qcf .mline{white-space:nowrap;overflow:hidden}
+.mpage.mlines.qcf{padding:38px 30px 28px}
+.mlines.qcf .mline.hdr{padding-top:3px;padding-bottom:1px}
 .mlines.qcf .qrun{white-space:nowrap}
 .mlines.qcf .qcfnum{font-size:1em;vertical-align:baseline;width:auto;height:auto;margin:0 .06em;display:inline}
