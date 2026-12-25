@@ -594,7 +594,6 @@ input,select,textarea,button{touch-action:manipulation}
 .stbtn{min-height:44px}
 .chip{min-height:44px}
 .readerbar select,.qtext select,select{min-height:44px}
-input[type=range]{min-height:44px}
 .stsrc a{display:inline-block;min-height:44px;line-height:44px}
 
 /* ===== سرعة التلاوة + مؤقت النوم في المشغل المصغّر ===== */
