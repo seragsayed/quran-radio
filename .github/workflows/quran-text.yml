@@ -16,9 +16,14 @@ on:
       - '.github/workflows/quran-text.yml'
   workflow_dispatch:
 
+concurrency:
+  group: quran-text
+  cancel-in-progress: true
+
 jobs:
   quran-text:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
