@@ -1,0 +1,116 @@
+/* ============================================================================
+   vf.css — طبقة الوفاء البصري لصفحة المصحف (branch: visual-fidelity)
+   الهدف: أسطر مبررة تملأ الصفحة من الحد للحد، إطار وزخرفة بمقاسات المصحف
+   المطبوع، ورقم صفحة ملزوق تحت الصفحة بدون فراغ.
+   ============================================================================ */
+
+/* الصفحة: عرض محسوب بنسبة المصحف، والسطور مبررة من الحد للحد */
+#qtext{position:relative}
+#qtext .mpage.mlines.qcf{
+  position:relative;box-sizing:border-box;margin:0 auto;
+  align-content:start;justify-items:stretch;
+}
+#qtext .mpage.mlines.qcf .mline{
+  text-align:right;text-align-last:right;align-self:center;
+  width:100%;min-width:0;
+}
+#qtext .mpage.mlines.qcf .mline.hdr,
+#qtext .mpage.mlines.qcf .mline.band{
+  text-align:center;text-align-last:center;
+}
+#qtext .mpage.mlines.qcf .mline.band{display:flex;align-items:center;justify-content:center}
+
+/* رقم الصفحة: ملزوق تحت الصفحة، مفيش الفراغ ٥٧px */
+#qtext .mpageno,
+#view-quran.reading .mpagehost .mpageno{
+  margin:4px 0 0!important;padding:2px 0 0!important;
+  line-height:1.1;font-size:13px;font-weight:700;color:#0a5c61;
+}
+#view-quran.reading #readerView > .card{padding-bottom:6px!important}
+
+/* الإطار والزخرفة */
+.vf-frame{position:absolute;inset:0;pointer-events:none;z-index:0;line-height:0}
+.vf-frame svg{display:block;width:100%;height:100%}
+#qtext .mpage.mlines.qcf .mline{z-index:1}
+
+/* ترويسة الصفحة: الجزء يمين، اسم السورة في خرطوشة وسط، والصفحة شمال */
+#qtext .mpage.mlines.qcf .mhead{
+  position:absolute;z-index:2;margin:0;padding:0;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  font-family:'Cairo',sans-serif;font-size:11.5px;color:#0a5c61;opacity:.95;
+  pointer-events:none;
+}
+#qtext .mhead .mjuz{justify-self:start;letter-spacing:.2px;white-space:nowrap}
+#qtext .mhead .msep{display:none}
+#qtext .mhead .msname{
+  justify-self:center;display:inline-flex;align-items:center;gap:5px;
+  padding:2px 12px;border:1px solid rgba(194,173,120,.85);border-radius:3px;
+  background:#fbf7ee;color:#0b3f42;font-weight:700;font-size:11.5px;
+  box-shadow:inset 0 0 0 1px #fbf7ee,inset 0 0 0 2px rgba(227,211,166,.7);
+}
+#qtext .mhead .hic{display:none}
+#qtext .mhead .mhno{justify-self:end;font-weight:700;white-space:nowrap}
+
+/* ===== قائمة القراء الكبيرة بالبحث ===== */
+#vfRecBtn{
+  display:none;align-items:center;gap:4px;max-width:132px;height:32px;padding:0 8px;
+  border:1px solid rgba(194,173,120,.75);border-radius:10px;background:#fff;
+  color:#0b3f42;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1;
+}
+#vfRecBtn .nm{overflow:hidden;text-overflow:ellipsis}
+#vfRecBtn .cv{flex:0 0 auto;opacity:.6;font-size:9px}
+#view-quran.reading #vfRecBtn{display:inline-flex}
+#reciterSel.vf-hidden{display:none!important}
+
+.vf-sheet{position:fixed;inset:0;z-index:80;display:none}
+.vf-sheet.on{display:block}
+.vf-sheet .bd{position:absolute;inset:0;background:rgba(11,63,66,.42)}
+.vf-sheet .pn{
+  position:absolute;left:0;right:0;bottom:0;max-height:78vh;
+  background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -18px 40px -22px rgba(11,63,66,.6);
+  display:flex;flex-direction:column;overflow:hidden;
+  animation:vfUp .22s ease-out;
+}
+@keyframes vfUp{from{transform:translateY(18px);opacity:.6}to{transform:none;opacity:1}}
+.vf-sheet .hd{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px 8px;border-bottom:1px solid rgba(194,173,120,.45);
+  font-family:'Cairo',sans-serif;
+}
+.vf-sheet .hd b{font-size:14px;color:#0b3f42}
+.vf-sheet .hd button{border:0;background:transparent;color:#0a5c61;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;padding:6px}
+.vf-sheet .sr{padding:10px 14px}
+.vf-sheet .sr input{
+  width:100%;height:40px;box-sizing:border-box;padding:0 12px;border-radius:12px;
+  border:1px solid rgba(194,173,120,.7);background:#fbf7ee;color:#0b3f42;
+  font-family:'Cairo',sans-serif;font-size:14px;outline:none;
+}
+.vf-sheet .sr input:focus{border-color:#0e797f;background:#fff}
+.vf-sheet .ls{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px 14px}
+.vf-sheet .it{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 12px;border-radius:12px;font-family:'Cairo',sans-serif;font-size:14px;color:#17383b;
+  border-bottom:1px solid rgba(194,173,120,.22);
+}
+.vf-sheet .it:active{background:#f4efe3}
+.vf-sheet .it.on{background:#f0f7f5}
+.vf-sheet .it.on .tick{color:#0e797f}
+.vf-sheet .it .tick{font-size:12px;color:transparent}
+.vf-sheet .it .br{font-size:10.5px;color:#5d7a78;opacity:.85}
+.vf-sheet .empty{padding:22px 14px;text-align:center;font-family:'Cairo',sans-serif;font-size:13px;color:#5d7a78}
+
+html[data-dark] .vf-sheet .pn{background:#122a2e}
+html[data-dark] .vf-sheet .hd b,html[data-dark] .vf-sheet .it{color:#e9e2d2}
+html[data-dark] .vf-sheet .sr input{background:#0f2326;color:#e9e2d2;border-color:rgba(194,173,120,.5)}
+html[data-dark] .vf-sheet .it:active{background:#17383b}
+html[data-dark] .vf-sheet .it.on{background:#17383b}
+html[data-dark] #vfRecBtn{background:#122a2e;color:#e9e2d2;border-color:rgba(194,173,120,.5)}
+
+/* الحشو بيتحدد من المقاسات المحسوبة (فيه !important في app.css كان بيلغيه) */
+#view-quran.reading #qtext .mpage.mlines.qcf{
+  padding:var(--vf-pt,10px) var(--vf-px,14px) var(--vf-pb,10px)!important;
+}
+
+/* رقم الصفحة: بين زخرفتين صغيرتين زي المصحف المطبوع */
+#qtext .mpageno::before,#qtext .mpageno::after{content:"◆";font-size:7px;color:#c2ad78;vertical-align:middle;margin:0 8px;opacity:.9}
