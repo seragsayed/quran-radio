@@ -1290,7 +1290,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "82";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "83";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1526,36 +1526,53 @@ function msPosition(){
    ملفات الصوت: audio/stories/<id>.mp3 وللحلقات المتعددة audio/stories/<id>-1.mp3 ... */
 var STORY_ORDER = [
   {id:"adam",       name:"آدم عليه السلام",         epithet:"أبو البشر",             eps:1},
+  {id:"shith",      name:"شيث عليه السلام",         epithet:"ابن آدم",               eps:1},
   {id:"idris",      name:"إدريس عليه السلام",       epithet:"الصدّيق النبي",          eps:1},
   {id:"nuh",        name:"نوح عليه السلام",         epithet:"شيخ المرسلين",           eps:3},
   {id:"hud",        name:"هود عليه السلام",         epithet:"نبي عاد",                eps:1},
   {id:"salih",      name:"صالح عليه السلام",        epithet:"نبي ثمود",               eps:1},
-  {id:"ibrahim",    name:"إبراهيم عليه السلام",     epithet:"خليل الرحمن",            eps:3},
-  {id:"lut",        name:"لوط عليه السلام",         epithet:"نبي قوم لوط",            eps:2},
-  {id:"shuaib",     name:"شعيب عليه السلام",        epithet:"خطيب الأنبياء",          eps:2},
-  {id:"ismail",     name:"إسماعيل وإسحاق",          epithet:"الذبيح والبشرى",         eps:1},
+  {id:"ibrahim",    name:"إبراهيم عليه السلام",     epithet:"خليل الرحمن",            eps:1},
+  {id:"lut",        name:"لوط عليه السلام",         epithet:"نبي قوم لوط",            eps:1},
+  {id:"shuaib",     name:"شعيب عليه السلام",        epithet:"خطيب الأنبياء",          eps:1},
+  {id:"ismail",     name:"إسماعيل عليه السلام",     epithet:"الذبيح",                 eps:1},
+  {id:"ishaq",      name:"إسحاق عليه السلام",       epithet:"البشرى",                 eps:1},
   {id:"yaqub",      name:"يعقوب عليه السلام",       epithet:"إسرائيل",                eps:1},
-  {id:"yusuf",      name:"يوسف عليه السلام",        epithet:"الصدّيق",                eps:4},
+  {id:"yusuf",      name:"يوسف عليه السلام",        epithet:"الصدّيق",                eps:1},
   {id:"ayyub",      name:"أيوب عليه السلام",        epithet:"الصابر",                 eps:1},
   {id:"dhulkifl",   name:"ذو الكفل عليه السلام",    epithet:"من الصابرين",            eps:1},
   {id:"yunus",      name:"يونس عليه السلام",        epithet:"ذو النون",               eps:1},
-  {id:"musa",       name:"موسى وهارون",             epithet:"كليم الله وأخوه",        eps:8},
+  {id:"musa",       name:"موسى عليه السلام",        epithet:"كليم الله",              eps:1},
+  {id:"harun",      name:"هارون عليه السلام",       epithet:"أخو موسى",               eps:1},
   {id:"yusha",      name:"يوشع بن نون",             epithet:"فتى موسى",               eps:1},
+  {id:"dawud",      name:"داود عليه السلام",        epithet:"خليفة الله في الأرض",    eps:1},
+  {id:"sulayman",   name:"سليمان عليه السلام",      epithet:"نبيّ الجنّ والطير",      eps:1},
   {id:"ilyas",      name:"إلياس عليه السلام",       epithet:"نبي بني إسرائيل",        eps:1},
   {id:"alyasa",     name:"اليسع عليه السلام",       epithet:"من المصطفَين",           eps:1},
-  {id:"dawud",      name:"داود عليه السلام",        epithet:"خليفة الله في الأرض",    eps:1},
-  {id:"sulayman",   name:"سليمان عليه السلام",      epithet:"نبيّ الجنّ والطير",      eps:2},
   {id:"zakariya",   name:"زكريا عليه السلام",       epithet:"داعيًا في المحراب",      eps:1},
   {id:"yahya",      name:"يحيى عليه السلام",        epithet:"سيدًا وحصورًا",          eps:1},
-  {id:"isa",        name:"عيسى عليه السلام",        epithet:"روح الله وكلمته",        eps:3},
+  {id:"isa",        name:"عيسى عليه السلام",        epithet:"روح الله وكلمته",        eps:1},
   {id:"muhammad",   name:"محمد ﷺ",                  epithet:"خاتم النبيين",           eps:1}
 ];
-function storyFirstId(p){ return p.eps > 1 ? (p.id + "-1") : p.id; }
+/* أول حلقة: لو فيه مدخل بالاسم ده نفسه نستخدمه، وإلا الحلقة الأولى "الاسم-1".
+   من غيره أي قصة متعددة الحلقات كانت بتطلع «صوت · undefined». */
+function storyFirstId(p){
+  if(storyById(p.id)) return p.id;
+  if(storyById(p.id + "-1")) return p.id + "-1";
+  return p.id;
+}
+function storyEps(p){
+  var n = 0;
+  for(var i=0;i<STORIES.length;i++){
+    var id = STORIES[i].id;
+    if(id === p.id || id.indexOf(p.id + "-") === 0) n++;
+  }
+  return n || (p.eps || 1);
+}
 var STORY_LIST = STORY_ORDER.map(function(p){
   var first = storyFirstId(p);
   var data = storyById(first);
-  return {id:p.id, first:first, name:p.name, epithet:p.epithet, eps:p.eps,
-          live: !!data, duration: data ? data.duration : ""};
+  return {id:p.id, first:first, name:p.name, epithet:p.epithet, eps:storyEps(p),
+          live: !!(data && data.audio), duration: (data && data.duration) || ""};
 });
 var stEl = null;
 
@@ -1741,10 +1758,13 @@ function renderStories(){
   }
   var html = "";
   STORY_LIST.forEach(function(p, i){
-    var dur = p.live ? (storyById(p.id) || {}).duration : "";
+    var dur = p.duration || (storyById(p.first) || {}).duration || "";
+    var sub = p.live
+      ? ('صوت · ' + (dur || "—") + (p.eps > 1 ? ' · ' + toAr(p.eps) + ' حلقات' : ''))
+      : (p.eps > 1 ? (toAr(p.eps) + ' حلقات · قريبًا') : 'قريبًا');
     html += '<div class="trow' + (p.live ? " on" : " soon") + '" data-story="' + p.id + '">' +
       '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
-      '<div class="tt"><b>' + p.name + '</b><span>' + (p.live ? ('صوت · ' + dur) : (p.eps > 1 ? (toAr(p.eps) + ' حلقات · قريبًا') : 'قريبًا')) + '</span></div>' +
+      '<div class="tt"><b>' + p.name + '</b><span>' + sub + '</span></div>' +
       '<div class="td">' + toAr(i+1) + '</div></div>';
   });
   list.innerHTML = html;
@@ -1800,12 +1820,14 @@ function renderHomeShelves(){
   }
   var hs = $("homeStories");
   if(hs && !hs.childNodes.length){
-    STORY_LIST.slice(0, 3).forEach(function(p){
+    var shelf = STORY_LIST.filter(function(p){ return p.live; });
+    if(shelf.length < 3) shelf = STORY_LIST.slice(0, 3);
+    shelf.slice(0, 3).forEach(function(p){
       var el = document.createElement("article");
       el.className = "story";
       el.innerHTML = '<div class="gl"></div>' + (p.live ? '<div class="new">جديد</div>' : '') +
         '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
-        '<div class="tx"><b>' + p.name + '</b><span>' + (p.live ? 'صوت · ' + ((storyById(p.id) || {}).duration || '') : 'قريبًا') + '</span></div>';
+        '<div class="tx"><b>' + p.name + '</b><span>' + (p.live ? 'صوت · ' + (p.duration || '—') : 'قريبًا') + '</span></div>';
       el.addEventListener("click", function(){
         showView("stories");
         if(p.live) setTimeout(function(){ openStory(p.id); }, 80);
