@@ -810,11 +810,6 @@ function renderSurahList(){
     '</div>';
   });
   host.innerHTML = html || '<div class="empty">مفيش نتائج</div>';
-  var rail = $("qRail");
-  if(rail){
-    var marks = (qSeg === "juz") ? [1,5,10,15,20,25,30] : [1,5,10,20,30,40,50,60,70,80,90,100,110,114];
-    rail.innerHTML = marks.map(function(m){ return '<button data-jump="' + m + '">' + m + '</button>'; }).join("");
-  }
 }
 /* أحداث الفهرس — مرة واحدة، تفويض على العناصر */
 (function(){
@@ -822,13 +817,6 @@ function renderSurahList(){
   if(seg) seg.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("[data-qseg]") : null;
     if(b) qSegSet(b.getAttribute("data-qseg"));
-  });
-  var rail = $("qRail");
-  if(rail) rail.addEventListener("click", function(e){
-    var b = e.target.closest ? e.target.closest("[data-jump]") : null;
-    if(!b) return;
-    var card = document.querySelector('.qcard[data-k="' + b.getAttribute("data-jump") + '"]');
-    if(card && card.scrollIntoView) card.scrollIntoView({behavior:"smooth", block:"start"});
   });
   var host = $("surahList");
   if(host) host.addEventListener("click", function(e){
@@ -1420,7 +1408,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "89";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "90";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;

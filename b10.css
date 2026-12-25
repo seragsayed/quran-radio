@@ -159,8 +159,8 @@ html[data-theme="navy"] .qseg button.on{background:var(--gold);color:#0b1524}
 html[data-theme="green"] .qseg button.on{background:#2f6b4f;color:#fff}
 html[data-theme="teal"] .qseg button.on{background:#0e797f;color:#fff}
 .qsearch{margin-bottom:12px}
-.qidx{display:flex;gap:6px;align-items:flex-start}
-.qcards{flex:1;min-width:0}
+.qidx{display:block}
+.qcards{min-width:0}
 .qcard{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:16px;
   background:var(--card);border:1px solid var(--line2);cursor:pointer}
 .qcard:active{opacity:.9}
@@ -176,10 +176,6 @@ html[data-theme="teal"] .qplay svg{fill:#b08d3f}
 .qrosette::before,.qrosette::after{content:"";position:absolute;inset:6px;border:1.3px solid var(--gold);border-radius:3px}
 .qrosette::after{transform:rotate(45deg)}
 .qrosette i{position:relative;font-style:normal;font-size:12px;font-weight:700;color:var(--gold-soft);font-variant-numeric:tabular-nums}
-.qrail{position:sticky;top:64px;width:22px;flex:0 0 22px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0}
-.qrail button{width:22px;min-height:17px;border:0;background:transparent;color:var(--muted2);font-family:inherit;font-size:9px;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
-.qrail button:active{color:var(--gold)}
-
 /* ===== v88: الحالات والحركة ===== */
 body.offline #view-stories .feat{top:34px}
 body.offline .vhead{top:34px}
