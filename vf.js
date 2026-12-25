@@ -160,6 +160,10 @@
       var LH = 2.32;
 
       var lines = [].slice.call(pg.querySelectorAll('.mline'));
+      /* بسملة الفاتحة (آية ١:١) بتتوسّط السطر زي المطبوع، ومش بتتمدّد */
+      lines.forEach(function (l) {
+        if ((l.getAttribute('data-ayah') || '') === '1:1' || l.querySelector('[data-ayah="1:1"]')) l.classList.add('mcenter');
+      });
       lines.forEach(function (l) {
         l.style.letterSpacing = '0px'; l.style.wordSpacing = '0px';
         l.style.boxSizing = 'border-box';
@@ -201,7 +205,7 @@
 
       /* تبرير كل سطر: بنقيس ونعدّل لحد ما السطر يلمس الحدين (٣ محاولات كفاية) */
       lines.forEach(function (l) {
-        if (l.classList.contains('hdr') || l.classList.contains('band')) {
+        if (l.classList.contains('hdr') || l.classList.contains('band') || l.classList.contains('mcenter')) {
           l.style.letterSpacing = '';
           l.style.wordSpacing = '';
           return;
@@ -219,6 +223,12 @@
           if (ls > LSMAX) { ls = LSMAX; l.style.letterSpacing = ls.toFixed(3) + 'px'; break; }
           l.style.letterSpacing = ls.toFixed(3) + 'px';
           void l.offsetWidth;
+        }
+        /* البسملة المتوسّطة: بنزحزحها بنص الفراغ لأن سطور QCF بتترسم من اليمين */
+        if (l.classList.contains('mcenter')) {
+          var free = cw - lineW(l);
+          if (free > 0) { l.style.paddingRight = px(Math.round(free / 2)); l.style.paddingLeft = '0px'; }
+          return;
         }
         /* لو التمديد بالحروف وقف عند السقف، نكمّل الفرق بمسافة الكلمات */
         var w2 = lineW(l), d2 = (cw - 1) - w2;

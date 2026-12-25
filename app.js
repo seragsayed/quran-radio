@@ -608,7 +608,9 @@ function applyPrayer(t, hijri, placeName){
   $("placeLabel").textContent = placeName || city().name;
   if(hijri){
     var mn = HIJRI_MONTHS[hijri.month.en] || hijri.month.ar || hijri.month.en;
-    $("hijri").textContent = hijri.day+" "+mn+" "+hijri.year+" هـ";   /* أرقام لاتينية */
+    /* أرقام لاتينية دائمًا: بعض ردود الـAPI بترجع الأرقام عربية-هندية */
+    var _lat = function (v) { return String(v == null ? "" : v).replace(/[\u0660-\u0669]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩".indexOf(c); }); };
+    $("hijri").textContent = _lat(hijri.day)+" "+mn+" "+_lat(hijri.year)+" هـ";
   }
   renderPrayerList();
   tickCountdown();

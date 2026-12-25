@@ -390,3 +390,10 @@ html[data-dark] #qtext .mpage.mlines.qcf{box-shadow:inset 0 0 0 1px rgba(194,173
 #view-quran.reading .readerbar{gap:6px!important}
 #view-quran.reading .readerbar #vfRecBtn{max-width:106px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #view-quran.reading .readerbar .ttl span{font-size:10px}
+
+/* بسملة الفاتحة: في نص السطر زي المطبوع */
+#qtext .mpage .mline.mcenter,
+#qtext .mpage.mlines.qcf .mline.mcenter{
+  text-align:center!important;text-align-last:center!important;
+  padding-left:0!important;padding-right:0!important;
+}
