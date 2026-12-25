@@ -1267,7 +1267,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "37";
+var APPVER = "58";   /* يطابق رقم ?v= في index.html — نفس الرقم، عشان فحص التحديث ما يعملش reload كل مرة */
 function reloadForNewBuild(v){
   try{
     if(sessionStorage.getItem("qr_reloaded") === v) return false;
