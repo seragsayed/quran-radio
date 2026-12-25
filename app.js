@@ -74,9 +74,9 @@ var METHODS = [
 ];
 
 var THEMES = [
-  {id:"teal", name:"تيل",  bg:"#0e797f", accent:"#c2ad78", meta:"#f6f2e8"},
-  {id:"navy", name:"كحلي", bg:"#070d18", accent:"#c9a86a", meta:"#070d18"},
-  {id:"green", name:"أخضر وذهبي", bg:"#05170f", accent:"#d4af37", meta:"#05170f"}
+  {id:"teal", name:"تيل",  bg:"#F5F0E6", accent:"#14706A", meta:"#F5F0E6"},
+  {id:"navy", name:"تيل غامق", bg:"#0B3D3A", accent:"#2E9A90", meta:"#07211F"},
+  {id:"green", name:"أخضر وتيل", bg:"#05170f", accent:"#2E9A90", meta:"#05170f"}
 ];
 
 var PRAYERS = [
