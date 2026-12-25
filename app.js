@@ -723,27 +723,117 @@ function loadSurahList(){
     renderSurahPicker();
   }).catch(function(){ if(!surahList) $("surahList").innerHTML = '<div class="empty">تعذّر تحميل قائمة السور.<br>تأكد من الإنترنت وحاول تاني.</div>'; });
 }
-function renderSurahList(){
-  if(!surahList) return;
-  var q = ($("surahSearch").value||"").trim();
-  var host = $("surahList");
-  host.innerHTML = "";
-  var frag = document.createDocumentFragment();
-  surahList.forEach(function(s){
-    var nm = s.name;
-    if(q && nm.indexOf(q)===-1 && String(s.number).indexOf(q)===-1 && s.englishName.toLowerCase().indexOf(q.toLowerCase())===-1) return;
-    var row = document.createElement("div");
-    row.className = "sitem";
-    row.setAttribute("role","button");
-    row.setAttribute("tabindex","0");
-    row.setAttribute("aria-label","سورة "+nm);
-    row.innerHTML = '<div class="snum">'+arNum(s.number)+'</div><div class="t"><b>'+nm+'</b><span>'+s.englishName+'</span></div><div class="c">'+arNum(s.numberOfAyahs)+' آية</div>';
-    row.addEventListener("click", function(){ openSurah(s.number, 0); });
-    frag.appendChild(row);
-  });
-  host.appendChild(frag);
-  if(!host.children.length) host.innerHTML = '<div class="empty">مفيش نتائج</div>';
+/* ================= فهرس المصحف: سورة / جزء ================= */
+var qSeg = "surah", juzList = null;
+
+function juzLoad(){
+  if(juzList) return;
+  try{ var c = JSON.parse(localStorage.getItem("qr_juz_v1")||"null"); if(c && c.length === 30) juzList = c; }catch(e){}
+  fetch("quran/juz.json").then(function(r){ return r.json(); }).then(function(j){
+    if(!j || j.length !== 30) return;
+    juzList = j;
+    try{ localStorage.setItem("qr_juz_v1", JSON.stringify(j)); }catch(e){}
+    if(qSeg === "juz") renderSurahList();
+  }).catch(function(){});
 }
+function qSegSet(v){
+  qSeg = (v === "juz") ? "juz" : "surah";
+  var bs = document.querySelectorAll("#qSeg button");
+  for(var i=0;i<bs.length;i++){
+    var on = bs[i].getAttribute("data-qseg") === qSeg;
+    bs[i].classList.toggle("on", on);
+    bs[i].setAttribute("aria-selected", on ? "true" : "false");
+  }
+  var si = $("surahSearch");
+  if(si) si.setAttribute("placeholder", qSeg === "juz" ? "بحث برقم الجزء أو اسم السورة" : "بحث باسم السورة");
+  if(qSeg === "juz") juzLoad();
+  renderSurahList();
+  var lv = $("surahListView"); if(lv && lv.scrollIntoView) lv.scrollIntoView({block:"start"});
+}
+/* تشغيل التلاوة من الفهرس: يفتح السورة وبعدين يبدأ من الآية المطلوبة */
+function qPlayFrom(s, a){
+  openSurah(s, a || 0);
+  var tries = 0;
+  (function wait(){
+    tries++;
+    if(curSurah && curSurah.number === s && curAyahs.length){
+      if(typeof userLetGo === "function") userLetGo();
+      playAyah((a && a > 0) ? indexOfAyah(a) : 0);
+      return;
+    }
+    if(tries < 50) setTimeout(wait, 120);
+  })();
+}
+function renderSurahList(){
+  var host = $("surahList");
+  if(!host || !surahList) return;
+  var q = ($("surahSearch") && $("surahSearch").value || "").trim();
+  var items = [];
+  if(qSeg === "juz"){
+    juzLoad();
+    (juzList || []).forEach(function(j){
+      var m = surahMeta(j.surah);
+      var nm = m ? m.name : ("سورة " + j.surah);
+      var label = "الجزء " + j.juz;
+      var sub = "يبدأ من " + nm + " — آية " + j.ayah;
+      if(q && label.indexOf(q) === -1 && String(j.juz).indexOf(q) === -1 && nm.indexOf(q) === -1) return;
+      items.push({k:j.juz, label:label, sub:sub, s:j.surah, a:j.ayah});
+    });
+  } else {
+    surahList.forEach(function(s){
+      if(q && s.name.indexOf(q) === -1 && String(s.number).indexOf(q) === -1 && String(s.englishName).toLowerCase().indexOf(q.toLowerCase()) === -1) return;
+      items.push({k:s.number, label:"سورة " + s.name,
+                  sub:(s.placeAr || "") + " · عدد الآيات: " + s.numberOfAyahs,
+                  s:s.number, a:0});
+    });
+  }
+  var html = "";
+  items.forEach(function(it){
+    html += '<div class="qcard" data-k="' + it.k + '" data-s="' + it.s + '" data-a="' + it.a + '" role="button" tabindex="0" aria-label="' + it.label + '">' +
+      '<button class="qplay" data-play="1" aria-label="تشغيل ' + it.label + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>' +
+      '</button>' +
+      '<div class="qt"><b>' + it.label + '</b><span>' + it.sub + '</span></div>' +
+      '<span class="qrosette"><i>' + it.k + '</i></span>' +
+    '</div>';
+  });
+  host.innerHTML = html || '<div class="empty">مفيش نتائج</div>';
+  var rail = $("qRail");
+  if(rail){
+    var marks = (qSeg === "juz") ? [1,5,10,15,20,25,30] : [1,5,10,20,30,40,50,60,70,80,90,100,110,114];
+    rail.innerHTML = marks.map(function(m){ return '<button data-jump="' + m + '">' + m + '</button>'; }).join("");
+  }
+}
+/* أحداث الفهرس — مرة واحدة، تفويض على العناصر */
+(function(){
+  var seg = $("qSeg");
+  if(seg) seg.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-qseg]") : null;
+    if(b) qSegSet(b.getAttribute("data-qseg"));
+  });
+  var rail = $("qRail");
+  if(rail) rail.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-jump]") : null;
+    if(!b) return;
+    var card = document.querySelector('.qcard[data-k="' + b.getAttribute("data-jump") + '"]');
+    if(card && card.scrollIntoView) card.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  var host = $("surahList");
+  if(host) host.addEventListener("click", function(e){
+    var card = e.target.closest ? e.target.closest(".qcard") : null;
+    if(!card) return;
+    var sn = Number(card.getAttribute("data-s")), ay = Number(card.getAttribute("data-a")) || 0;
+    if(e.target.closest("[data-play]")){ qPlayFrom(sn, ay); return; }
+    openSurah(sn, ay);
+  });
+  if(host) host.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var card = e.target.closest ? e.target.closest(".qcard") : null;
+    if(!card) return;
+    e.preventDefault();
+    openSurah(Number(card.getAttribute("data-s")), Number(card.getAttribute("data-a")) || 0);
+  });
+})();
 
 function closeReader(){
   document.getElementById("view-quran").classList.remove("reading");
@@ -1294,7 +1384,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "85";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "86";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2843,15 +2933,18 @@ function openFromUrl(){
 }
 setTimeout(openFromUrl, 60);
 
-/* فتح المصحف يفتح آخر صفحة كان فيها */
+/* قسم القرآن بيفتح على الفهرس (سورة/جزء). الرجوع لآخر صفحة بقى من كارت «أكمل من حيث وقفت» */
+function quranLanding(){
+  if($("readerView")) $("readerView").style.display = "none";
+  if($("surahListView")) $("surahListView").style.display = "block";
+  document.getElementById("view-quran").classList.remove("reading");
+  renderResume();
+}
+/* أي ضغطة على «القرآن» تفتح الفهرس، مش آخر صفحة */
 document.addEventListener("click", function(e){
   var el = e.target && e.target.closest ? e.target.closest('[data-view="quran"]') : null;
   if(!el) return;
-  setTimeout(function(){
-    if(S.quran.page && $("readerView") && $("readerView").style.display === "none"){
-      renderPage(S.quran.page, 0);
-    }
-  }, 0);
+  setTimeout(quranLanding, 0);
 });
 
 

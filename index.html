@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="./v7.css?v=75">
 <link rel="stylesheet" href="./v8.css?v=2">
 <link rel="stylesheet" href="./v9.css?v=3">
-<link rel="stylesheet" href="./b10.css?v=5">
+<link rel="stylesheet" href="./b10.css?v=6">
 </head>
 <body>
 <div id="splash" aria-hidden="true">
@@ -308,12 +308,18 @@
         <div class="smeta" id="resumeText" style="margin-bottom:10px">—</div>
         <button class="btn gold" id="resumeBtn">افتح الموضع</button>
       </div>
-      <div class="slead">اختَر سورة، أو ابحث باسمها أو برقمها.</div>
-      <div class="searchbox">
-        <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
-        <input id="surahSearch" placeholder="دوّر على سورة…" aria-label="بحث في السور">
+      <div class="qseg" id="qSeg" role="tablist" aria-label="سورة أو جزء">
+        <button class="on" data-qseg="surah" role="tab" aria-selected="true">سورة</button>
+        <button data-qseg="juz" role="tab" aria-selected="false">جزء</button>
       </div>
-      <div class="card"><div id="surahList"></div></div>
+      <div class="searchbox qsearch">
+        <svg viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/></svg>
+        <input id="surahSearch" placeholder="بحث باسم السورة" aria-label="بحث في السور">
+      </div>
+      <div class="qidx">
+        <div class="qrail" id="qRail" aria-hidden="true"></div>
+        <div id="surahList" class="qcards"></div>
+      </div>
     </div>
 
     <div id="readerView" style="display:none">
@@ -517,6 +523,6 @@
 <audio id="audio" preload="none" playsinline></audio>
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=3"></script>
-<script src="./app.js?v=85"></script>
+<script src="./app.js?v=86"></script>
 </body>
 </html>

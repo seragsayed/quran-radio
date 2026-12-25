@@ -150,3 +150,32 @@ html[data-theme="teal"] .feat .stepchip.on{background:#c2ad78;border-color:#c2ad
 .dcard .dh span svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
 /* نص تنبيه قسم القصص كان بلون فاتح على خلفية كريمي — صعب يتقرأ */
 .snote{color:var(--text);opacity:.84}
+
+/* ===== v86: فهرس المصحف — سورة/جزء، كروت بالوردة، شريط أرقام ===== */
+.qseg{display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--fieldbg);border:1px solid var(--line2);margin:0 0 12px}
+.qseg button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.qseg button.on{background:#0e797f;color:#fff}
+html[data-theme="navy"] .qseg button.on{background:var(--gold);color:#0b1524}
+html[data-theme="green"] .qseg button.on{background:#2f6b4f;color:#fff}
+html[data-theme="teal"] .qseg button.on{background:#0e797f;color:#fff}
+.qsearch{margin-bottom:12px}
+.qidx{display:flex;gap:6px;align-items:flex-start}
+.qcards{flex:1;min-width:0}
+.qcard{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:16px;
+  background:var(--card);border:1px solid var(--line2);cursor:pointer}
+.qcard:active{opacity:.9}
+.qplay{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line2);background:var(--accentsoft);
+  display:flex;align-items:center;justify-content:center;cursor:pointer}
+.qplay svg{width:14px;height:14px;fill:var(--gold-soft);margin-right:-2px}
+html[data-theme="teal"] .qplay{background:rgba(194,173,120,.12);border-color:rgba(194,173,120,.45)}
+html[data-theme="teal"] .qplay svg{fill:#b08d3f}
+.qt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+.qt b{font-size:13.5px;font-weight:700}
+.qt span{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qrosette{position:relative;width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+.qrosette::before,.qrosette::after{content:"";position:absolute;inset:6px;border:1.3px solid var(--gold);border-radius:3px}
+.qrosette::after{transform:rotate(45deg)}
+.qrosette i{position:relative;font-style:normal;font-size:12px;font-weight:700;color:var(--gold-soft);font-variant-numeric:tabular-nums}
+.qrail{position:sticky;top:64px;width:22px;flex:0 0 22px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0}
+.qrail button{width:22px;min-height:17px;border:0;background:transparent;color:var(--muted2);font-family:inherit;font-size:9px;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.qrail button:active{color:var(--gold)}
