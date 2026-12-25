@@ -4047,7 +4047,17 @@ setTimeout(function(){ try{ if(!surahList) loadSurahList(); }catch(e){} }, 0);
     tafWait.push(cb);
     if(tafLoading) return;
     tafLoading = true;
-    fetch("./tafsir.json").then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); })
+    function tafPlain(){
+      return fetch("./tafsir.json").then(function(r){ if(!r.ok) throw new Error("http"); return r.json(); });
+    }
+    function tafGz(){
+      if(typeof DecompressionStream === "undefined") return Promise.reject(new Error("no-ds"));
+      return fetch("./tafsir.json.gz").then(function(r){
+        if(!r.ok) throw new Error("http");
+        return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).json();
+      });
+    }
+    tafGz().catch(tafPlain)
       .then(function(j){
         TAF = j || {}; tafLoading = false;
         var w = tafWait.slice(); tafWait = [];
