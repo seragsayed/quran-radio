@@ -1,0 +1,2 @@
+# build cache for the Quran text pipeline (the bundle itself is committed)
+scripts/.cache/
