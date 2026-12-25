@@ -1,0 +1,28 @@
+name: Quran text bundle
+
+# Three layers, in the order they fail cheapest:
+#   1. bundle integrity against the manifest, and the page map (offline)
+#   2. the bundle rebuilt from a fresh download of the pinned Tanzil file
+#   3. the app painting all 604 pages from the bundle, diffed against it
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  quran-text:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Bundle integrity (offline)
+        run: node scripts/build-quran-text.mjs --check
+
+      - name: Bundle matches a fresh download of the pinned Tanzil file
+        run: node scripts/build-quran-text.mjs --check-source
+
+      - name: The app paints the bundle exactly, all 604 pages
+        run: node verify/render-check.mjs
