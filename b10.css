@@ -355,3 +355,7 @@ body:has(#view-quran.reading){overflow:hidden;overscroll-behavior:none}
 #view-quran.reading #readerView > .card{padding:6px !important}
 #view-quran.reading #qtext{height:auto !important;min-height:0 !important;max-height:none !important;justify-content:flex-start !important}
 #view-quran.reading #readerView > .card{min-height:0 !important;height:auto !important}
+
+/* أرقام الآيات (الوردات): كانت نازلة تحت السطر بـvertical-align:-.2em — تترفع لمستوى الكلام */
+.mlines.qcf .qcfnum{vertical-align:-.06em !important}
+.mline .num{vertical-align:-.14em !important}
