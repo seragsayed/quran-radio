@@ -1,5 +1,5 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v130";
+const CACHE = "quran-radio-v131";
 const SHELL = [
   "./",
   "./index.html",
@@ -43,6 +43,7 @@ const SHELL = [
   "./settings-extra.js",
   "./settings-hub.js",
   "./design-system.js",
+  "./player-extra.js",
   "./home-extra.js",
   "./duas-data.js",
   "./path24.js",
