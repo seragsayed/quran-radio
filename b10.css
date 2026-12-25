@@ -262,3 +262,17 @@ body:has(.mini.show) .selbar{bottom:calc(var(--nav-h) + var(--mini-gap) + var(--
 .selinfo{max-width:44vw}
 .selbar .selplay{white-space:nowrap;flex:0 0 auto}
 .selbar .selx{flex:0 0 auto}
+
+/* شريط اختيار الآية: خلفية معتمة عشان يبان فوق نص المصحف */
+.selbar{background:#fffdf6;box-shadow:0 10px 26px -12px rgba(18,63,66,.45)}
+.selinfo{color:#123f42}
+html[data-theme="navy"] .selbar,html[data-dark] .selbar{background:#122238;border-color:#e2c478;box-shadow:0 12px 28px -14px rgba(0,0,0,.8)}
+html[data-theme="navy"] .selinfo,html[data-dark] .selinfo{color:#f3e9cf}
+
+/* شريط المصحف السفلي كان بيتغطى بكارت الصفحة — لازم يبقى فوقه */
+.qbar.fixedbar{z-index:45}
+#readerView > .card{position:relative;z-index:1}
+
+/* .view.active عندها animation/transform، وده بيكسر position:fixed جواها
+   (شريط المصحف كان بيقع ورا التاب بار). نلغيها لصفحة المصحف بس. */
+#view-quran.active{animation:none !important;transform:none !important}
