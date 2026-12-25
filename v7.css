@@ -146,7 +146,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 
 /* ===== v70: خرطوشة السورة: معيّن عريض بأطراف مدببة ومساحة حقيقية حوالين الاسم ===== */
 .mpage.mlines.qcf .mline.band{height:auto!important}
-.mband2{height:36px;max-height:none;border-radius:0;border:0;box-shadow:none}
+.mband2{height:calc(100% - 6px);max-height:34px;border-radius:0;border:0;box-shadow:none}
 .mband2 .bmed{width:15px;height:26px}
 .mband2 .bnm{
   min-width:74%;height:calc(100% - 2px);padding:0 2.6em;box-sizing:border-box;
@@ -162,4 +162,4 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 .mlines.qcf .mline.end,
 .mlines.qcf.sparse .mline{text-align:center;text-align-last:center}
 .mpage.mlines.qcf .mline.band{height:auto;display:flex;align-items:center;justify-content:center}
-.mlines.qcf .mline.hdr .qrun{font-size:.94em}
+.mlines.qcf .mline.hdr .qrun{font-size:.80em;line-height:1}

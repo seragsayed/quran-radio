@@ -1239,7 +1239,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "71";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "72";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -2188,18 +2188,33 @@ function sizePage(host){
   var pcs = getComputedStyle(pg);
   var padT = parseFloat(pcs.paddingTop)||0, padB = parseFloat(pcs.paddingBottom)||0;
   var innerH = (pg.clientHeight - padT - padB);
-  var extraRows = pg.querySelectorAll(".mline.band").length * 7 + pg.querySelectorAll(".mline.hdr:not(.band)").length * 5;
-  var pitch = Math.max(12, (innerH - extraRows) / 15);            /* شبكة 15 سطر مطبوعة */
+  /* v72: إيقاع رأسي — كل الصفوف بنفس المقاس، وتتوزّع على ارتفاع الصفحة كله */
+  var nRows = parseInt(pg.getAttribute("data-rows"), 10) || 15;
+  var natural = Math.max(12, innerH / 15);
+  var pitch = Math.max(natural, Math.min(innerH / nRows, natural * 1.35));
+  pg.style.gridTemplateRows = "repeat(" + nRows + ", " + (Math.round(pitch * 100) / 100) + "px)";
+  pg.style.setProperty("--mpitch", (Math.round(pitch * 100) / 100) + "px");            /* شبكة 15 سطر مطبوعة */
   pg.style.setProperty("--mpitch", (Math.round(pitch*100)/100) + "px");
   fitLines();
-  /* v70: الخانة لازم تبقى قد أطول سطر فعليًا، وإلا السطور تركب على بعضها (صفحة ١) */
+  /* الخانة لازم تبقى قد أطول سطر فعليًا، وإلا السطور تركب على بعضها */
   var tallest = 0;
   pg.querySelectorAll(".mline").forEach(function(e){
     var h = e.getBoundingClientRect().height;
     if(h > tallest) tallest = h;
   });
   if(tallest > pitch + 0.5){
-    pitch = Math.ceil(tallest);
+    pitch = Math.ceil(tallest + 1);
+    if(pitch * nRows > innerH){                       /* لو زادت، صغّر الخط بدل ما تخرجه بره الصفحة */
+      var scale = innerH / (pitch * nRows);
+      var cur = parseFloat(getComputedStyle(host).getPropertyValue("--qsize")) || 21;
+      host.style.setProperty("--qsize", Math.max(10, Math.floor(cur * scale * 2) / 2) + "px");
+      tallest = 0;
+      pg.querySelectorAll(".mline").forEach(function(e){
+        var h2 = e.getBoundingClientRect().height; if(h2 > tallest) tallest = h2;
+      });
+      pitch = Math.max(12, Math.min(tallest + 1, innerH / nRows));
+    }
+    pg.style.gridTemplateRows = "repeat(" + nRows + ", " + pitch + "px)";
     pg.style.setProperty("--mpitch", pitch + "px");
   }
   evenBands(host);
@@ -2279,13 +2294,8 @@ function paintQcf(d, n){
   var sparse = lines.length < 15;                    /* صفحة أقل من 15 سطر مطبوع = سطورها متوسطة زي المطبوع */
   var gridRows = sparse ? lines.length : 15;          /* الصفحة الناقصة: كتلة السطور بتتوسّط رأسيًا */
   var rowTpl = [];
-  for(var ri = 0; ri < gridRows; ri++){
-    var rl = lines[ri];
-    var rBand = rl && rl.words.length === 1 && rl.words[0].type === "surah_header";
-    var rBasm = rl && rl.words.length === 1 && rl.words[0].type === "bismillah";
-    rowTpl.push(rBand ? "calc(var(--mpitch,34px) + 7px)" : (rBasm ? "calc(var(--mpitch,34px) + 5px)" : "var(--mpitch,34px)"));
-  }
-  html += '<div class="mpage mlines qcf' + (sparse ? " sparse" : "") + '" data-noframe="1" data-nlines="' + lines.length + '" style="grid-template-rows:' + rowTpl.join(",") + '">';
+  for(var ri = 0; ri < gridRows; ri++){ rowTpl.push("var(--mpitch,34px)"); }
+  html += '<div class="mpage mlines qcf' + (sparse ? " sparse" : "") + '" data-noframe="1" data-nlines="' + lines.length + '" data-rows="' + gridRows + '" style="grid-template-rows:' + rowTpl.join(",") + '">';
   lines.forEach(function(ln){
     var isLast = ln.line === lines.length;
     var isBand = ln.words.length === 1 && ln.words[0].type === "surah_header";
