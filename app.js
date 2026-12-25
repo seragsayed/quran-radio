@@ -710,8 +710,7 @@ function reciter(){
   return RECITERS[0];
 }
 function setQuranFont(){
-  $("qtext").style.setProperty("--qsize", (S.quran.fontSize||21)+"px");
-  $("fontVal").textContent = (S.quran.fontSize||21)+"px";
+  /* v106: حجم خط المصحف ثابت — الإعداد اتشال بطلب سراج */
 }
 
 var surahListAsked = false;
@@ -923,7 +922,7 @@ function playAyah(i, quiet, single){
   /* one source at a time: starting a verse stops the radio/reciter player */
   plStopOthers("quran");
   highlight(i);                 /* mark it at once, before the bytes arrive */
-  msSet("ayah"); msHandlers(); msState("playing");
+  msSet("ayah"); msState("playing");
   var r = reciter();
   var src = "https://cdn.islamic.network/quran/audio/"+r.bitrate+"/"+r.id+"/"+curAyahs[i].number+".mp3";
   qAudio.src = src;
@@ -1275,8 +1274,7 @@ function renderSettings(){
   $("methodSel").value = String(S.settings.method);
   $("reciterSel").value = S.quran.reciter;
   $("minBefore").value = String(S.settings.minutesBefore);
-  $("fontRange").value = S.quran.fontSize;
-  $("fontVal").textContent = S.quran.fontSize+"px";
+
   var host = $("notifyRows");
   host.innerHTML = "";
   PRAYERS.forEach(function(p){
@@ -1309,9 +1307,9 @@ $("methodSel").addEventListener("change", function(e){
 $("minBefore").addEventListener("change", function(e){
   S.settings.minutesBefore = Number(e.target.value); save();
 });
-$("fontRange").addEventListener("input", function(e){
+if($("fontRange")) $("fontRange").addEventListener("input", function(e){
   S.quran.fontSize = Number(e.target.value); save(); setQuranFont();
-  $("fontVal").textContent = S.quran.fontSize+"px";
+  if($("fontVal")) $("fontVal").textContent = S.quran.fontSize+"px";
 });
 $("notifyBtn").addEventListener("click", requestNotify);
 $("clearPosBtn").addEventListener("click", function(){
@@ -1481,7 +1479,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "104";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "106";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -1706,7 +1704,15 @@ function msHandlers(){
   };
   safe("play", function(){
     var k = msActive();
-    if(k === "story"){ stLoadAudio(true); return; }
+    if(k === "story"){
+      /* لو فيه ملف محمّل ومتقدّم في التشغيل: كمّل من نفس المكان — ممنوع load() أو src جديد */
+      if(stEl && stEl.getAttribute("src") && stEl.currentTime > 0.2){
+        var pr0 = stEl.play(); if(pr0 && pr0.catch) pr0.catch(function(){});
+        msState("playing"); msPosition();
+        return;
+      }
+      stLoadAudio(true); return;
+    }
     if(k === "quran"){ if(qAudio.paused) qAudio.play().catch(function(){}); return; }
     if(!audio.paused) return;
     startRadio();
@@ -1983,7 +1989,7 @@ function storyAudio(){
     msBind(stEl);
     stEl.addEventListener("playing", function(){ plNote("story"); });
     stEl.addEventListener("pause", function(){ plPaused("story"); });
-    stEl.addEventListener("play", function(){ stPaint(true); msSet("story"); msHandlers(); msState("playing"); msPosition(); });
+    stEl.addEventListener("play", function(){ stPaint(true); msSet("story"); msState("playing"); msPosition(); });
     stEl.addEventListener("loadedmetadata", function(){ msPosition(); });
     stEl.addEventListener("pause", function(){ stPaint(false); if(!stEl.ended) msState("paused"); });
     stEl.addEventListener("timeupdate", function(){
@@ -3145,7 +3151,7 @@ function playAyah(i, quiet, single){
   playIdx = i;
   plStopOthers("quran");
   highlight(i);
-  msSet("ayah"); msHandlers(); msState("playing");
+  msSet("ayah"); msState("playing");
   var r = reciter();
   var src = "https://cdn.islamic.network/quran/audio/"+r.bitrate+"/"+r.id+"/"+curAyahs[i].number+".mp3";
   qAudio.src = src;
@@ -3266,7 +3272,20 @@ function playSelAyah(){
   host.addEventListener("touchend", function(e){
     var t = e.changedTouches[0]; if(!t) return;
     var dx = t.clientX - sx, dy = t.clientY - sy;
-    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3) flipPage(dx < 0 ? 1 : -1);
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.3){ flipPage(dx < 0 ? 1 : -1); return; }
+    /* ضغطة بإصبع (مش سحب): حدّد الآية تحت الإصبع فورًا — iOS مبينفّذش click على النص هنا */
+    if(Math.abs(dx) < 14 && Math.abs(dy) < 14){
+      var el = document.elementFromPoint(t.clientX, t.clientY);
+      var hit = el && el.closest ? el.closest("[data-ayah]") : null;
+      if(hit){
+        var r2 = host.getBoundingClientRect();
+        var x2 = t.clientX - r2.left;
+        if(x2 > r2.width * 0.88){ flipPage(1); return; }
+        if(x2 < r2.width * 0.12){ flipPage(-1); return; }
+        userLetGo();
+        selSetByKey(hit.getAttribute("data-ayah"));
+      }
+    }
   }, {passive:true});
 })();
 
@@ -3275,7 +3294,7 @@ function fitPage(){
   var host = $("qtext"); if(!host) return;
   var mp = host.querySelector(".mpage"); if(!mp) return;
   if($("readerView").style.display === "none") return;
-  var max = Number(S.quran.fontSize) || 21;
+  var max = 22;   /* v106: مقاس ثابت للمصحف */
   var bar = document.querySelector(".qbar.fixedbar");
   var barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight;
   /* المساحة الحقيقية: من أول حرف الصفحة لحد ما فوق الشريط */
@@ -3303,7 +3322,7 @@ function readerIndex(){
   }
   return -1;
 }
-$("fontRange").addEventListener("input", function(){ setTimeout(fitPage, 40); });
+if($("fontRange")) $("fontRange").addEventListener("input", function(){ setTimeout(fitPage, 40); });
 if(!S.quran.page) S.quran.page = 1;
 
 /* لينكات مباشرة: ?page=50 أو ?ayah=2:255 */
