@@ -106,7 +106,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 .mlines.qcf .qcfnum{font-size:1.4em;vertical-align:-.2em;width:auto;height:auto;margin:0 .05em;display:inline;color:#0b3f42;-webkit-text-fill-color:#0b3f42}
 
 /* ===== قارئ المصحف بعرض الشاشة كاملة + قيم قابلة للضبط ===== */
-:root{--mratio:1.62;--mpad-top:6px;--mpad-x:18px;--mpad-bot:26px;--mband-gap:0.40;--mband-fit:0.86}
+:root{--mratio:1.62;--mpad-top:6px;--mpad-x:18px;--mpad-bot:26px;--mband-gap:0.40;--mband-fit:0.62}
 #view-quran.reading .viewhead,
 #view-quran.reading #surahListView{display:none!important}
 #view-quran.reading #readerView{padding-top:6px}
@@ -131,7 +131,7 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
   height:30px;min-width:70%;max-width:86%;padding:0 10px;border-radius:7px;background:#f8f1df;
   border:1px solid #c2ad78;
   box-shadow:inset 0 0 0 1px #f8f1df,inset 0 0 0 2px rgba(194,173,120,.75),0 1px 2px rgba(11,63,66,.18)}
-.mband2 .bnm .bw{display:block;line-height:1;color:#0b3f42;-webkit-text-fill-color:#0b3f42;font-size:22px;letter-spacing:0}
+.mband2 .bnm .bw{display:block;line-height:1;color:#0b3f42;-webkit-text-fill-color:#0b3f42;font-size:19px;letter-spacing:0}
 .mband2 .bmed{width:26px;height:26px;display:block;line-height:0;position:relative;z-index:1}
 .mband2 .bmed svg{display:block}
 .mlines.qcf .mpageno,.mpageno{font-size:15px;font-weight:700;color:#0a5c61;opacity:1;text-align:center;padding-top:8px;font-family:'Cairo',sans-serif;letter-spacing:.5px}
@@ -143,3 +143,22 @@ html[data-theme="navy"] .mbasm{color:var(--gold-soft)}
 
 .mhead .msname{display:inline-flex;align-items:center;gap:6px}
 .mhead .hic{display:block;line-height:0}
+
+/* ===== v70: خرطوشة السورة: معيّن عريض بأطراف مدببة ومساحة حقيقية حوالين الاسم ===== */
+.mpage.mlines.qcf .mline.band{height:auto!important}
+.mband2{height:36px;max-height:none;border-radius:0;border:0;box-shadow:none}
+.mband2 .bmed{width:15px;height:26px}
+.mband2 .bnm{
+  min-width:74%;height:calc(100% - 2px);padding:0 2.6em;box-sizing:border-box;
+  border:0;border-radius:0;box-shadow:none;background-color:transparent;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40' preserveAspectRatio='none'><path d='M1 20 L20 2 H220 L239 20 L220 38 H20 Z' fill='%23fdfaf3' stroke='%23c2ad78' stroke-width='2'/><path d='M7 20 L23 6 H217 L233 20 L217 34 H23 Z' fill='none' stroke='%23e9dcb6' stroke-width='1.2'/></svg>");
+  background-size:100% 100%;background-repeat:no-repeat;
+}
+/* ===== v70: ترتيب السطر من اليمين لليسار، توسيط كل سطر، بسملة في سطر مستقل ===== */
+.mlines.qcf .qrun{unicode-bidi:bidi-override}
+.mlines.qcf .mline,
+.mlines.qcf .mline.hdr,
+.mlines.qcf .mline.end,
+.mlines.qcf.sparse .mline{text-align:center;text-align-last:center}
+.mpage.mlines.qcf .mline.band{height:auto;display:flex;align-items:center;justify-content:center}
+.mlines.qcf .mline.hdr .qrun{font-size:.94em}
