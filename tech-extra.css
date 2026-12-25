@@ -1,0 +1,127 @@
+/* ================================================================
+   tech-extra.css — المسار ٧ (تقني وتحسينات)
+   كل حاجة هنا مضافة، مفيش أي قاعدة موجودة اتغيّرت إلا اللي متعلّمة
+   بكلمة «RTL» تحت (تسريبات اتجاه في ملفات قديمة).
+   ================================================================ */
+
+/* ---------- كروت الإعدادات الجديدة ---------- */
+.tech-card { margin-top: 12px; }
+.tech-card .slead { font-size: 12.5px; line-height: 1.9; color: var(--muted); margin: 2px 0 10px; }
+
+.tech-limits { display: flex; flex-direction: column; gap: 8px; }
+.tech-limit {
+  display: block; border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; background: rgba(127, 127, 127, .04);
+}
+.tech-limit b { display: block; font-size: 12.5px; margin-bottom: 3px; color: var(--text); }
+.tech-limit span { display: block; font-size: 11.5px; line-height: 1.85; color: var(--muted); }
+.tech-limit.good { border-color: rgba(194, 173, 120, .55); }
+.tech-limit.good b { color: var(--gold); }
+.tech-hint {
+  margin-top: 10px; border-radius: 12px; padding: 10px 12px; font-size: 11.5px; line-height: 1.85;
+  background: rgba(194, 173, 120, .12); border: 1px dashed rgba(194, 173, 120, .5); color: var(--text);
+}
+.tech-card.tech-flash { animation: techFlash 1.6s ease; }
+@keyframes techFlash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(194, 173, 120, 0); }
+  30% { box-shadow: 0 0 0 3px rgba(194, 173, 120, .55); }
+}
+
+/* ---------- عدّاد المؤقتات ---------- */
+.tech-stats {
+  margin-top: 10px; font-size: 11px; color: var(--muted); line-height: 1.8;
+  font-variant-numeric: tabular-nums; direction: rtl;
+}
+
+/* ---------- شيت الاختصارات ---------- */
+.tech-sheet {
+  position: fixed; inset: 0; z-index: 90; display: none;
+  background: rgba(4, 10, 16, .62); backdrop-filter: blur(6px);
+  align-items: flex-end; justify-content: center; padding: 0;
+}
+.tech-sheet.show { display: flex; }
+.tech-sheet-box {
+  width: 100%; max-width: 520px; max-height: 86vh; overflow: auto;
+  background: var(--navbg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 20px 20px 0 0;
+  padding: 14px 14px calc(16px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 40px rgba(0, 0, 0, .28);
+  animation: techUp .22s ease;
+}
+@keyframes techUp { from { transform: translateY(18px); opacity: .6; } to { transform: none; opacity: 1; } }
+.tech-sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.tech-sheet-head b { font-size: 15px; }
+.tech-x {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line);
+  background: transparent; color: var(--text); font-size: 13px; cursor: pointer;
+}
+.tech-sheet-sub { font-size: 11.5px; line-height: 1.85; color: var(--muted); margin-bottom: 12px; }
+
+.tech-sc-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.tech-sc {
+  display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto;
+  gap: 2px 8px; text-align: right; width: 100%;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(127, 127, 127, .05);
+  padding: 9px 11px; color: var(--text); cursor: pointer; font: inherit;
+}
+.tech-sc:active { transform: scale(.99); }
+.tech-sc-ic {
+  grid-row: 1 / span 2; align-self: center; text-align: center;
+  font-size: 15px; color: var(--gold);
+}
+.tech-sc-nm { font-size: 12.5px; font-weight: 600; }
+.tech-sc-url {
+  font-size: 10px; color: var(--muted); direction: ltr; unicode-bidi: isolate;
+  text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.tech-kb { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.tech-kb > b { font-size: 12.5px; }
+.tech-kb-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 8px; }
+.tech-kb-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); }
+.tech-kb-row kbd {
+  min-width: 22px; padding: 2px 6px; border-radius: 6px; text-align: center;
+  border: 1px solid var(--line); background: rgba(127, 127, 127, .1);
+  font-family: ui-monospace, monospace; font-size: 10.5px; color: var(--text);
+}
+.tech-sheet-note {
+  margin-top: 14px; font-size: 11px; line-height: 1.9; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 10px;
+}
+
+/* ---------- ٣٢) وضع توفير الطاقة ---------- */
+html.tech-lite .hglow,
+html.tech-lite .hero .hglow { display: none !important; }
+html.tech-lite * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition-duration: .01ms !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+}
+html.tech-lite .hbg { filter: none !important; }
+html.tech-lite .splash { display: none !important; }
+
+/* ---------- ٣٣) RTL: تسريبات اتجاه ---------- */
+/* قيم لاتينية/أرقام وسط جملة عربية: عزل اتجاهي بدل ما تتقلب */
+.tech-ltr, [data-bidi] { unicode-bidi: isolate; }
+
+/* المدخلات: النص يبدأ من اليمين في كل المتصفحات، والـplaceholder كذلك */
+html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select { text-align: start; }
+html[dir="rtl"] input::placeholder, html[dir="rtl"] textarea::placeholder { text-align: start; }
+
+/* شريط التقدير/الصوت: في RTL المفروض يبدأ من اليمين وينتهي شمال،
+   والمقبض يتحرك في نفس اتجاه التعبئة. فايرفوكس بيعكس لوحده،
+   وكروم بيعتمد على direction — بنثبّتها صريح. */
+html[dir="rtl"] input[type="range"] { direction: rtl; }
+html[dir="rtl"] input[type="range"]::-moz-range-progress { background: var(--gold); }
+
+/* اللي كان بيتحسب من الشمال: مسافات فيزيكية في ملفات قديمة */
+.vf-car .cv .lb { margin-left: 0; margin-inline-start: 6px; }
+.b10-stbar::after, .stbar::after { left: 0; right: 0; }
+
+/* النصوص اللي بتيجي من المستخدم أو من الشبكة: اتجاهها من أول حرف قوي،
+   فلو كتب إنجليزي ما يقلبش السطر كله */
+.tech-bidi-auto { unicode-bidi: plaintext; }

@@ -38,11 +38,27 @@
   "shortcuts": [
     {
       "name": "المصحف",
-      "url": "./#quran"
+      "short_name": "المصحف",
+      "url": "./#quran",
+      "description": "افتح المصحف على آخر صفحة وقفت عندها"
+    },
+    {
+      "name": "القبلة",
+      "short_name": "القبلة",
+      "url": "./#qibla",
+      "description": "اتجاه القبلة بالبوصلة"
     },
     {
       "name": "الأذكار",
-      "url": "./#adhkar"
+      "short_name": "الأذكار",
+      "url": "./#adhkar",
+      "description": "أذكار الصباح والمساء"
+    },
+    {
+      "name": "إذاعة مباشرة",
+      "short_name": "إذاعة",
+      "url": "./#radio",
+      "description": "شغّل إذاعة القرآن الكريم"
     }
   ]
 }
