@@ -1598,7 +1598,7 @@ function renderComp(){
   if(!host) return;
   host.innerHTML = "";
   [COMP.s1, COMP.s2].forEach(function(season){ host.appendChild(compSeason(season)); });
-  if($("compMeta")) $("compMeta").textContent = "الموسم الأول ٢٦ حلقة · الثاني ١١";
+  if($("compMeta")) $("compMeta").textContent = "الموسم الأول 26 حلقة · الثاني 11";
 }
 function openComp(ep, season){
   plStopOthers("quran");

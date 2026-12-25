@@ -544,7 +544,7 @@
     lastRender();
   }
   function buildLastView() {
-    var v = makeView("last5", "آخر ٥ آيات", "more");
+    var v = makeView("last5", "آخر 5 آيات", "more");
     var card = mk("div", "card");
     var head = mk("div", "shead");
     head.appendChild(mk("div", "stitle", "آخر المواضع اللي وقفت عندها"));
@@ -768,7 +768,7 @@
     var settings = more.querySelector('[data-view="settings"]');
     var rows = [
       moreRow("data-sx", "المسبحة", function () { go("tasbih"); tasRender(); }, false),
-      moreRow("data-sx", "آخر ٥ آيات", function () { go("last5"); lastRender(); }, true),
+      moreRow("data-sx", "آخر 5 آيات", function () { go("last5"); lastRender(); }, true),
       moreRow("data-sx", "وضع الأطفال", kidsOpen, false),
       moreRow("data-sx", "الإبلاغ عن مشكلة", reportOpen, true),
       moreRow("data-sx", "مشاركة التطبيق", shareApp, true)
