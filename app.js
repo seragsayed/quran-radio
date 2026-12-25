@@ -194,8 +194,13 @@ var audio = $("audio"), radioState = {playing:false, idx:0, urls:[], want:false}
 })();
 
 /* ---------------- sleep timer ---------------- */
-function fmtTimeAr(t){                       /* 05:15 -> ٥:١٥ (الصفر اللي في الأول بيبان كنقطة ويلخبط) */
-  return toAr(String(t||"").replace(/^0(\d):/,"$1:"));
+function fmtTimeAr(t){                       /* 05:15 -> 5:15 ص — أرقام لاتينية بنظام ١٢ ساعة */
+  var s = String(t||"").replace(/^0(\d):/,"$1:");
+  var p = s.split(":"); if(p.length<2) return s;
+  var h = Number(p[0]), m = p[1];
+  var half = h < 12 ? "ص" : "م";
+  var h12 = h % 12; if(h12 === 0) h12 = 12;
+  return h12 + ":" + m + " " + half;
 }
 function toAr(n){
   var d = "٠١٢٣٤٥٦٧٨٩";
@@ -631,13 +636,13 @@ function wirdRender(){
   if(!w.days) w.days = {};
   if(!w.target) w.target = 20;
   var today = todayKey(), n = w.days[today] || 0;
-  $("wirdCount").textContent = arNum(n);
-  $("wirdTarget").textContent = arNum(w.target);
+  $("wirdCount").textContent = String(n);
+  $("wirdTarget").textContent = String(w.target);
   var pct = Math.min(100, Math.round(n / w.target * 100));
   $("ring").style.setProperty("--p", pct);
-  $("ringLabel").textContent = toAr(pct)+"%";
+  $("ringLabel").textContent = pct+"%";
   var keys = Object.keys(w.days).filter(function(k){ return w.days[k] > 0; });
-  $("wirdTotal").innerHTML = "إجمالي الأيام: <b>"+arNum(keys.length)+"</b>";
+  $("wirdTotal").innerHTML = "إجمالي الأيام: <b>"+keys.length+"</b>";
   var streak = 0, d = new Date();
   while(true){
     var k = todayKey(d);
@@ -1234,7 +1239,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "68";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+var APPVER = "69";   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
