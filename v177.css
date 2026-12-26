@@ -6,7 +6,10 @@
 .rep-line::-webkit-scrollbar{display:none}
 .rep-b{flex:0 0 auto;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);
   background:var(--fieldbg);color:var(--text);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
-.rep-b.on{border-color:var(--gold);background:var(--accentsoft2);color:var(--gold-soft)}
+.rep-b:focus{outline:none}
+.rep-b:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* v179b: المختار واضح — تعبئة كاملة مش بس إطار، عشان ما يتلخبطش مع حالة التركيز */
+.rep-b.on{border-color:#14706A;background:#14706A;color:#fff;font-weight:800}
 .rep-note{font-size:10.5px;line-height:1.5;color:var(--muted2)}
 .rep-note:empty{display:none}
 
