@@ -170,12 +170,22 @@ html[data-dark] #mfxPage > .mpageno {
 }
 /* السطور متمركزة مش justified: الـjustify كان بيوسّع المسافات جوه سبان الآية
    فيخلّي الشريط يكمّل بعد آخر كلمة. */
-#view-quran.reading #qtext .mpage.mlines.qcf .mline{
+#view-quran.reading #qtext .mline{
   text-align: center !important; text-align-last: center !important;
   word-spacing: normal !important;
 }
 /* لو الصفحة أقل من ١٥ سطر، الفراغ يتوزّع بين السطور مش يتكدّس تحت */
-#view-quran.reading #qtext .mpage.mlines.qcf{
+#view-quran.reading #qtext .mlines{
   display: flex !important; flex-direction: column !important;
   justify-content: space-between !important;
 }
+
+/* v213: التحديد (sel) مالوش لون على صفحة المصحف — التظليل هو الشريط بس */
+#mfxPage .qrun.sel,
+#mfxPage .qcfnum.sel,
+#mfxPage .ayah.sel{
+  background: linear-gradient(rgba(20,112,106,.16),rgba(20,112,106,.16)) no-repeat 0 52% / 100% 1.42em !important;
+  color: inherit !important; -webkit-text-fill-color: inherit !important;
+  border-radius: 7px !important; box-shadow: none !important;
+}
+#mfxPage .qcfnum.sel{ color:#123f42 !important; -webkit-text-fill-color:#123f42 !important; }
