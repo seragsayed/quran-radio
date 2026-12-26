@@ -1,0 +1,305 @@
+/* ============================================================================
+   whatsnew.css — نظام «إيه الجديد» و«آخر التحديثات»
+   ملف مستقل. مفيش أي كلاس بيتلمس في باقي التطبيق: كل حاجة تحت .wn-*
+   الألوان من توكنز الهوية نفسها (--gold · --card · --text · --line)
+   عشان يشتغل فاتح وغامق من غير ألوان زيادة. الذهبي مش مستخدم هنا.
+   أرقام لاتينية · RTL · يشتغل على 320px.
+   ============================================================================ */
+
+/* ---------------- الطبقة المشتركة ---------------- */
+.wn-back,
+.wn-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  background: rgba(11, 61, 58, 0.42);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  font-family: inherit;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+.wn-back {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wn-back[hidden],
+.wn-sheet[hidden] { display: none; }
+
+html[data-dark] .wn-back,
+html[data-dark] .wn-sheet { background: rgba(3, 18, 17, 0.66); }
+
+/* ---------------- كارت «إيه الجديد» ---------------- */
+.wn-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  margin: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px 16px 14px;
+  box-shadow: 0 24px 60px -28px var(--shadow);
+  animation: wn-in 0.22s ease-out;
+}
+@keyframes wn-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+.wn-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  color: #f7fbf9;
+  background: var(--gold);
+  border-radius: 999px;
+  padding: 6px 11px;
+}
+.wn-badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f7fbf9;
+  display: block;
+}
+
+.wn-x {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--fieldbg);
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+.wn-x:active { transform: scale(0.94); }
+
+.wn-title {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 12px 0 6px;
+  color: var(--text);
+}
+
+.wn-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 12px;
+}
+.wn-ver {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--accentsoft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- القايمة ---------------- */
+.wn-list {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  max-height: 46vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 6px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), rgba(0, 0, 0, 0));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), rgba(0, 0, 0, 0));
+}
+.wn-list li {
+  position: relative;
+  font-size: 13px;
+  line-height: 1.85;
+  padding-block: 9px;
+  padding-inline-start: 20px;
+  padding-inline-end: 2px;
+  border-bottom: 1px solid var(--line2);
+}
+.wn-list li:last-child { border-bottom: none; }
+.wn-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4px;
+  inset-inline-end: auto;
+  top: 17px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.9;
+}
+
+/* ---------------- الأزرار ---------------- */
+.wn-ok {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 13px;
+  background: var(--gold);
+  color: #f7fbf9;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wn-ok:active { transform: scale(0.99); }
+
+.wn-link {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 8px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.wn-link:active { color: var(--text); }
+
+/* ---------------- شيت «آخر التحديثات» ---------------- */
+.wn-sheet {
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 165;
+}
+.wn-sheetbox {
+  width: 100%;
+  max-width: 460px;
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -18px 50px -24px var(--shadow);
+  animation: wn-up 0.24s ease-out;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@keyframes wn-up {
+  from { transform: translateY(28px); opacity: 0.6; }
+  to { transform: none; opacity: 1; }
+}
+.wn-sheethd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line2);
+}
+.wn-sheethd b {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.wn-sheethd .wn-x {
+  position: static;
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+.wn-log {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 10px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), rgba(0, 0, 0, 0));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), rgba(0, 0, 0, 0));
+}
+.wn-group {
+  padding: 10px 0 8px;
+  border-bottom: 1px solid var(--line2);
+}
+.wn-group:last-child { border-bottom: none; }
+.wn-gdate {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
+.wn-gitem {
+  position: relative;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+  padding-inline-start: 14px;
+  padding-block: 2px;
+}
+.wn-gitem::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  inset-inline-end: auto;
+  top: 11px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.85;
+}
+.wn-foot {
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line2);
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- كارت الإعدادات ---------------- */
+#wnCard .wn-srowval {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* ---------------- 320px ---------------- */
+@media (max-width: 340px) {
+  .wn-back { padding: 10px; }
+  .wn-card { padding: 15px 12px 12px; border-radius: 17px; }
+  .wn-title { font-size: 17px; margin-top: 10px; }
+  .wn-list li { font-size: 12.5px; padding-block: 8px; padding-inline-start: 18px; padding-inline-end: 2px; }
+  .wn-list li::before { top: 15px; }
+  .wn-log { padding-inline: 12px; }
+  .wn-sheethd { padding-inline: 12px; }
+  .wn-gitem { font-size: 12.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wn-card,
+  .wn-sheetbox { animation: none; }
+}

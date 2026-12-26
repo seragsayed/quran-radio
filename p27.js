@@ -109,6 +109,7 @@
     return Promise.resolve(window.confirm((o && o.title) || "متأكد؟"));
   }
   function appVersion() {
+    if (window.QR_VERSION) return String(window.QR_VERSION);
     var ss = document.getElementsByTagName("script");
     for (var i = 0; i < ss.length; i++) {
       var m = String(ss[i].getAttribute("src") || "").match(/app\.js\?v=(\d+)/);
