@@ -1096,16 +1096,19 @@ window.addEventListener("keydown", function(e){
   if(e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "PageDown" || e.key === "PageUp" || e.key === " ") userTookOver();
 });
 
+var CUR_MARK = "";                      /* آخر آية اتعلّمت — بتفضل معاها لو قلبت ورجعت */
 function markCur(key){
   var host = $("qtext");
   if(!host || !key) return null;
+  CUR_MARK = key;
   var olds = host.querySelectorAll(".cur");
   for(var k=0;k<olds.length;k++) olds[k].classList.remove("cur");
-  var el = host.querySelector('[data-ayah="' + key + '"]');
-  if(!el) return null;
-  el.classList.add("cur");
-  try{ keepInView(el); }catch(e){ }
-  return el;
+  /* الآية الواحدة بتتقسم على أكتر من سطر (كل سطر مقطع لوحده)، فلازم نعلّم كل المقاطع */
+  var els = host.querySelectorAll('[data-ayah="' + key + '"]');
+  if(!els.length) return null;
+  for(var m=0;m<els.length;m++) els[m].classList.add("cur");
+  try{ keepInView(els[0]); }catch(e){ }
+  return els[0];
 }
 function highlight(i){
   var host = $("qtext");
@@ -1704,8 +1707,49 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "114";
+var APPVER = "115";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
+/* ================= أرقام الواجهة عربي-هندي ================= */
+/* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
+   العدادات، الشرائح. الاستثناء الوحيد رقم النسخة (v173) اللي بيفضل لاتيني. */
+var ARD = ["\u0660","\u0661","\u0662","\u0663","\u0664","\u0665","\u0666","\u0667","\u0668","\u0669"];
+function uiAr(s){ return String(s).replace(/[0-9]/g, function(d){ return ARD[+d]; }); }
+function locSkip(el){
+  if(!el || el.nodeType !== 1) return false;
+  if(el.closest && el.closest("[data-latin],.wn-ver,.wn-ver *")) return true;
+  var t = el.tagName;
+  return t === "SCRIPT" || t === "STYLE" || t === "NOSCRIPT" || t === "TEXTAREA";
+}
+function locText(node){
+  var v = node.nodeValue;
+  if(!v || !/[0-9]/.test(v)) return;
+  var p = node.parentNode;
+  if(!p || locSkip(p)) return;
+  if(/^\s*v[0-9]/.test(v)) return;          /* v173 — رقم النسخة */
+  node.nodeValue = uiAr(v);
+}
+function locTree(root){
+  if(!root) return;
+  if(root.nodeType === 3){ locText(root); return; }
+  if(root.nodeType !== 1 || locSkip(root)) return;
+  if(root.children && root.children.length){
+    for(var i=0;i<root.children.length;i++) locTree(root.children[i]);
+  } else if(root.firstChild){
+    locTree(root.firstChild);
+  }
+}
+function locStart(){
+  try{ locTree(document.body); }catch(e){ }
+  if(!window.MutationObserver) return;
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var m = muts[i];
+      if(m.type === "characterData"){ try{ locText(m.target); }catch(e){} continue; }
+      for(var j=0;j<m.addedNodes.length;j++){ try{ locTree(m.addedNodes[j]); }catch(e){} }
+    }
+  }).observe(document.body, {childList:true, subtree:true, characterData:true});
+}
+
 window.QR = {
   openSurah: function(n, a){ return openSurah(n, a); },
   surahMeta: function(n){ return surahMeta(n); },
@@ -1715,6 +1759,9 @@ window.QR = {
   save: function(){ return save(); },
   state: function(){ return { S: S, surah: curSurah, ayahs: curAyahs, page: pageNo }; }
 };   /* لازم يساوي رقم ?v= في index.html — نفس الرقم بالظبط */
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", locStart);
+else locStart();
+
 var reloadedOnce = false;                              /* حارس في الذاكرة: reload واحد بس في كل تشغيل */
 function reloadForNewBuild(v){
   if(reloadedOnce) return false;
@@ -3281,7 +3328,9 @@ function paintQcf(d, n){
   var cnt = 0;
   (d.surahs || []).forEach(function(s){ cnt += Math.max(0, (s.verse_end - s.verse_start + 1)); });
   var subEl = $("readerSub");
-  if(subEl) subEl.textContent = "صفحة " + pno + (cnt ? " · " + cnt + " آية" : "");   /* أرقام لاتينية في العدّادات */
+  if(subEl) subEl.textContent = "صفحة " + pno + (cnt ? " · " + cnt + " آية" : "");
+  /* العلامة بتفضل على الآية لو المستخدم قلب ورجع في نفس الجلسة */
+  if(CUR_MARK && host.querySelector('[data-ayah="' + CUR_MARK + '"]')) markCur(CUR_MARK);
   /* اسم البطاقة من بيانات الصفحة نفسها — مش من قائمة السور اللي بتوصل متأخر */
   var hdrName = "";
   (d.surahs || []).forEach(function(s){ if(Number(s.id) === Number(sNo)) hdrName = s.name_arabic || s.name || ""; });
