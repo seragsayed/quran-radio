@@ -347,9 +347,21 @@
     if (waited >= lim) open();
   });
 
+  /* أي محاولة من vf.js إنه يعرض قفله القديم → نعرض شاشتنا بدلًا منه */
+  function watchOldLock() {
+    var vf = document.getElementById("vfLock");
+    if (!vf || vf.dataset.qlkWatch === "1") return;
+    vf.dataset.qlkWatch = "1";
+    new MutationObserver(function () {
+      if (vf.classList.contains("on")) { vf.classList.remove("on"); open(); }
+    }).observe(vf, { attributes: true, attributeFilter: ["class"] });
+  }
+
   /* قفل بارد: لو مفعّل، بيسأل عند كل تشغيل */
   function boot() {
     wireRow();
+    watchOldLock();
+    setInterval(watchOldLock, 1500);
     setInterval(wireRow, 1500);
     if (isOn()) setTimeout(function () { open(); }, 400);
   }
