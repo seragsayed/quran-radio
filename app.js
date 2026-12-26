@@ -1146,28 +1146,8 @@ function keepInView(el){
   window.scrollTo({top: y < 0 ? 0 : y, behavior: "smooth"});
   setTimeout(function(){ progScroll = false; }, 900);
 }
-function playAyah(i, quiet, single){
-  playSingle = !!single;
-  if(!curAyahs.length) return;
-  if(i < 0) i = 0;
-  if(i >= curAyahs.length){ qAudio.pause(); playIdx = -1; toast("خلصت السورة"); return; }
-  playIdx = i;
-  /* one source at a time: starting a verse stops the radio/reciter player */
-  plStopOthers("quran");
-  highlight(i);                 /* mark it at once, before the bytes arrive */
-  msSet("ayah"); msState("playing");
-  var r = reciter();
-  var src = "https://cdn.islamic.network/quran/audio/"+r.bitrate+"/"+r.id+"/"+curAyahs[i].number+".mp3";
-  qAudio.src = src;
-  /* الحالة على الزرار بتتبع الصوت نفسه (playing/pause/ended) — مش وعد التشغيل */
-  var pr = qAudio.play();
-  if(pr && pr.then) pr.then(function(){ highlight(i); }).catch(function(){
-    setQPlay(false);
-    if(!quiet){ if(typeof navigator !== "undefined" && navigator.onLine === false) offlineQuranMsg(); else toast("تعذّر تشغيل التلاوة"); }
-  });
-  S.quran.surah = curSurah.number; S.quran.ayah = curAyahs[i].numberInSurah; save();
-  statsAyah();
-}
+/* v187: النسخة القديمة من playAyah اتشالت — الشغالة هي اللي تحت (كانت معرّفة مرتين،
+   واللي كانت بتشتغل هي الأخيرة، فأي تعديل هنا كان بيروح على الفاضي) */
 function setQPlay(playing){
   var i1 = $("qPlayIcon"), i2 = $("qPauseIcon"), lb = $("qPlayLbl");
   var selOn = (typeof selKey !== "undefined") && !!selKey;
@@ -1241,18 +1221,7 @@ function readerIndex(){
   if(S.quran.surah === curSurah.number && S.quran.ayah > 0) return indexOfAyah(S.quran.ayah);
   return -1;
 }
-function stepAyah(delta){
-  if(!curAyahs.length) return;
-  var from = readerIndex();
-  var t = from < 0 ? (delta > 0 ? 0 : 0) : from + delta;
-  if(t < 0) t = 0;
-  if(t > curAyahs.length - 1) t = curAyahs.length - 1;
-  if(t === from && playIdx === -1) return;
-  userLetGo();                       /* اسمح للتطبيق يودّي الآية في نص الشاشة */
-  if(playIdx > -1){ playAyah(t); return; }
-  highlight(t);
-  S.quran.surah = curSurah.number; S.quran.ayah = curAyahs[t].numberInSurah; save();
-}
+/* v187: النسخة القديمة من stepAyah اتشالت — الشغالة هي اللي تحت (اللي بتقلب الصفحة عند الطرف) */
 $("qPrev").addEventListener("click", function(){ stepAyah(-1); });
 $("qNext").addEventListener("click", function(){ stepAyah(1); });
 $("reciterSel").addEventListener("change", function(e){
@@ -1732,7 +1701,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "123";
+var APPVER = "124";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3592,7 +3561,7 @@ document.addEventListener("touchend", unlockAudio, {passive:true});
 document.addEventListener("mousedown", unlockAudio, {passive:true});
 
 var flipAt = 0;
-function flipPage(d){
+function flipPage(d, playAfter){
   var now = Date.now();
   if(now - flipAt < 600) return;          /* قفل: السحب أو الضغطة الواحدة = صفحة واحدة */
   var t = pageNo + d;
@@ -3604,7 +3573,7 @@ function flipPage(d){
      RTL: التالي من الشمال، والسابق من اليمين. لو المستخدم قافل الحركة: تبديل فوري. */
   var host = $("qtext");
   var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  if(reduce || !host || !host.querySelector(".mpage")){ renderPage(t, 0); return; }
+  if(reduce || !host || !host.querySelector(".mpage")){ renderPage(t, 0); edgeAfter(t, d, !!playAfter); return; }
   var out = d > 0 ? "flip-out-next" : "flip-out-prev";
   var inn = d > 0 ? "flip-in-next" : "flip-in-prev";
   host.classList.remove("flip-out-next","flip-out-prev","flip-in-next","flip-in-prev");
@@ -3612,6 +3581,7 @@ function flipPage(d){
   host.classList.add(out);
   setTimeout(function(){
     renderPage(t, 0);
+    edgeAfter(t, d, !!playAfter);
     host.classList.remove(out);
     host.classList.add(inn);
     setTimeout(function(){ host.classList.remove(inn); }, 300);
@@ -3650,8 +3620,8 @@ function stepAyah(delta){
   var from = readerIndex();
   if(from < 0) from = delta > 0 ? -1 : 0;
   var t = from + delta;
-  if(t < 0){ flipPage(-1); return; }
-  if(t > curAyahs.length - 1){ flipPage(1); return; }
+  if(t < 0){ flipPage(-1, !qAudio.paused); return; }
+  if(t > curAyahs.length - 1){ flipPage(1, !qAudio.paused); return; }
   userLetGo();
   if(playIdx > -1){ playAyah(t); return; }
   highlight(t);
@@ -3659,6 +3629,28 @@ function stepAyah(delta){
   S.quran.ayah = curAyahs[t].numberInSurah;
   S.quran.page = pageNo;
   save();
+}
+
+/* v187: بعد تقليب الصفحة — نعلّم طرفها، ولو كان بيشغّل نكمّل تلاوة من طرفها الجديد */
+function edgeAfter(page, d, play){
+  var ps = PAGE_STARTS && PAGE_STARTS[page-1];
+  if(!ps) return;
+  var wantG = gIdx(ps[0], ps[1]), tries = 0;
+  var iv = setInterval(function(){
+    tries++;
+    var first = curAyahs[0];
+    if(pageNo === page && first && gIdx(first.surah, first.numberInSurah) === wantG){
+      clearInterval(iv);
+      var idx = d > 0 ? 0 : curAyahs.length - 1;
+      var a = curAyahs[idx];
+      if(!a) return;
+      if(play){ playAyah(idx); return; }
+      highlight(idx);
+      markCur(a.surah + ":" + a.numberInSurah);
+      S.quran.surah = a.surah; S.quran.ayah = a.numberInSurah; S.quran.page = pageNo; save();
+    }
+    if(tries > 60) clearInterval(iv);
+  }, 120);
 }
 
 /* ===== اختيار آية: ضغطة على الآية بتحددها (إطار)، وزرار «اسمع الآية» بيقراها لوحدها ===== */
