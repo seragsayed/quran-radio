@@ -123,7 +123,8 @@
       var rail = window.matchMedia('(orientation:landscape) and (max-height:620px)').matches;
       var limit = rail ? (window.innerHeight - 6) : window.innerHeight;
       /* أقرب شريط سفلي (المشغّل الصغير أو شريط الأدوات) هو حد الصفحة — عشان رقم الصفحة ميتغطاش */
-      [bar, mini, document.querySelector('.f-fabs')].forEach(function (el) {
+      /* v199: لوحة الأدوات بقت شيت فوق الشريط، مش صف دايم — مش بتدخل في حساب المساحة */
+      [bar, mini].forEach(function (el) {
         if (!el) return;
         var r = el.getBoundingClientRect();
         if (r.height > 4 && r.top > 60 && r.top < limit) limit = r.top;
@@ -307,6 +308,7 @@
       fixSub(pg);
       if (Math.abs(host.scrollTop - st0) > 1) host.scrollTop = st0;
       try { bleed(); } catch (e) { }   /* v196: حالة القصّة الناعمة تتحدّث مع كل تخطيط */
+      try { toolsBtn(); } catch (e) { } /* v199: زرار الأدوات يتزرع أول ما الصفحة تترسم */
       /* v191: ارتفاع الحاوية يقف فوق الشريط السفلي — عشان رقم الصفحة والزخرفة
          مايتغطوش، والصفحة الأطول من الشاشة تتسكرول جوّاها. */
       try {
@@ -374,7 +376,8 @@
     document.body.classList.toggle('vf-bleed', on);
     var host = $('qtext');
     if (!host) return;
-    if (host.scrollTop + host.clientHeight < host.scrollHeight - 2) host.setAttribute('data-vf-more', '1');
+    /* v199: التدرّج بس لما يفضل كلام تحت بجد — كان بيعتّم رقم الصفحة على فرق ٥px */
+    if (host.scrollHeight - host.clientHeight - host.scrollTop > 10) host.setAttribute('data-vf-more', '1');
     else host.removeAttribute('data-vf-more');
   }
 
@@ -386,7 +389,7 @@
     /* لو الشرائط السفلية ظهرت بعد ما الصفحة اترسمت، الصفحة بتبقى أطول من المساحة
        (بتغطي رقم الصفحة) — بنعيد الضبط بمقاس المساحة الحقيقي */
     var lim = window.innerHeight, hs = o.host.getBoundingClientRect().top;
-    [document.querySelector('.qbar.fixedbar'), document.querySelector('.mini.show'), document.querySelector('.f-fabs')].forEach(function (el) {
+    [document.querySelector('.qbar.fixedbar'), document.querySelector('.mini.show')].forEach(function (el) {
       if (!el) return;
       var r = el.getBoundingClientRect();
       if (r.height > 4 && r.top > 60 && r.top < lim) lim = r.top;
@@ -398,7 +401,62 @@
     fixSub(o.pg);
   }
 
+  /* v199: لوحة الأدوات — شيت مستقل من الصفر، والأزرار القديمة بتتنادى مش بتتنقل */
+  function buildSheet() {
+    if (document.getElementById('vfSheet')) return;
+    var src = document.getElementById('fFabs');
+    if (!src) return;
+    var sheet = document.createElement('div');
+    sheet.id = 'vfSheet';
+    var inner = document.createElement('div');
+    inner.className = 'vf-sheet-in';
+    [].forEach.call(src.querySelectorAll('.f-fab'), function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vf-sbtn';
+      b.innerHTML = o.innerHTML;
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { o.click(); } catch (err) { }
+        sheet.classList.remove('on');
+      });
+      inner.appendChild(b);
+    });
+    if (!inner.children.length) return;
+    sheet.appendChild(inner);
+    document.body.appendChild(sheet);
+    document.addEventListener('click', function (e) {
+      if (!sheet.classList.contains('on')) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#vfSheet') || t.closest('#qbarTools'))) return;
+      sheet.classList.remove('on');
+    }, true);
+  }
+
+  function toolsBtn() {
+    buildSheet();
+    var bar = document.querySelector('#view-quran.reading .qbar.fixedbar');
+    if (!bar || document.getElementById('qbarTools')) return;
+    var b = document.createElement('button');
+    b.id = 'qbarTools';
+    b.type = 'button';
+    b.textContent = 'أدوات';
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      /* لو الأدوات زادت بعد أول بناء (ملفات تانية بتضيف صفوف)، بنعيد البناء */
+      var src = document.getElementById('fFabs');
+      var sh = document.getElementById('vfSheet');
+      var want = src ? src.querySelectorAll('.f-fab').length : 0;
+      var have = sh ? sh.querySelectorAll('.vf-sbtn').length : 0;
+      if (want > have) { if (sh) sh.remove(); buildSheet(); sh = document.getElementById('vfSheet'); }
+      if (sh) sh.classList.toggle('on');
+    });
+    bar.insertBefore(b, bar.firstChild);
+  }
+
   function boot() {
+    toolsBtn();
+    setTimeout(toolsBtn, 1200);
     var h0 = $('qtext');
     /* v195: لو عرض الحاوية اتغيّر بعد الرسم (شريط تمرير، تدوير، شريط أدوات)، نعيد التخطيط */
     if (h0 && window.ResizeObserver) {

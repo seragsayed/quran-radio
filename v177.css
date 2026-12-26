@@ -125,3 +125,37 @@ html, body, #qtext{-webkit-text-size-adjust:100%!important;text-size-adjust:100%
 /* v192: منع pinch-zoom جوه صفحة المصحف — b10.css كان بيسمح بيها فبتفضل عالقة */
 #view-quran.reading #qtext{touch-action:pan-y!important}
 #qtext .mpage.mlines.qcf .qcfnum{width:1.42em!important;height:1.42em!important;vertical-align:-.22em!important}
+
+/* ===== v199: شريط سفلي واحد رفيع — الأدوات تفتح في شيت ===== */
+#view-quran.reading #fFabs{display:none!important}
+body.vf-tools #fFabs.vf-sheet{
+  display:flex!important;position:fixed;left:6px;right:6px;
+  bottom:calc(58px + env(safe-area-inset-bottom));z-index:61;
+  flex-wrap:wrap;gap:6px;justify-content:center;
+  background:var(--card,#fff);border:1px solid var(--line,rgba(20,112,106,.3));
+  border-radius:16px;padding:10px 8px;box-shadow:0 18px 44px -26px #000;
+}
+body.vf-tools #fFabs.vf-sheet .f-fab{flex:1 1 30%;max-width:34%}
+#view-quran.reading .qbar.fixedbar{height:52px;min-height:52px;padding:4px 6px;gap:4px}
+#view-quran.reading .qbar.fixedbar button{min-height:44px;height:44px;font-size:12.5px;padding:0 4px}
+#qbarTools{flex:0 0 auto}
+
+/* ===== v199b: شيت الأدوات المستقل + أمان أسفل الشاشة ===== */
+#vfSheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:72;display:none;
+  padding:10px 8px calc(12px + env(safe-area-inset-bottom));
+  background:var(--card,#fff);border-top:1px solid var(--line,rgba(20,112,106,.3));
+  border-radius:16px 16px 0 0;box-shadow:0 -14px 34px -24px #000;
+  max-height:60vh;overflow:auto;
+}
+#vfSheet.on{display:block}
+#vfSheet .vf-sheet-in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#vfSheet .vf-sbtn{
+  flex:1 1 28%;max-width:33%;min-height:44px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  font-family:inherit;font-size:12.5px;line-height:1;
+  border:1px solid var(--line,rgba(20,112,106,.3));border-radius:12px;
+  background:var(--card2,#f8fbfa);color:inherit;cursor:pointer;
+}
+#vfSheet .vf-sbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+#view-quran.reading .qbar.fixedbar{height:calc(52px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
