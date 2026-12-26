@@ -968,6 +968,102 @@ function wirdAdd(delta){
   if(sn && delta > 0){ sn.classList.add("pulse"); setTimeout(function(){ sn.classList.remove("pulse"); }, 160); }
   if(!was && n >= w.target) toast("تم ورد اليوم، تقبّل الله");
 }
+/* ===== v220: تحويل التاريخ هجري ↔ ميلادي (أم القرى من الجهاز) ===== */
+(function dateConv(){
+  var CAL = "islamic-umalqura";
+  function hijriParts(d){
+    try{
+      var f = new Intl.DateTimeFormat("en-u-ca-" + CAL, { day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC" });
+      var p = {};
+      f.formatToParts(d).forEach(function(x){ if(x.type !== "literal") p[x.type] = x.value; });
+      return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
+    }catch(e){ return null; }
+  }
+  function gregToHijri(y, m, d){
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    if(isNaN(dt.getTime())) return null;
+    return hijriParts(dt);
+  }
+  function hijriToGreg(hy, hm, hd){
+    /* بحث ثنائي على المدى الميلادي: أول يوم هجري >= المطلوب */
+    var lo = Date.UTC(1900, 0, 1), hi = Date.UTC(2120, 0, 1), best = null;
+    for(var i = 0; i < 60; i++){
+      var mid = Math.floor((lo + hi) / 2);
+      var dt = new Date(mid);
+      var p = hijriParts(dt);
+      if(!p){ return null; }
+      var cmp = (p.y - hy) * 10000 + (p.m - hm) * 100 + (p.d - hd);
+      if(cmp === 0){ best = dt; hi = mid - 86400000; lo = mid; }
+      else if(cmp < 0){ lo = mid + 86400000; }
+      else { hi = mid - 86400000; }
+      if(hi < lo) break;
+    }
+    if(best){
+      /* نرجع لأول يوم في الشهر المطابق */
+      var d2 = new Date(best.getTime());
+      for(var k = 0; k < 40; k++){
+        var prev = new Date(d2.getTime() - 86400000);
+        var pp = hijriParts(prev);
+        if(pp && pp.y === hy && pp.m === hm && pp.d === hd) d2 = prev; else break;
+      }
+      return d2;
+    }
+    return null;
+  }
+  var MONTHS = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+  function iso(d){ return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + d.getUTCDate()).slice(-2); }
+  function build(){
+    var ov = document.createElement("div");
+    ov.className = "dcov";
+    ov.innerHTML =
+      '<div class="dccard" role="dialog" aria-modal="true" aria-label="تحويل التاريخ">' +
+        '<div class="dchd"><b>تحويل التاريخ</b><button class="dcx" aria-label="إغلاق">✕</button></div>' +
+        '<div class="dcbody">' +
+          '<label class="dclbl">ميلادي ← هجري</label>' +
+          '<input id="dcG" class="qgoin" type="date" />' +
+          '<div id="dcGout" class="dcout">—</div>' +
+          '<label class="dclbl">هجري ← ميلادي</label>' +
+          '<div class="dcrow">' +
+            '<input id="dcHd" class="qgoin" type="text" inputmode="numeric" placeholder="يوم" />' +
+            '<select id="dcHm" class="qgoin"></select>' +
+            '<input id="dcHy" class="qgoin" type="text" inputmode="numeric" placeholder="سنة" />' +
+          '</div>' +
+          '<div id="dcHout" class="dcout">—</div>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(ov);
+    var g = ov.querySelector("#dcG"), gout = ov.querySelector("#dcGout"),
+        hd = ov.querySelector("#dcHd"), hm = ov.querySelector("#dcHm"), hy = ov.querySelector("#dcHy"),
+        hout = ov.querySelector("#dcHout");
+    MONTHS.forEach(function(m, i){ var o = document.createElement("option"); o.value = String(i + 1); o.textContent = m; hm.appendChild(o); });
+    var now = new Date();
+    g.value = iso(new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())));
+    var hp = gregToHijri(now.getFullYear(), now.getMonth() + 1, now.getDate());
+    if(hp){ hy.value = String(hp.y); hm.value = String(hp.m); hd.value = String(hp.d); }
+    function convG(){
+      var v = String(g.value || "");
+      var m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if(!m){ gout.textContent = "اختار تاريخ"; return; }
+      var p = gregToHijri(Number(m[1]), Number(m[2]), Number(m[3]));
+      gout.textContent = p ? (toAr(p.d) + " " + MONTHS[p.m - 1] + " " + toAr(p.y) + " هـ") : "مش قادر أحوّل";
+    }
+    function convH(){
+      var d = digitsNum(hd.value), mo = Number(hm.value), y = digitsNum(hy.value);
+      if(!d || !mo || !y){ hout.textContent = "اكمل اليوم والشهر والسنة"; return; }
+      var dt = hijriToGreg(y, mo, d);
+      if(!dt){ hout.textContent = "مش قادر أحوّل"; return; }
+      hout.textContent = toAr(dt.getUTCDate()) + " / " + toAr(dt.getUTCMonth() + 1) + " / " + toAr(dt.getUTCFullYear()) + " م  ·  " + iso(dt);
+    }
+    g.addEventListener("change", convG);
+    hd.addEventListener("input", convH); hy.addEventListener("input", convH); hm.addEventListener("change", convH);
+    ov.querySelector(".dcx").addEventListener("click", function(){ ov.remove(); });
+    ov.addEventListener("click", function(e){ if(e.target === ov) ov.remove(); });
+    convG(); convH();
+  }
+  var btn = $("moreDateConv");
+  if(btn) btn.addEventListener("click", build);
+})();
+
 /* ===== v217: علامات الحفظ بأسماء ===== */
 (function qMarks(){
   var btn = $("qMarkBtn"), back = $("qMkBack"), panel = $("qMkPanel");
@@ -1905,7 +2001,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "219";
+var APPVER = "220";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3217,7 +3313,7 @@ function pageOfAyah(surah, ayah){
   function go(){
     var s = Number(sel && sel.value) || 1;
     var raw = inp ? String(inp.value || "").trim() : "";
-    var ay = arToNum(raw);
+    var ay = digitsNum(raw);
     var meta = surahMeta(s);
     var max = meta ? Number(meta.numberOfAyahs) : 0;
     if(!ay || ay < 1){ toast("اكتب رقم الآية"); return; }
@@ -3842,6 +3938,12 @@ function escHtml(s){
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+/* v220: بيقرا الأرقام العربي-هندي واللاتيني */
+function digitsNum(s){
+  var map = {"٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
+  var out = String(s || "").replace(/[٠-٩]/g, function(c){ return map[c]; }).replace(/[^0-9]/g, "");
+  return out === "" ? NaN : Number(out);
+}
 function arToNum(s){
   var map = {"٠":0,"١":1,"٢":2,"٣":3,"٤":4,"٥":5,"٦":6,"٧":7,"٨":8,"٩":9}, out = "";
   for(var i=0;i<s.length;i++){ if(map[s[i]] !== undefined) out += map[s[i]]; }
