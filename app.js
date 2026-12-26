@@ -1724,7 +1724,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "139";
+var APPVER = "140";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -2724,8 +2724,8 @@ function renderStories(){
 }
 
 function stationArt(id){
-  var map = {cairo:"img/tile-mushaf.jpg", minya:"img/tile-kaaba.jpg", sharjah:"img/tile-arch.jpg",
-             lebanon:"img/tile-beads2.jpg", tarateel:"img/tile-mushaf.jpg",
+  var map = {cairo:"img/stations/cairo.webp", sharjah:"img/stations/sharjah.webp",
+             lebanon:"img/stations/lebanon.webp", tarateel:"img/stations/tarateel.webp",
              husary:"img/reciters/husary.jpg", basit:"img/reciters/basit.jpg", minshawi:"img/reciters/minshawi.jpg",
              maher:"img/reciters/maher.jpg", afasy:"img/reciters/afasy.jpg", sudais:"img/reciters/sudais.jpg"};
   return map[id] || "img/tile-mushaf.jpg";
