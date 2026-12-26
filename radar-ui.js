@@ -254,9 +254,9 @@
             });
             return rd.fromAudio(rec.audio, rec.sampleRate).then(function (res) {
               closeAll();
-              if (res && res.status === "match" && res.result) {
-                resultScreen(res, (res.confidence || 0) < 0.7);
-              } else noMatchScreen(res);
+              if (res && res.status === "match" && res.result) resultScreen(res, false);
+              else if (res && res.top && res.top[0]) resultScreen({ result: res.top[0], confidence: res.confidence }, true);
+              else noMatchScreen(res);
             });
           });
       })
