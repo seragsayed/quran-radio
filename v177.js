@@ -62,24 +62,23 @@
   }
 
   function setRep(k) {
+    /* v179: مفيش توست — كان بيقع فوق صفحة المصحف. السطر تحت الشرائح هو اللي بيقول الحالة */
     rep.k = k; rep.c = 0; write(K_REP, rep); paintRep();
-    var m = repMode();
-    toast(m.n === 1 ? "التكرار اتقفل" : ("التكرار: " + m.label));
   }
 
   function buildRep() {
     var bar = document.querySelector("#readerView .readerbar");
     if (!bar || $("repRow")) return;
-    var row = el("div", "rep-row");
+    var row = el("div", "rep-wrap");
     row.id = "repRow";
-    var lab = el("span", "rep-lab", "تكرار");
-    row.appendChild(lab);
+    var line = el("div", "rep-line");
+    row.appendChild(line);
     MODES.forEach(function (m) {
       var b = el("button", "rep-b", m.label);
       b.type = "button";
       b.setAttribute("data-rep", m.k);
       b.addEventListener("click", function () { setRep(m.k); });
-      row.appendChild(b);
+      line.appendChild(b);
     });
     var note = el("span", "rep-note");
     note.id = "repNote";
@@ -100,21 +99,35 @@
       if (rep.c < m.n) { write(K_REP, rep); qa.currentTime = 0; qa.play(); return true; }
       rep.c = 0; write(K_REP, rep); return false;
     }
-    /* السورة: لو دي آخر آية نرجّع السورة من أولها */
-    var st = qstate();
-    if (st && st.ayahs && st.ayahs.length && st.S && st.S.quran) {
-      var last = st.ayahs[st.ayahs.length - 1];
-      if (last.numberInSurah === st.S.quran.ayah) {
-        var s = st.surah ? st.surah.number : st.S.quran.surah;
-        setTimeout(function () {
-          try { QR.openSurah(s, 1); } catch (e) { }
-          setTimeout(function () { var b = $("qPlay"); if (b) b.click(); }, 900);
-        }, 250);
-        return true;
-      }
-    }
-    return false;
+    /* السورة: لو دي آخر آية في السورة نرجّعها من أول آية ونكمّل */
+    var cur = document.querySelector("#qtext .cur");
+    var key = cur ? cur.getAttribute("data-ayah") : null;
+    if (!key || key.indexOf(":") < 0) return false;
+    var ss = +key.split(":")[0], aa = +key.split(":")[1];
+    var meta = (window.QR && QR.surahMeta) ? QR.surahMeta(ss) : null;
+    var total = meta && meta.numberOfAyahs;
+    if (!total || aa < total) return false;          /* لسه فيه آيات بعدها */
+    playFromAyah(ss, 1);
+    return true;
   }
+
+  /* يشغّل آية محددة (سورة/آية) من غير ما يفتح صفحة غلط — بيستنى الصفحة تحمّل بعدين بينادي playAyah */
+  function playFromAyah(s, a) {
+    try { QR.openSurah(s, a); } catch (e) { return; }
+    var tries = 0;
+    var iv = setInterval(function () {
+      tries++;
+      var st = qstate();
+      if (st && st.ayahs && st.ayahs.length && window.QR && QR.playAyah) {
+        for (var i = 0; i < st.ayahs.length; i++) {
+          var x = st.ayahs[i];
+          if (x.surah === s && x.numberInSurah === a) { clearInterval(iv); QR.playAyah(i); return; }
+        }
+      }
+      if (tries > 25) clearInterval(iv);
+    }, 200);
+  }
+
   window.QREP = { onEnded: onEnded, set: setRep, mode: function () { return repMode(); } };
 
   /* ========================================================================
@@ -172,6 +185,12 @@
     var ba = $("abPlayA"), bb = $("abPlayB");
     if (ba) ba.classList.toggle("on", abTurn === "a" && abWanted && abAudio && !abAudio.paused);
     if (bb) bb.classList.toggle("on", abTurn === "b" && abWanted && abAudio && !abAudio.paused);
+    var tx = $("abText");
+    if (tx) {
+      var tg = abTarget(), tx2 = (tg && tg.text) ? String(tg.text) : "";
+      if (tx2.length > 320) tx2 = tx2.slice(0, 320) + "…";
+      tx.textContent = tx2; tx.style.display = tx2 ? "" : "none";
+    }
     var alt = $("abAlt");
     if (alt) { alt.classList.toggle("on", !!ab.alt); alt.setAttribute("aria-pressed", ab.alt ? "true" : "false"); }
   }
@@ -190,6 +209,7 @@
         '<button class="ab-btn" id="abPlayA" type="button"><b>أ</b><span id="abNameA">—</span></button>' +
         '<button class="ab-btn" id="abPlayB" type="button"><b>ب</b><span id="abNameB">—</span></button>' +
       '</div>' +
+      '<div class="ab-text" id="abText" dir="rtl"></div>' +
       '<button class="ab-alt" id="abAlt" type="button">بدّل بينهم أوتوماتيك</button>' +
       '<button class="ab-stop" id="abStop" type="button">وقّف المقارنة</button>';
     wrap.appendChild(v);
@@ -289,6 +309,7 @@
   ];
 
   function openHelp() {
+    try { var tt = $("toast"); if (tt) tt.classList.remove("show"); } catch (e) { }
     var back = $("kbdBack");
     if (!back) {
       back = el("div", "kbd-back");
@@ -347,11 +368,12 @@
     /* «قارن» جوّه صف التكرار — مش في شريط المشغل عشان ما يزحمش القارئ */
     var row = $("repRow");
     if (row && !$("abFromBar")) {
-      var b = el("button", "rep-b ab-from-bar", "قارن قارئين");
+      var b = el("button", "rep-b ab-from-bar", "قارن");
       b.id = "abFromBar";
       b.type = "button";
+      b.setAttribute("aria-label", "قارن قارئين");
       b.addEventListener("click", openAB);
-      row.appendChild(b);
+      (row.querySelector(".rep-line") || row).appendChild(b);
     }
     document.addEventListener("click", function (e) {
       var t = e.target;

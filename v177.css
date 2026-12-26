@@ -1,12 +1,14 @@
 /* v177 — ستايل التكرار + المقارنة + اختصارات الكيبورد */
 
 /* ---------- شريط التكرار تحت شريط المشغل ---------- */
-.rep-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 2px 0;padding:0 2px}
-.rep-lab{font-size:11.5px;font-weight:700;color:var(--muted);flex:0 0 auto}
-.rep-b{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);
-  background:var(--fieldbg);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.rep-wrap{display:flex;flex-direction:column;gap:3px;margin:6px 2px 0;padding:0 2px}
+.rep-line{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.rep-line::-webkit-scrollbar{display:none}
+.rep-b{flex:0 0 auto;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--fieldbg);color:var(--text);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .rep-b.on{border-color:var(--gold);background:var(--accentsoft2);color:var(--gold-soft)}
-.rep-note{font-size:11px;color:var(--muted2);flex:1 1 100%}
+.rep-note{font-size:10.5px;line-height:1.5;color:var(--muted2)}
+.rep-note:empty{display:none}
 
 /* ---------- مقارنة قارئين ---------- */
 #view-cmpab{padding-bottom:26px}
@@ -54,7 +56,9 @@
 .kbd-row span{font-size:12.5px;color:var(--text)}
 .kbd-ok{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--gold);
   background:var(--accentsoft2);color:var(--gold-soft);font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+.ab-text{font-size:16px;line-height:2.1;color:var(--text);text-align:center;background:var(--card);
+  border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin:0 0 12px;max-height:190px;overflow:auto}
 @media (max-width:340px){
-  .rep-b{padding:0 9px;font-size:11.5px}
+  .rep-b{padding:0 7px;font-size:11px;min-height:30px}
   .ab-btn{min-height:60px}
 }
