@@ -115,6 +115,7 @@ function css(){
   var s = el("style"); s.id = "qrTjCss";
   s.textContent = [
     "#view-tajweed{padding-bottom:26px}",
+    ".v2-ncnt{font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap;background:none;border:0;padding:0;margin-inline-start:auto}",
     ".tj-note{display:flex;gap:9px;align-items:flex-start;background:var(--accentsoft);border:1px solid var(--line);",
     "  border-radius:14px;padding:11px 12px;margin:0 0 14px}",
     ".tj-note svg{width:16px;height:16px;flex:0 0 auto;margin-top:2px;fill:none;stroke:var(--gold-soft);stroke-width:1.7;stroke-linecap:round}",
@@ -190,7 +191,7 @@ function build(){
   var head = el("div", "v2-phead");
   head.innerHTML =
     '<button class="v2-back" id="tjBack" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
-    '<b>درس تجويد</b><span class="v2-cnt">٦</span>';
+    '<b>درس تجويد</b><span class="v2-ncnt">٦ أقسام</span>';
   view.appendChild(head);
 
   var note = el("div", "tj-note");

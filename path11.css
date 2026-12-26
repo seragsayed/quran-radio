@@ -202,3 +202,30 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type=
     bottom: calc(62px + 152px) !important;
   }
 }
+
+
+/* ---------- ٦) «أدوات أعمق» بقت شريحة جوه شريط أدوات المصحف ---------- */
+/* قبل كده كانت زرار عائم فوق صفحة المصحف وبتغطي آيات (اتأكد على ٣٢٠ و٣٩٠).
+   دلوقتي هي شريحة في نفس الشريط، والشريط بيلف سطرين على الشاشات الضيقة:
+   ٤ + ٤. صفر تداخل مع الصفحة. */
+#fFabs > #dpFab{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;
+  height:auto;min-height:34px;padding:0 12px;gap:6px;font-size:12.5px;
+  border-radius:999px;pointer-events:auto;
+}
+#fFabs > #dpFab svg{width:16px;height:16px}
+/* ٨ شرائح بقى: شبكة ٤ × ٢ بالظبط بدل ما يتزحلقوا أو يتقصّوا أو يغطوا الصفحة */
+#view-quran.reading #fFabs.m22-row8{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:5px 4px;padding:0 5px;
+  overflow:visible!important;pointer-events:none;
+}
+#fFabs.m22-row8 .f-fab{
+  flex:0 0 auto!important;min-width:0!important;width:100%;justify-content:center;
+  padding:0 4px!important;font-size:11px!important;gap:3px!important;white-space:nowrap;
+}
+#fFabs.m22-row8 .f-fab svg{width:13px!important;height:13px!important}
+#dpFab .dp-fab-s{display:none}
+@media (max-width:430px){
+  #dpFab .dp-fab-f{display:none}
+  #dpFab .dp-fab-s{display:inline}
+}

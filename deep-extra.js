@@ -851,6 +851,11 @@
   function placeFab() {
     var b = $("dpFab");
     if (!b) return;
+    /* داخل الشريط: مكانه بيتحدد بالـflex، مفيش أي إحداثيات ثابتة */
+    if (b.parentNode && b.parentNode.id === "fFabs") {
+      b.style.top = ""; b.style.bottom = ""; b.style.height = ""; b.style.fontSize = "";
+      return;
+    }
     var pg = document.querySelector("#qtext .mpage.mlines.qcf");
     var fabs = $("fFabs");
     if (!pg || !fabs) return;
@@ -880,9 +885,12 @@
       b.id = "dpFab";
       b.type = "button";
       b.setAttribute("aria-label", "أدوات المصحف العميقة");
-      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h6.2v13H4.5z"/><path d="M13.3 6.5h6.2v13h-6.2z"/><path d="M8 3.6h8"/></svg><span>أدوات أعمق</span>';
+      b.className = "f-fab";
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h6.2v13H4.5z"/><path d="M13.3 6.5h6.2v13h-6.2z"/><path d="M8 3.6h8"/></svg><span class="dp-fab-f">أدوات أعمق</span><span class="dp-fab-s">أعمق</span>';
       b.addEventListener("click", menuSheet);
-      view.appendChild(b);
+      /* جوه شريط أدوات المصحف — ممنوع يبقى عائم فوق كلام المصحف */
+      var fabs = $("fFabs");
+      if (fabs) { fabs.classList.add("m22-row8"); fabs.appendChild(b); } else view.appendChild(b);
     }
     placeFab();
   }

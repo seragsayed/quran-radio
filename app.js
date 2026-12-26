@@ -1096,6 +1096,17 @@ window.addEventListener("keydown", function(e){
   if(e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "PageDown" || e.key === "PageUp" || e.key === " ") userTookOver();
 });
 
+function markCur(key){
+  var host = $("qtext");
+  if(!host || !key) return null;
+  var olds = host.querySelectorAll(".cur");
+  for(var k=0;k<olds.length;k++) olds[k].classList.remove("cur");
+  var el = host.querySelector('[data-ayah="' + key + '"]');
+  if(!el) return null;
+  el.classList.add("cur");
+  try{ keepInView(el); }catch(e){ }
+  return el;
+}
 function highlight(i){
   var host = $("qtext");
   if(host){
@@ -1693,7 +1704,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "111";
+var APPVER = "114";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 window.QR = {
   openSurah: function(n, a){ return openSurah(n, a); },
@@ -2844,11 +2855,11 @@ function closeReader(){
 function openSurah(n, startAyah){
   loadPageData(function(){
     var page = pageOfAyah(n, (startAyah && startAyah > 0) ? startAyah : 1);
-    renderPage(page, (startAyah && startAyah > 0) ? startAyah : 0);
+    renderPage(page, (startAyah && startAyah > 0) ? startAyah : 0, n);
   });
 }
-function renderPage(n, markAyah){
-  if(!PAGE_STARTS){ loadPageData(function(){ renderPage(n, markAyah); }); return; }
+function renderPage(n, markAyah, markSurah){
+  if(!PAGE_STARTS){ loadPageData(function(){ renderPage(n, markAyah, markSurah); }); return; }
   showView("quran");
   $("surahListView").style.display = "none";
   $("readerView").style.display = "block";
@@ -2879,7 +2890,12 @@ function renderPage(n, markAyah){
     /* سطر البطاقة بيتكتب في paintQcf من بيانات الصفحة المرسومة — مش هنا */
     loadQcf(n, function(qd){
       if(pageNo !== n) return;
-      if(qd && qd.lines && qd.lines.length){ paintQcf(qd, n); return; }
+      if(qd && qd.lines && qd.lines.length){
+        paintQcf(qd, n);
+        /* الرسم بيبني الصفحة من جديد، فالعلامة لازم تتحط بعده مش قبله */
+        if(markAyah) markCur((markSurah || fromS) + ":" + markAyah);
+        return;
+      }
       /* مفيش بيانات للصفحة: نقولها بوضوح — ممنوع نرجع للتخطيط القديم المؤطّر */
       document.getElementById("view-quran").classList.add("reading");
       $("readerSub").textContent = "صفحة " + toAr(n);
@@ -2887,9 +2903,11 @@ function renderPage(n, markAyah){
         + 'اتأكد إن فيه نت وافتح الصفحة تاني.</div>';
     });
     if(markAyah){
+      var ms = markSurah || fromS;
       var i = -1;
-      for(var k=0;k<out.length;k++) if(out[k].surah === fromS && out[k].numberInSurah === markAyah){ i = k; break; }
+      for(var k=0;k<out.length;k++) if(out[k].surah === ms && out[k].numberInSurah === markAyah){ i = k; break; }
       if(i > -1){ highlight(i); }
+      markCur(ms + ":" + markAyah);       /* احتياطي للتخطيط القديم (مش QCF) */
     }
   }).catch(function(){
     host.innerHTML = '<div class="empty">تعذّر تحميل نص المصحف من نسخة التطبيق.<br>حدّث الصفحة وحاول تاني.</div>';
