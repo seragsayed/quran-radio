@@ -128,7 +128,7 @@ html[data-dark] .wn-sheet { background: rgba(3, 18, 17, 0.66); }
   max-height: 46vh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding-bottom: 6px;
+  padding-bottom: 20px;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), rgba(0, 0, 0, 0));
   mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), rgba(0, 0, 0, 0));
 }

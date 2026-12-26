@@ -1,0 +1,161 @@
+/* ============================================================================
+   playlists.css — قوائم التشغيل (بند ١٥٨)
+   ----------------------------------------------------------------------------
+   ملف مستقل. كل الكلاسّات بتبدأ بـ qpl- عشان متلمسش حاجة في التطبيق.
+   الألوان من توكنز التطبيق (--card --card2 --text --muted --muted2 --line
+   --line2 --fieldbg --accentsoft --gold-soft) + تدرّج الهوية #2E9A90 → #14706A
+   للزرار الأساسي، زي about.css.
+   أرقام لاتينية، RTL، ويشتغل على 320px.
+   ========================================================================== */
+
+/* ---------- ١) تبويب القوائم جوه المشغل ---------- */
+.qpl-seg{
+  display:flex; gap:6px; padding:5px; margin-bottom:12px;
+  border-radius:999px; background:var(--fieldbg); border:1px solid var(--line2);
+}
+.qpl-seg button{
+  flex:1; min-height:40px; border:0; border-radius:999px; background:transparent;
+  color:var(--muted); font-family:inherit; font-size:12.5px; font-weight:700;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.qpl-seg button.on{background:#0e797f; color:#fff}
+html[data-theme="navy"] .qpl-seg button.on{background:var(--gold); color:#0b1524}
+html[data-theme="green"] .qpl-seg button.on{background:#2f6b4f; color:#fff}
+
+/* ---------- ٢) رأس القوائم ---------- */
+.qpl-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+.qpl-h{display:flex; align-items:baseline; gap:6px}
+.qpl-h b{font-size:13px; font-weight:700; color:var(--text)}
+.qpl-h span{font-size:11px; color:var(--muted2)}
+.qpl-new{
+  border:1px solid var(--line); background:rgba(var(--accent-rgb),.08);
+  color:var(--gold-soft); border-radius:999px; padding:7px 11px;
+  font:inherit; font-size:11px; font-weight:700; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+
+/* ---------- ٣) مربع الاسم ---------- */
+.qpl-name{display:flex; gap:6px; margin-bottom:10px}
+.qpl-name[hidden]{display:none}
+.qpl-name input{
+  flex:1 1 auto; min-width:0; padding:9px 11px; border-radius:11px;
+  border:1px solid var(--line2); background:var(--fieldbg); color:var(--text);
+  font:inherit; font-size:12.5px;
+}
+.qpl-name input::placeholder{color:var(--muted2)}
+.qpl-ok,.qpl-cancel{
+  flex:0 0 auto; padding:0 12px; border-radius:11px; font:inherit; font-size:11.5px; font-weight:700;
+  border:1px solid var(--line); background:var(--fieldbg); color:var(--text); cursor:pointer;
+}
+.qpl-ok{background:linear-gradient(180deg,#2E9A90,#14706A); border-color:transparent; color:#F7FBF9}
+
+/* ---------- ٤) صف القائمة ---------- */
+.qpl-lists{display:flex; flex-direction:column; gap:8px}
+.qpl-row{
+  display:flex; align-items:center; gap:8px; padding:8px 9px;
+  border-radius:14px; border:1px solid var(--line2); background:var(--fieldbg);
+}
+.qpl-row.on{border-color:var(--line); background:rgba(var(--accent-rgb),.08)}
+.qpl-play{
+  flex:0 0 auto; width:38px; height:38px; border-radius:50%;
+  display:grid; place-items:center; cursor:pointer;
+  border:1px solid var(--line); background:var(--card2); color:var(--text);
+  -webkit-tap-highlight-color:transparent;
+}
+.qpl-play svg{width:15px; height:15px; fill:currentColor}
+.qpl-row.on .qpl-play{background:linear-gradient(180deg,#2E9A90,#14706A); border-color:transparent; color:#F7FBF9}
+.qpl-meta{
+  flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:3px;
+  text-align:right; background:none; border:0; padding:0; cursor:pointer; color:inherit; font:inherit;
+}
+.qpl-meta b{font-size:12.5px; font-weight:700; color:var(--text); line-height:1.4}
+.qpl-meta span{font-size:10.5px; color:var(--muted); line-height:1.5}
+.qpl-ren,.qpl-x{
+  flex:0 0 auto; width:30px; height:30px; border-radius:9px; cursor:pointer;
+  border:1px solid var(--line2); background:transparent; color:var(--muted2);
+  font-size:12px; line-height:1;
+}
+.qpl-x{color:#B4564E; border-color:rgba(180,86,78,.35)}
+.qpl-ren{display:grid; place-items:center}
+.qpl-ren svg{width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+
+/* ---------- ٥) بنود القائمة ---------- */
+.qpl-open{
+  margin:-4px 0 6px; padding:7px 6px 3px;
+  border-radius:0 0 14px 14px; border:1px solid var(--line2); border-top:0;
+  background:var(--card);
+}
+.qpl-open-empty{font-size:11px; color:var(--muted2); line-height:1.8; padding:6px 8px}
+.qpl-t{display:flex; align-items:center; gap:7px; padding:7px 5px; border-bottom:1px solid var(--line2)}
+.qpl-t:last-child{border-bottom:0}
+.qpl-t.now{background:rgba(var(--accent-rgb),.07); border-radius:10px}
+.qpl-n{
+  flex:0 0 auto; width:20px; height:20px; border-radius:50%;
+  display:grid; place-items:center; font-size:10px; font-weight:700;
+  color:var(--muted2); border:1px solid var(--line2); background:var(--fieldbg);
+}
+.qpl-t.now .qpl-n{background:#14706A; border-color:#14706A; color:#F7FBF9}
+.qpl-go{
+  flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:2px;
+  text-align:right; background:none; border:0; padding:0; cursor:pointer; color:inherit; font:inherit;
+}
+.qpl-go b{font-size:12px; font-weight:700; color:var(--text); line-height:1.4}
+.qpl-go span{font-size:10px; color:var(--muted2); line-height:1.4}
+.qpl-mv{display:flex; flex-direction:column; gap:2px; flex:0 0 auto}
+.qpl-mv button{
+  width:26px; height:19px; border-radius:6px; border:1px solid var(--line2);
+  background:var(--fieldbg); color:var(--muted); font-size:9px; line-height:1; cursor:pointer;
+}
+.qpl-mv button:disabled{opacity:.35; cursor:default}
+.qpl-rm{
+  flex:0 0 auto; width:26px; height:26px; border-radius:8px; cursor:pointer;
+  border:1px solid rgba(180,86,78,.3); background:transparent; color:#B4564E;
+  font-size:11px; line-height:1;
+}
+
+/* ---------- ٦) تبويب الإضافة ---------- */
+.qpl-add{display:flex; flex-direction:column; gap:6px}
+.qpl-lb{font-size:11px; font-weight:700; color:var(--muted); margin-top:4px}
+.qpl-sel{
+  width:100%; padding:10px 11px; border-radius:11px;
+  border:1px solid var(--line2); background:var(--fieldbg); color:var(--text);
+  font:inherit; font-size:12.5px;
+}
+.qpl-btn{
+  display:block; width:100%; padding:12px; margin-top:10px;
+  border-radius:13px; border:1px solid var(--line);
+  background:var(--fieldbg); color:var(--text);
+  font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.qpl-btn:active{transform:scale(.995)}
+.qpl-btn.qpl-primary{
+  background:linear-gradient(180deg,#2E9A90,#14706A);
+  border-color:transparent; color:#F7FBF9;
+  box-shadow:0 10px 24px -16px rgba(20,112,106,.85);
+}
+.qpl-hint{font-size:10.5px; color:var(--muted2); line-height:1.8; margin-top:6px}
+
+/* ---------- ٧) الحالة الفاضية ---------- */
+.qpl-empty{
+  display:flex; flex-direction:column; gap:5px; padding:14px 13px;
+  border-radius:14px; border:1px dashed var(--line2); background:var(--fieldbg);
+  font-size:11.5px; line-height:1.85; color:var(--muted);
+}
+.qpl-empty b{font-size:12.5px; color:var(--text)}
+
+/* ---------- ٨) 320px ---------- */
+@media (max-width:340px){
+  .qpl-seg button{font-size:11.5px; min-height:38px}
+  .qpl-play{width:34px; height:34px}
+  .qpl-meta b{font-size:11.5px}
+  .qpl-meta span{font-size:10px}
+  .qpl-go b{font-size:11.5px}
+  .qpl-ren,.qpl-x{width:27px; height:27px}
+  .qpl-sel{font-size:12px; padding:9px 10px}
+  .qpl-btn{font-size:12px; padding:11px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .qpl-btn:active{transform:none}
+}

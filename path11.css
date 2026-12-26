@@ -1,0 +1,204 @@
+/* ==========================================================================
+   path11.css — مسار ١١: مساحة لمس ٤٤×٤٤ + تثبيت ٣٢٠px + الحالة الفاضية للبحث
+   --------------------------------------------------------------------------
+   ملف مستقل. بيتحمّل آخر حاجة في <head> عشان يغلب أي min-height أصغر منه.
+   مفيش أي تعديل في ملفات تانية غير سطر التحميل في index.html وسطر في sw.js.
+
+   القاعدة: أي حاجة بتتدوس = ٤٤×٤٤ على الأقل. الحجم اللي بيتقاس هو منطقة اللمس
+   الفعلية (elementFromPoint) مش حجم الأيقونة.
+   ========================================================================== */
+
+/* ---------- ١) أرضية ٤٤px لكل عنصر بيتدوس ---------- */
+/* مفاتيح التبديل (.sw .dp-sw .dp-sw2) مستثناة: شكلها ٢٦px بالتصميم،
+   فبنوسّع مساحة لمسها لوحدها تحت من غير ما شكلها يتغيّر.
+   وأزرار الأيقونات اللي ليها خلفية دايرة/مربعة (.ax-add .f-mic .wn-x
+   وأسهم التقويم) مستثناة كمان: لمسها بيتوسّع بـ::after، فمش عايزين
+   min-height يطوّلها ويعملها شكل بيضة. */
+button:not(.sw):not(.dp-sw):not(.dp-sw2):not(.ax-add):not(.f-mic):not(.wn-x):not(.px-cal-nav button),
+[role="button"],
+[role="tab"],
+select,
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]) {
+  min-height: 44px !important;
+}
+
+/* أزرار أيقونات عرضها أقل من ٤٤px — بنوسّع مساحة اللمس بـ::after
+   عشان الشكل يفضل زي ما هو (دايرة ٣٤px، سهم ٣٢px ... إلخ). */
+.ax-add,
+#fMic,
+.wn-x,
+#pxCalPrev,
+#pxCalNext {
+  position: relative;
+}
+.ax-add::after,
+#fMic::after,
+.wn-x::after,
+#pxCalPrev::after,
+#pxCalNext::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+/* مفاتيح التبديل: الشكل ٢٦px، واللمس ٤٤×٤٤ */
+.sw,
+.dp-sw,
+.dp-sw2 {
+  position: relative;
+}
+.sw::after,
+.dp-sw::before,
+.dp-sw2::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+}
+
+/* شرائح مؤقت النوم: كانت ٣٠–٣٦px والنص بيتقطع جواها */
+#axSleepRow .chip {
+  min-width: 44px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+/* شرائح التبديل والفلاتر: بعضها كان ٤٠–٤٢px عرض */
+.seg button,
+.qseg button,
+.ufilters button,
+.darkrow button,
+.vback,
+.v2-back,
+#vfCarBtn,
+#toTop {
+  min-width: 44px;
+}
+
+/* ---------- ٢) ترويسة الشاشة: الكيكر مش بيركب على أيقونة الكارت ---------- */
+/* الأيقونة مثبتة فوق يمين الكارت (٣٤px)، والكيكر سطر عريض بيبدأ من نفس
+   الحرف فكان النص بيعدّي تحتها. بنحجز مساحتها. */
+.viewhead .vhkicker {
+  padding-right: 46px;
+}
+
+/* ---------- ٣) الحالة الفاضية لصفحة البحث ---------- */
+.p11-empty {
+  display: none;
+  padding: 30px 10px 14px;
+  text-align: center;
+}
+.p11-empty.on {
+  display: block;
+}
+.p11-e-ic {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accentsoft2);
+  border: 1px solid var(--line);
+  color: var(--gold-soft);
+}
+.p11-e-ic svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.p11-e-t {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.7;
+}
+.p11-e-s {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.p11-e-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 16px;
+}
+.p11-chip {
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--fieldbg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.p11-chip:active {
+  transform: scale(.97);
+}
+.p11-hidden {
+  display: none !important;
+}
+
+/* ---------- ٤) ٣٢٠px ---------- */
+@media (max-width: 359px) {
+  /* ترويسة الشاشة: نضمن إن آخر سطر مش بيركب على الأيقونة */
+  .viewhead {
+    min-height: 150px;
+  }
+  /* شرائح فلاتر البحث بتلفّ على سطرين عند ٣٢٠ — بنقلل المسافة بينهم */
+  .ufilters {
+    gap: 5px;
+  }
+}
+
+/* ---------- ٥) شريط أدوات صفحة المصحف على الشاشات الضيقة ---------- */
+/* كان بيتزحلق أفقيًا فالدواير بتتقص من الشمال، و«أدوات أعمق» العائم كان
+   بيركب فوق دايرة «أدوات». بقى سطرين كاملين، والزرار العائم فوق الشريط. */
+@media (max-width: 400px) {
+  .f-fabs.m22-row-scroll {
+    overflow: visible;
+  }
+  #dpFab {
+    top: auto !important;
+    bottom: calc(62px + 152px) !important;
+    left: 10px !important;
+    z-index: 75 !important;   /* فوق التوست عشان ما يتقطعش */
+  }
+}
+/* أقل من ٣٦٥px: الشريط بيتقص (قِسنا: بيفضل سطر واحد لحد ٣٦٥px)،
+   فبقى سطرين كاملين والزرار العائم فوقهم */
+@media (max-width: 364px) {
+  .f-fabs {
+    flex-wrap: wrap;
+    row-gap: 5px;
+    justify-content: center;
+    padding: 0 6px;
+  }
+  /* ٤ + ٣: عرض ثابت للزرار = ربع السطر، والسطر التاني بيتوسّط لوحده */
+  .f-fabs .f-fab {
+    flex: 0 0 calc(25% - 5px) !important;
+    min-width: 0 !important;
+    justify-content: center !important;
+    font-size: 11.5px !important;
+  }
+  #dpFab {
+    bottom: calc(62px + 152px) !important;
+  }
+}

@@ -797,7 +797,7 @@
     card.appendChild(tabs);
     card.appendChild(mk("div", "f-hint", F.prefs.mode === "off"
       ? "اختار «إخفاء الآيات» أو «إخفاء الكلمات»، وبعدها دوس على الآية في المصحف عشان تظهر. في وضع الكلمات كل دوسة بتظهر كلمة."
-      : "دوس على أي آية في الصفحة عشان تظهر. زرار «حفظت» بيسجّل الآية في الإحصائيات."));
+      : "دوس على أي آية في الصفحة عشان تظهر. زرار «محفوظة» بيسجّل الآية في الإحصائيات."));
   }
 
   function renderMemoStat() {
@@ -858,7 +858,7 @@
     bMem.type = "button";
     bMem.id = "fFabMem";
     bMem.setAttribute("aria-label", "سجّل الآية محفوظة");
-    bMem.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>حفظت</span>';
+    bMem.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>محفوظة</span>';
     bMem.addEventListener("click", function (e) { e.preventDefault(); markMemorized(); });
     fabs.appendChild(bMem);
     updateMemoFab();

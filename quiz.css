@@ -1,0 +1,167 @@
+/* ============================================================================
+   quiz.css — المسابقة التفاعلية (بند ١٤٩)
+   ----------------------------------------------------------------------------
+   ملف مستقل. كل الكلاسّات بتبدأ بـ qz- عشان متلمسش حاجة في التطبيق.
+   الألوان من توكنز التطبيق (--card --card2 --text --muted --line --line2
+   --fieldbg --accentsoft --gold-soft) + تدرّج الهوية #2E9A90 → #14706A
+   للزرار الأساسي، زي about.css بالظبط، عشان يبان في كل الثيمات.
+   أرقام لاتينية، RTL، ويشتغل على 320px.
+   ========================================================================== */
+
+/* ---------- ١) شاشة البداية ---------- */
+.qz-hero{
+  margin:0 2px 14px; padding:16px 15px 15px; border-radius:18px;
+  border:1px solid var(--line2); background:var(--card);
+  box-shadow:0 10px 24px -22px var(--shadow);
+}
+.qz-kicker{font-size:10.5px; font-weight:700; color:var(--gold-soft); letter-spacing:.2px}
+.qz-title{font-size:19px; font-weight:800; color:var(--text); line-height:1.35; margin:6px 0 7px}
+.qz-lead{margin:0; font-size:12px; line-height:1.9; color:var(--muted)}
+
+.qz-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:13px 0 4px}
+.qz-stat{
+  display:flex; flex-direction:column; gap:4px; padding:9px 8px; border-radius:12px;
+  border:1px solid var(--line2); background:var(--fieldbg); text-align:center;
+}
+.qz-stat span{font-size:10px; color:var(--muted2); line-height:1.3}
+.qz-stat b{font-size:14px; font-weight:800; color:var(--text)}
+
+/* ---------- ٢) الأزرار ---------- */
+.qz-btn{
+  display:block; width:100%; padding:12px; margin-top:10px;
+  border-radius:13px; border:1px solid var(--line);
+  background:var(--fieldbg); color:var(--text);
+  font:inherit; font-size:13px; font-weight:700; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.qz-btn:active{transform:scale(.995)}
+.qz-btn.qz-primary{
+  background:linear-gradient(180deg,#2E9A90,#14706A);
+  border-color:transparent; color:#F7FBF9;
+  box-shadow:0 10px 24px -16px rgba(20,112,106,.85);
+}
+
+/* ---------- ٣) شارات المسابقة ---------- */
+.qz-mh{display:flex; align-items:baseline; gap:8px; margin:0 2px 9px}
+.qz-mh b{font-size:13px; font-weight:700; color:var(--text)}
+.qz-mh span{font-size:11px; font-weight:600; color:var(--muted)}
+.qz-medals{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 2px 16px}
+.qz-medal{
+  display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center;
+  padding:11px 6px 10px; border-radius:14px;
+  border:1px dashed var(--line2); background:var(--fieldbg);
+}
+.qz-medal.on{border-style:solid; border-color:var(--line); background:rgba(var(--accent-rgb),.08)}
+.qz-medal-ic{
+  width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+  border:1.5px dashed var(--line2); color:var(--muted2);
+}
+.qz-medal.on .qz-medal-ic{border-style:solid; border-color:var(--gold); color:var(--gold-soft); background:rgba(var(--accent-rgb),.12)}
+.qz-medal-ic svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.qz-medal b{font-size:11px; font-weight:700; color:var(--muted); line-height:1.35}
+.qz-medal.on b{color:var(--text)}
+.qz-medal span{font-size:9.5px; color:var(--muted2); line-height:1.4}
+
+/* ---------- ٤) ملاحظة ---------- */
+.qz-note{
+  margin:0 2px 10px; padding:12px 13px; border-radius:14px;
+  border:1px solid var(--line2); background:var(--fieldbg);
+  font-size:11px; line-height:1.9; color:var(--muted);
+}
+.qz-note b{color:var(--gold-soft); font-weight:700}
+
+/* ---------- ٥) السؤال ---------- */
+.qz-top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 2px 7px}
+.qz-step{font-size:11.5px; font-weight:700; color:var(--text)}
+.qz-type{
+  font-size:10px; font-weight:700; color:var(--gold-soft);
+  padding:3px 8px; border-radius:99px; border:1px solid var(--line);
+  background:rgba(var(--accent-rgb),.08);
+}
+.qz-bar{height:5px; border-radius:99px; background:var(--line2); overflow:hidden; margin:0 2px 12px}
+.qz-bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#2E9A90,#14706A); transition:width .3s ease}
+
+.qz-card{
+  padding:15px 14px 14px; border-radius:18px;
+  border:1px solid var(--line2); background:var(--card);
+  box-shadow:0 10px 24px -24px var(--shadow);
+}
+.qz-q{font-size:14.5px; font-weight:800; color:var(--text); line-height:1.65}
+.qz-sub{
+  margin-top:10px; padding:11px 12px; border-radius:13px;
+  border:1px solid var(--line2); background:var(--fieldbg);
+  font-size:12px; line-height:1.85; color:var(--text);
+}
+.qz-sub.qz-quran{
+  font-family:"Amiri Quran","Cairo",serif; font-size:17px; line-height:2.15;
+  text-align:center; color:var(--text);
+}
+
+/* ---------- ٦) الاختيارات ---------- */
+.qz-opts{display:flex; flex-direction:column; gap:8px; margin-top:13px}
+.qz-opt{
+  display:flex; align-items:flex-start; gap:9px; width:100%;
+  padding:11px 12px; border-radius:13px; text-align:right;
+  border:1px solid var(--line2); background:var(--fieldbg);
+  color:var(--text); font:inherit; font-size:12.5px; font-weight:600;
+  line-height:1.7; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.qz-opt:active{transform:scale(.997)}
+.qz-opt:disabled{cursor:default; opacity:1}
+.qz-key{
+  flex:0 0 auto; width:20px; height:20px; margin-top:1px;
+  display:grid; place-items:center; border-radius:50%;
+  border:1px solid var(--line); background:var(--card2);
+  font-size:10.5px; font-weight:700; color:var(--muted);
+}
+.qz-txt{flex:1 1 auto; min-width:0}
+.qz-opt.qz-opt-quran .qz-txt{font-family:"Amiri Quran","Cairo",serif; font-size:15px; line-height:2; text-align:center}
+.qz-opt.ok{border-color:#2E9A90; background:rgba(46,154,144,.14)}
+.qz-opt.ok .qz-key{background:#14706A; border-color:#14706A; color:#F7FBF9}
+.qz-opt.no{border-color:#B4564E; background:rgba(180,86,78,.12)}
+.qz-opt.no .qz-key{background:#B4564E; border-color:#B4564E; color:#FFF}
+
+/* ---------- ٧) التصحيح ---------- */
+.qz-fb{margin-top:13px; padding-top:12px; border-top:1px solid var(--line2)}
+.qz-fb-h{font-size:13.5px; font-weight:800}
+.qz-fb-h.ok{color:#2E9A90}
+.qz-fb-h.no{color:#B4564E}
+.qz-fb-n{margin-top:6px; font-size:11.5px; line-height:1.9; color:var(--muted)}
+
+/* ---------- ٨) النتيجة ---------- */
+.qz-res{
+  margin:0 2px 14px; padding:18px 15px 15px; border-radius:18px; text-align:center;
+  border:1px solid var(--line2); background:var(--card);
+  box-shadow:0 10px 24px -22px var(--shadow);
+}
+.qz-res-k{font-size:11px; font-weight:700; color:var(--gold-soft)}
+.qz-res-num{font-size:42px; font-weight:800; color:var(--text); line-height:1.15; margin:4px 0 2px}
+.qz-res-num span{font-size:19px; font-weight:700; color:var(--muted2)}
+.qz-res-msg{font-size:12.5px; line-height:1.8; color:var(--muted); margin-bottom:8px}
+.qz-res-pts{font-size:11.5px; font-weight:700; color:var(--text)}
+.qz-res-new{
+  margin-top:10px; padding:8px 10px; border-radius:11px;
+  border:1px solid var(--line); background:rgba(var(--accent-rgb),.09);
+  font-size:11.5px; font-weight:700; color:var(--gold-soft);
+}
+
+/* ---------- ٩) 320px ---------- */
+@media (max-width:340px){
+  .qz-hero{padding:14px 12px 13px}
+  .qz-title{font-size:17px}
+  .qz-lead{font-size:11.5px}
+  .qz-stat b{font-size:13px}
+  .qz-q{font-size:13.5px}
+  .qz-opt{font-size:12px; padding:10px 10px}
+  .qz-opt.qz-opt-quran .qz-txt{font-size:14px}
+  .qz-sub.qz-quran{font-size:15.5px}
+  .qz-res-num{font-size:36px}
+  .qz-medals{gap:6px}
+  .qz-medal b{font-size:10px}
+  .qz-medal span{font-size:9px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .qz-bar i{transition:none}
+  .qz-btn:active,.qz-opt:active{transform:none}
+}
