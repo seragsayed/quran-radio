@@ -17,6 +17,20 @@
      - ألوان: متغيرات CSS الموجودة بس (--gold, --line, --card ...). مفيش لون جديد.
      - كل الأرقام في الواجهة لاتينية (0-9).
      - أي مفتاح تخزين بيبدأ بـ qr_x_ عشان «إعادة تعيين التطبيق» تمسكه.
+
+   ----------------------------------------------------------------
+   مراجعة (مسار ٢٣ — الجولة التانية). اللي اتغيّر:
+     ١) وضع الأطفال: كارت في الإعدادات (الخصوصية) مش في «المزيد» بس،
+        + تغيير الرقم السري + قفل 30 ثانية بعد 5 محاولات غلط
+        + مخرج آمن لو الرقم اتنسي (مسح وضع الأطفال لوحده، مش التطبيق كله).
+     ٢) «المزيد»: اتقسّم ٤ أقسام بعناوين (.secttl) بدل قايمة واحدة طويلة،
+        والترتيب بيعيد نفسه لوحده لو أي ملف تاني ضاف سطر بعدنا.
+     ٣) الإبلاغ: بقى فيه إيميل + واتساب + «نسخ بيانات الجهاز» لوحده،
+        والرسالة فيها نسخة الكاش والشاشة اللي حصل فيها المشكلة وآخر خطأ JS.
+     ٤) التقييم: ثابت STORE_URL — أول ما يتحط، الزرار بيفتح المتجر لوحده.
+     ٥) المشاركة: شيت فيها «مشاركة» و«نسخ الرابط» — مفيش سطر بيعمل حاجة من غير رد.
+     ٦) إعادة التعيين: حارس أوفلاين (مش هنسيب المستخدم يمسح نسخته وهو مش متصل).
+     ٧) تباين الوضع الغامق: أزرار .on في الإعدادات كانت تحت 4.5:1 — اتصلحت.
    ================================================================ */
 (function () {
   "use strict";
@@ -45,6 +59,78 @@
   }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
   function d2(n) { return (n < 10 ? "0" : "") + n; }
+
+  /* ================================================================
+     تشخيصات الإبلاغ — في الذاكرة بس، مش بتتحفظ على الجهاز
+     ================================================================ */
+  var DIAG = { err: "", views: [], cache: "—", space: "" };
+  window.addEventListener("error", function (e) {
+    try {
+      DIAG.err = String(e.message || "خطأ").slice(0, 140) + " · " +
+        String(e.filename || "").split("/").pop() + ":" + (e.lineno || 0);
+    } catch (x) { }
+  });
+  window.addEventListener("unhandledrejection", function (e) {
+    try { DIAG.err = "Promise · " + String((e.reason && e.reason.message) || e.reason || "").slice(0, 140); } catch (x) { }
+  });
+  function trackView(name) {
+    name = String(name || "");
+    if (!name || DIAG.views[DIAG.views.length - 1] === name) return;
+    DIAG.views.push(name);
+    if (DIAG.views.length > 6) DIAG.views.shift();
+  }
+  function fmtSize(b) {
+    b = Number(b) || 0;
+    if (b < 1024) return b + " بايت";
+    if (b < 1048576) return Math.round(b / 1024) + " كيلو";
+    if (b < 1073741824) return (Math.round(b / 104857.6) / 10) + " ميجا";
+    return (Math.round(b / 107374182.4) / 10) + " جيجا";
+  }
+  function diagAsync() {
+    try {
+      if (window.caches && caches.keys) caches.keys().then(function (ks) { if (ks && ks.length) DIAG.cache = ks.join(", "); }, function () { });
+    } catch (e) { }
+    try {
+      if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (v) { DIAG.space = fmtSize(v && v.usage); }, function () { });
+    } catch (e) { }
+  }
+  function appState() {
+    try { var s = QR.state ? QR.state() : null; return (s && s.S) ? s.S : {}; } catch (e) { return {}; }
+  }
+  function modeLine() {
+    var S = appState();
+    var th = document.documentElement.getAttribute("data-theme") || S.theme || "—";
+    var names = { teal: "تيل نهاري", navy: "تيل ليلي", green: "أخضر وتيل", amber: "عسلي", ink: "حبر", wine: "نبيتي", sand: "رملي" };
+    var dark = S.dark === "on" ? "مفعّل" : S.dark === "off" ? "مقفول" : "تلقائي";
+    return (names[th] || th) + " · الوضع الليلي: " + dark;
+  }
+  function cityLine() {
+    try {
+      var sel = $("citySel");
+      if (sel && sel.options[sel.selectedIndex]) return String(sel.options[sel.selectedIndex].textContent || "—").trim();
+      var S = appState();
+      return S.city || S.cityName || "—";
+    } catch (e) { return "—"; }
+  }
+  function netLine() {
+    var s = navigator.onLine === false ? "أوفلاين" : "متصل";
+    try {
+      var c = navigator.connection || navigator.mozConnection;
+      if (c && c.effectiveType) s += " · " + c.effectiveType;
+    } catch (e) { }
+    return s;
+  }
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + "-" + d2(d.getMonth() + 1) + "-" + d2(d.getDate()) + " " + d2(d.getHours()) + ":" + d2(d.getMinutes());
+  }
+  var VIEW_AR = {
+    home: "الرئيسية", more: "المزيد", settings: "الإعدادات", kids: "وضع الأطفال",
+    tasbih: "المسبحة", last5: "آخر 5 آيات", about: "حول التطبيق", radio: "الإذاعة",
+    quran: "المصحف", adhkar: "الأذكار", qibla: "القبلة", stories: "قصص الأنبياء",
+    reciters: "رواد الإذاعة", search: "البحث", favorites: "المفضلة"
+  };
+  function viewAr(id) { return VIEW_AR[id] || id || "—"; }
 
   /* رابط التطبيق — من غير أي باراميترات */
   function appUrl() {
@@ -180,6 +266,19 @@
       "  border-radius:99px;padding:3px 8px;margin-inline-start:8px;flex:0 0 auto}",
       "/* وضع الأطفال: إخفاء المتقدم */",
       "html.kids-on .morelist button[data-sx-adv]{display:none}",
+      "/* سهم «المزيد» عند مسار الصوت معكوس — بنعدّله بالعرض بس */",
+      "#view-more .morelist button[data-axgo] .chev svg{transform:scaleX(-1)}",
+      "/* شارة الحالة جنب اسم السطر مش في النص */",
+      "#view-more .morelist button .sx-rowlbl{margin-inline-end:auto;color:var(--text)}",
+      "/* الوضع الغامق: أزرار .on كانت نص على خلفية قرينة (تحت 4.5:1) */",
+      "html[data-theme=\"navy\"] #view-settings .darkrow button.on,",
+      "html[data-theme=\"green\"] #view-settings .darkrow button.on{",
+      "  color:var(--text)!important}",
+      "html[data-theme=\"navy\"] #view-settings #vfTintRow button.on,",
+      "html[data-theme=\"green\"] #view-settings #vfTintRow button.on{",
+      "  color:var(--bg)!important}",
+      "/* زر التصفير القديم بتاع app.js — بقى مكرر، والمسح الشامل واحد */",
+      "#view-settings #resetBtn{display:none!important}",
       "html.kids-on #view-home .v2-t[data-sx-adv]{display:none}",
       "html.kids-on #homeSearchBtn{display:none}",
       "html.kids-on #view-settings .card[data-sx-adv]{display:none}",
@@ -262,6 +361,15 @@
       st.textContent = KIDS.on ? "مفعّل" : "مقفول";
       st.style.display = "";
     }
+    var meta = $("sxKidsMeta");
+    if (meta) meta.textContent = KIDS.on ? "مفعّل" : "مقفول";
+    var sw = $("sxKidsSw");
+    if (sw) {
+      sw.classList.toggle("on", !!KIDS.on);
+      sw.setAttribute("aria-checked", KIDS.on ? "true" : "false");
+    }
+    var chg = $("sxKidsPinBtn");
+    if (chg) chg.textContent = KIDS.pin ? "تغيير الرقم السري" : "تحديد رقم سري";
     markAdvanced();
   }
   /* تعليم العناصر المتقدمة في «المزيد» والرئيسية */
@@ -345,28 +453,37 @@
     return inp;
   }
 
-  function kidsSetPin() {
-    openSheet("وضع الأطفال", function (box) {
-      box.appendChild(mk("div", "sx-p", "اكتب رقم سري من 4 أرقام. هتحتاجه عشان تقفل وضع الأطفال وترجع للتطبيق كامل."));
+  function kidsSetPin(change) {
+    openSheet(change ? "تغيير رقم وضع الأطفال" : "وضع الأطفال", function (box) {
+      box.appendChild(mk("div", "sx-p", change
+        ? "اكتب رقم سري جديد من 4 أرقام. الرقم القديم مش هيتغير غير لما تحفظ الجديد."
+        : "اكتب رقم سري من 4 أرقام. هتحتاجه عشان تقفل وضع الأطفال وترجع للتطبيق كامل."));
       var inp = pinInput(box, "الرقم السري");
       var row = mk("div", "sx-row");
       var cancel = mk("button", "btn", "إلغاء");
       cancel.addEventListener("click", closeSheet);
-      var ok = mk("button", "btn gold", "تفعيل وضع الأطفال");
+      var ok = mk("button", "btn gold", change ? "احفظ الرقم" : "تفعيل وضع الأطفال");
       ok.addEventListener("click", function () {
         var p = inp.value.replace(/[^0-9]/g, "");
         if (p.length !== 4) { toast("الرقم لازم 4 أرقام"); inp.focus(); return; }
-        KIDS.pin = p; KIDS.on = true; kidsSave();
-        closeSheet(); kidsApply(); go("kids");
-        toast("وضع الأطفال اتفعّل");
+        KIDS.pin = p;
+        if (!change) KIDS.on = true;
+        kidsSave();
+        closeSheet(); kidsApply();
+        if (!change) go("kids");
+        toast(change ? "الرقم السري اتغير" : "وضع الأطفال اتفعّل");
       });
       row.appendChild(cancel); row.appendChild(ok);
       box.appendChild(row);
-      box.appendChild(mk("div", "sx-p", "لو نسيت الرقم: استخدم «إعادة تعيين التطبيق» من الإعدادات."));
+      box.appendChild(mk("div", "sx-p", "الرقم بيتحفظ على الجهاز بس، ومفيش سيرفر بيشوفه. لو نسيته، فيه مخرج جوه شاشة القفل نفسها."));
       setTimeout(function () { inp.focus(); }, 180);
     });
   }
-  function kidsAskPin() {
+
+  /* 5 محاولات غلط = استنى 30 ثانية. العدّاد في الذاكرة بس. */
+  var pinFails = 0, pinWait = 0;
+
+  function kidsAskPin(onOk) {
     openSheet("قفل وضع الأطفال", function (box) {
       box.appendChild(mk("div", "sx-p", "اكتب الرقم السري اللي عملته وقت تفعيل وضع الأطفال."));
       var inp = pinInput(box);
@@ -378,16 +495,70 @@
       cancel.addEventListener("click", closeSheet);
       var ok = mk("button", "btn gold", "قفل");
       ok.addEventListener("click", function () {
+        if (pinWait > Date.now()) {
+          err.textContent = "استنى " + Math.ceil((pinWait - Date.now()) / 1000) + " ثانية وجرب تاني";
+          return;
+        }
         if (inp.value === KIDS.pin) {
+          pinFails = 0;
           KIDS.on = false; kidsSave(); closeSheet(); kidsApply(); go("more");
           toast("وضع الأطفال اتقفل");
-        } else {
-          err.textContent = "الرقم غلط، جرّب تاني";
-          inp.value = ""; inp.focus(); buzz(30);
+          if (typeof onOk === "function") { try { onOk(); } catch (e) { } }
+          return;
         }
+        pinFails++;
+        if (pinFails >= 5) {
+          pinFails = 0;
+          pinWait = Date.now() + 30000;
+          err.textContent = "5 محاولات غلط — استنى 30 ثانية";
+          buzz(60);
+        } else {
+          err.textContent = "الرقم غلط، جرّب تاني (" + pinFails + " من 5)";
+          buzz(30);
+        }
+        inp.value = ""; inp.focus();
       });
       row.appendChild(cancel); row.appendChild(ok);
       box.appendChild(row);
+
+      /* مخرج لو الرقم اتنسي — بيمسح وضع الأطفال لوحده */
+      var forgot = mk("button", "btn", "نسيت الرقم السري؟");
+      forgot.style.marginTop = "10px";
+      forgot.addEventListener("click", function () { kidsForgot(); });
+      box.appendChild(forgot);
+      setTimeout(function () { inp.focus(); }, 180);
+    });
+  }
+
+  function kidsForgot() {
+    openSheet("نسيت رقم وضع الأطفال", function (box) {
+      box.appendChild(mk("div", "sx-p", "مفيش طريقة نعرف بيها الرقم (بيتحفظ على جهازك بس). الحل إننا نقفل وضع الأطفال ونمسح رقمه، وكل حاجة تانية تفضل زي ما هي: المفضلة، الإحصائيات، الإعدادات."));
+      box.appendChild(mk("label", "sx-lbl", "للتأكيد اكتب كلمة «مسح»"));
+      var inp = mk("input", "sx-in");
+      inp.setAttribute("placeholder", "مسح");
+      inp.setAttribute("autocomplete", "off");
+      box.appendChild(inp);
+      var row = mk("div", "sx-row");
+      var cancel = mk("button", "btn", "إلغاء");
+      cancel.addEventListener("click", closeSheet);
+      var yes = mk("button", "btn sx-warn", "اقفل وضع الأطفال");
+      yes.disabled = true;
+      yes.style.opacity = ".55";
+      inp.addEventListener("input", function () {
+        var good = inp.value.trim() === "مسح";
+        yes.disabled = !good;
+        yes.style.opacity = good ? "1" : ".55";
+      });
+      yes.addEventListener("click", function () {
+        if (inp.value.trim() !== "مسح") { buzz(30); return; }
+        KIDS.on = false; KIDS.pin = ""; kidsSave();
+        pinFails = 0; pinWait = 0;
+        closeSheet(); kidsApply(); go("more");
+        toast("وضع الأطفال اتقفل والرقم اتمسح");
+      });
+      row.appendChild(cancel); row.appendChild(yes);
+      box.appendChild(row);
+      box.appendChild(mk("div", "sx-p", "لو عايز ترجع وضع الأطفال تاني، حدد رقم جديد من الإعدادات ← وضع الأطفال."));
       setTimeout(function () { inp.focus(); }, 180);
     });
   }
@@ -582,12 +753,39 @@
   /* ================================================================
      ٥) مشاركة التطبيق · ٤) تقييم التطبيق
      ================================================================ */
+  /* لما التطبيق ينزل على المتجر، حط رابط الصفحة هنا —
+     زر التقييم بيتحوّل لوحده لرابط المتجر، من غير أي تعديل تاني. */
+  var STORE_URL = "";
+  var SHARE_TXT = "إذاعة القرآن الكريم — بث مباشر، مصحف بالصوت، أذكار، قبلة، ومواقيت الصلاة. بيشتغل من غير حساب.";
+
   function shareApp() {
-    share({
-      title: "إذاعة القرآن الكريم",
-      text: "إذاعة القرآن الكريم — بث مباشر، مصحف بالصوت، أذكار، قبلة، ومواقيت الصلاة. بيشتغل من غير حساب.",
-      url: appUrl()
-    }, "اتنسخ رابط التطبيق");
+    share({ title: "إذاعة القرآن الكريم", text: SHARE_TXT, url: appUrl() }, "اتنسخ رابط التطبيق");
+  }
+  function shareOpen() {
+    openSheet("مشاركة التطبيق", function (box) {
+      box.appendChild(mk("div", "sx-p", "ابعت الرابط لحد تحبه — بيفتح على طول من غير تثبيت."));
+      var pre = mk("div", "sx-pre", appUrl());
+      pre.id = "sxShareUrl";
+      pre.dir = "ltr";
+      box.appendChild(pre);
+      var row = mk("div", "sx-row");
+      var cp = mk("button", "btn", "نسخ الرابط");
+      cp.addEventListener("click", function () { copyText(appUrl(), "اتنسخ رابط التطبيق", "مش عارف أنسخ — حدد الرابط بإيدك"); });
+      var sh = mk("button", "btn gold", "مشاركة");
+      sh.addEventListener("click", function () { shareApp(); });
+      row.appendChild(cp); row.appendChild(sh);
+      box.appendChild(row);
+      var row2 = mk("div", "sx-row");
+      var wa = mk("button", "btn", "واتساب");
+      wa.addEventListener("click", function () {
+        window.open("https://wa.me/?text=" + encodeURIComponent(SHARE_TXT + "\n" + appUrl()), "_blank", "noopener");
+      });
+      var close = mk("button", "btn", "إغلاق");
+      close.addEventListener("click", closeSheet);
+      row2.appendChild(wa); row2.appendChild(close);
+      box.appendChild(row2);
+      box.appendChild(mk("div", "sx-p", "لو المتصفح مش بيدعم المشاركة الأصلية، «مشاركة» بتنسخ الرابط وتبعته بنفسك."));
+    });
   }
   function rateApp() {
     share({
@@ -596,22 +794,63 @@
       url: appUrl()
     }, "اتنسخ نص التقييم");
   }
+  function rateOpen() {
+    openSheet("تقييم التطبيق", function (box) {
+      if (STORE_URL) {
+        box.appendChild(mk("div", "sx-p", "التطبيق على المتجر — التقييم هناك بيساعد ناس تانية تلاقيه."));
+        var goStore = mk("button", "btn gold", "افتح صفحة التطبيق في المتجر");
+        goStore.addEventListener("click", function () { window.open(STORE_URL, "_blank", "noopener"); });
+        box.appendChild(goStore);
+        var cp0 = mk("button", "btn", "نسخ رابط المتجر");
+        cp0.addEventListener("click", function () { copyText(STORE_URL, "اتنسخ رابط المتجر", "مش عارف أنسخ"); });
+        box.appendChild(cp0);
+        return;
+      }
+      box.appendChild(mk("div", "sx-p", "التطبيق لسه مش على App Store ولا Google Play، فمفيش صفحة تقييم رسمية دلوقتي. أول ما ينزل، الزرار هنا بيفتح صفحة المتجر على طول."));
+      box.appendChild(mk("div", "sx-p", "لحد ما ينزل: شارك التطبيق مع حد يعرفه، وده أحسن تقييم دلوقتي."));
+      var row = mk("div", "sx-row");
+      var close = mk("button", "btn", "إغلاق");
+      close.addEventListener("click", closeSheet);
+      var sh = mk("button", "btn gold", "شارك التطبيق");
+      sh.addEventListener("click", function () { closeSheet(); shareOpen(); });
+      row.appendChild(close); row.appendChild(sh);
+      box.appendChild(row);
+    });
+  }
   /* ================================================================
      ٣) الإبلاغ عن مشكلة
      ================================================================ */
+  /* وجهة التقارير — غيّرها من هنا وبس. */
+  var REPORT_TO = { mail: "seragsayed29@gmail.com", wa: "" };
   var KINDS = ["مشكلة في التشغيل أو الصوت", "مشكلة في المصحف أو القراءة", "مشكلة في المواقيت أو الأذان",
-    "مشكلة في الشكل أو الواجهة", "حاجة تانية"];
+    "مشكلة في الشكل أو الواجهة", "مشكلة في الإعدادات", "حاجة تانية"];
 
+  function diagBlock() {
+    return [
+      "— بيانات الجهاز —",
+      "النسخة: " + appVersion(),
+      "الكاش: " + DIAG.cache,
+      "الجهاز: " + deviceLine(),
+      "المتصفح: " + String(navigator.userAgent || "—").slice(0, 180),
+      "المظهر: " + modeLine(),
+      "المدينة: " + cityLine(),
+      "النت: " + netLine(),
+      "المساحة المستخدمة: " + (DIAG.space || "—"),
+      "الشاشة الحالية: " + viewAr(nowView()),
+      "آخر الشاشات: " + (DIAG.views.length ? DIAG.views.map(viewAr).join(" ← ") : "—"),
+      "آخر خطأ: " + (DIAG.err || "مفيش"),
+      "الوقت: " + stamp(),
+      "الرابط: " + appUrl().replace(/^https?:\/\//, "")
+    ].join("\n");
+  }
   function reportText(kind, desc) {
     return "إبلاغ عن مشكلة — إذاعة القرآن الكريم\n" +
-      "النسخة: " + appVersion() + "\n" +
-      "الجهاز: " + deviceLine() + "\n" +
-      "النوع: " + kind + "\n" +
-      "الوصف: " + (desc || "—");
+      "النوع: " + (kind || KINDS[0]) + "\n" +
+      "الوصف: " + (desc || "—") + "\n\n" + diagBlock();
   }
   function reportOpen() {
     openSheet("الإبلاغ عن مشكلة", function (box) {
-      box.appendChild(mk("div", "sx-p", "قول إيه اللي حصل. الرسالة بتتجهّز جاهزة وفيها نسخة التطبيق ونوع الجهاز، وتنسخها وتبعتها لنفسك."));
+      box.appendChild(mk("div", "sx-p", "قول إيه اللي حصل. البيانات تحت بتتكتب لوحدها (النسخة، الجهاز، الشاشة اللي حصل فيها المشكلة، آخر خطأ)."));
 
       box.appendChild(mk("label", "sx-lbl", "نوع المشكلة"));
       var sel = mk("select", "sx-sel");
@@ -627,7 +866,7 @@
       ta.setAttribute("placeholder", "مثال: الصوت بيفصل لما أفتح المصحف");
       box.appendChild(ta);
 
-      box.appendChild(mk("label", "sx-lbl", "الرسالة اللي هتتنسخ"));
+      box.appendChild(mk("label", "sx-lbl", "الرسالة اللي هتتبعت"));
       var pre = mk("div", "sx-pre");
       pre.id = "sxRepPre";
       box.appendChild(pre);
@@ -638,14 +877,30 @@
       refresh();
 
       var row = mk("div", "sx-row");
-      var close = mk("button", "btn", "إغلاق");
-      close.addEventListener("click", closeSheet);
-      var cp = mk("button", "btn gold", "نسخ الرسالة");
-      cp.addEventListener("click", function () {
-        copyText(pre.textContent, "اتنسخت الرسالة", "مش عارف أنسخ — حدد النص وانسخه بإيدك");
+      var ml = mk("button", "btn gold", "إرسال بإيميل");
+      ml.addEventListener("click", function () {
+        var sub = encodeURIComponent("إبلاغ — إذاعة القرآن — v" + appVersion());
+        var body = encodeURIComponent(pre.textContent);
+        location.href = "mailto:" + REPORT_TO.mail + "?subject=" + sub + "&body=" + body;
       });
-      row.appendChild(close); row.appendChild(cp);
+      var wa = mk("button", "btn", "واتساب");
+      wa.addEventListener("click", function () {
+        var url = REPORT_TO.wa ? ("https://wa.me/" + REPORT_TO.wa + "?text=" + encodeURIComponent(pre.textContent))
+          : ("https://wa.me/?text=" + encodeURIComponent(pre.textContent));
+        window.open(url, "_blank", "noopener");
+      });
+      row.appendChild(ml); row.appendChild(wa);
       box.appendChild(row);
+
+      var row2 = mk("div", "sx-row");
+      var cp = mk("button", "btn", "نسخ الرسالة");
+      cp.addEventListener("click", function () { copyText(pre.textContent, "اتنسخت الرسالة", "مش عارف أنسخ — حدد النص وانسخه بإيدك"); });
+      var cpd = mk("button", "btn", "نسخ بيانات الجهاز");
+      cpd.addEventListener("click", function () { copyText(diagBlock(), "اتنسخت بيانات الجهاز", "مش عارف أنسخ"); });
+      row2.appendChild(cp); row2.appendChild(cpd);
+      box.appendChild(row2);
+
+      box.appendChild(mk("div", "sx-p", "الإيميل بيفتح تطبيق البريد على جهازك ومعاه الرسالة جاهزة — مش بيتبعت لوحده. مفيش سيرفر بياخد بياناتك."));
     });
   }
 
@@ -672,15 +927,21 @@
     arow("الرابط", appUrl().replace(/^https?:\/\//, "").replace(/\/$/, ""));
     v.body.appendChild(card);
 
+    var store = mk("div", "sx-arow");
+    store.appendChild(mk("span", null, "لينك المتجر"));
+    store.appendChild(mk("b", null, STORE_URL ? "متاح" : "مؤقت — لسه مش منشور"));
+    card.appendChild(store);
+    v.body.appendChild(card);
+
     var acts = mk("div", "card");
     var ah = mk("div", "shead");
     ah.appendChild(mk("div", "stitle", "شارك التطبيق"));
     acts.appendChild(ah);
-    var rate = mk("button", "btn gold", "تقييم التطبيق — ابعت رابط مع كلمة حلوة");
-    rate.addEventListener("click", rateApp);
+    var rate = mk("button", "btn gold", STORE_URL ? "قيّم التطبيق على المتجر" : "تقييم التطبيق (مؤقت)");
+    rate.addEventListener("click", rateOpen);
     acts.appendChild(rate);
     var sh = mk("button", "btn", "مشاركة التطبيق");
-    sh.addEventListener("click", shareApp);
+    sh.addEventListener("click", shareOpen);
     acts.appendChild(sh);
     var rp = mk("button", "btn", "الإبلاغ عن مشكلة");
     rp.addEventListener("click", reportOpen);
@@ -741,12 +1002,80 @@
     b.style.marginTop = "8px";
     b.addEventListener("click", resetOpen);
     if (old.nextSibling) card.insertBefore(b, old.nextSibling); else card.appendChild(b);
-    var note = mk("div", "noterow", "«تصفير كل البيانات والإعدادات» بيمسح إعدادات التطبيق الأساسية بس. «إعادة تعيين التطبيق» بتشيل كل حاجة كمان: المفضلة، الإحصائيات، المسبحة، وضع الأطفال، والنسخة المحفوظة.");
+    var note = mk("div", "noterow", "المسح الشامل بيشيل كل حاجة: المفضلة، الإحصائيات، المسبحة، وضع الأطفال ورقمه، والنسخة المحفوظة — وبيرجع التطبيق زي أول مرة. محتاج تأكيد بكلمة مكتوبة.");
     card.appendChild(note);
   }
 
   /* ================================================================
-     ٦) صفوف «المزيد»
+     كارت وضع الأطفال في الإعدادات (قسم الخصوصية)
+     ================================================================ */
+  function buildKidsCard() {
+    if ($("sxKidsCard")) return;
+    var view = $("view-settings");
+    if (!view) return;
+    var c = mk("div", "card");
+    c.id = "sxKidsCard";
+    c.setAttribute("data-sh-sec", "privacy");
+    var head = mk("div", "shead");
+    head.appendChild(mk("div", "stitle", "وضع الأطفال"));
+    var meta = mk("div", "smeta", KIDS.on ? "مفعّل" : "مقفول");
+    meta.id = "sxKidsMeta";
+    head.appendChild(meta);
+    c.appendChild(head);
+
+    var row = mk("div", "srow2");
+    row.appendChild(mk("label", null, "الأساسيات بس + قفل بالرقم"));
+    var sw = mk("button", "sw" + (KIDS.on ? " on" : ""));
+    sw.id = "sxKidsSw";
+    sw.type = "button";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-checked", KIDS.on ? "true" : "false");
+    sw.setAttribute("aria-label", "وضع الأطفال");
+    sw.appendChild(mk("i"));
+    sw.addEventListener("click", function () {
+      if (KIDS.on) { kidsAskPin(); return; }
+      if (!KIDS.pin) { kidsSetPin(false); return; }
+      KIDS.on = true; kidsSave(); kidsApply(); go("kids");
+      toast("وضع الأطفال اتفعّل");
+    });
+    row.appendChild(sw);
+    c.appendChild(row);
+
+    var pin = mk("button", "btn", KIDS.pin ? "تغيير الرقم السري" : "تحديد رقم سري");
+    pin.id = "sxKidsPinBtn";
+    pin.addEventListener("click", function () {
+      if (!KIDS.pin) { kidsSetPin(false); return; }
+      kidsAskPin(function () { kidsSetPin(true); });
+    });
+    c.appendChild(pin);
+
+    var open = mk("button", "btn", "افتح شاشة الأطفال");
+    open.addEventListener("click", function () {
+      if (!KIDS.on) { toast("فعّل وضع الأطفال الأول"); return; }
+      go("kids");
+    });
+    c.appendChild(open);
+    c.appendChild(mk("div", "noterow", "بيخفي الإعدادات والبحث والمفضلة والأدوات المتقدمة (الأسماء الحسنى، التقويم، الأدعية، الختمة، التلاوات) وبيسيب: الإذاعة، المصحف، القصص، الأذكار، المسبحة، القبلة. الخروج منه محتاج الرقم السري."));
+    view.appendChild(c);
+  }
+
+  /* حارس الأوفلاين: مينفعش نمسح الكاش والنسخة المحفوظة وإحنا مش متصلين —
+     التطبيق مش هيلاقي حاجة يفتح بيها بعد الريلود. */
+  function resetGuard() {
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("#shSheet .sx-warn, #sxSheet .sx-warn") : null;
+      if (!b) return;
+      if (!/امسح كل حاجة/.test(b.textContent || "")) return;
+      if (navigator.onLine === false) {
+        e.preventDefault();
+        e.stopPropagation();
+        toast("محتاج نت قبل المسح — بنمسح النسخة المحفوظة، والتطبيق مش هيفتح من غير نت");
+      }
+    }, true);
+  }
+
+  /* ================================================================
+     ٦) صفوف «المزيد» + تنظيمها في أقسام
      ================================================================ */
   function moreRow(attr, label, fn, adv) {
     var b = mk("button");
@@ -762,38 +1091,111 @@
     var dup = document.querySelector('#view-more .morelist button[data-m22="recent"]');
     if (dup && dup.parentNode) dup.parentNode.removeChild(dup);
   }
+
+  /* الأقسام — كل سطر بيتعرف بمفتاح ثابت، فالترتيب بيمشي لو أي ملف
+     تاني (صوت/اجتماعي/أسماء/تقويم/ختمة) ضاف سطر بعدنا. */
+  var MOREGROUPS = [
+    { t: "الاستماع", k: ["ax:recitations", "ax:queue", "ax:compare", "view:reciters"] },
+    { t: "العبادات والذكر", k: ["sx:tasbih", "view:adhkar", "view:qibla", "sx:last5", "sgo:duas", "names", "q24:khatma"] },
+    { t: "القرآن والورد", k: ["sgo:verse", "sgo:challenge", "sgo:share", "view:stories", "cal", "sgo:ask"] },
+    { t: "التطبيق", k: ["kids", "sx:report", "sx:share", "sx:about", "view:settings"] }
+  ];
+  function rowKey(b) {
+    if (b.hasAttribute("data-axgo")) return "ax:" + b.getAttribute("data-axgo");
+    if (b.hasAttribute("data-q24")) return "q24:" + b.getAttribute("data-q24");
+    if (b.hasAttribute("data-px-cal")) return "cal";
+    if (b.hasAttribute("data-px-names")) return "names";
+    if (b.hasAttribute("data-sgo")) return "sgo:" + b.getAttribute("data-sgo");
+    if (b.hasAttribute("data-sx")) {
+      var v = b.getAttribute("data-sx");
+      if (v === "kids") return "kids";
+      return v && v !== "1" ? "sx:" + v : "sx:?";
+    }
+    if (b.hasAttribute("data-view")) return "view:" + b.getAttribute("data-view");
+    return "raw:" + (b.textContent || "").replace(/\s+/g, " ").trim();
+  }
+  function organizeMore() {
+    var list = document.querySelector("#view-more .morelist");
+    if (!list || list.__org) return;
+    var rows = all("#view-more .morelist > button");
+    if (!rows.length) return;
+    var byKey = {};
+    rows.forEach(function (b) { var k = rowKey(b); (byKey[k] = byKey[k] || []).push(b); });
+    var taken = [], seq = [];
+    MOREGROUPS.forEach(function (g) {
+      var items = [];
+      g.k.forEach(function (k) {
+        (byKey[k] || []).forEach(function (b) {
+          if (taken.indexOf(b) < 0) { taken.push(b); items.push(b); }
+        });
+      });
+      if (items.length) seq.push({ t: g.t, items: items });
+    });
+    var rest = rows.filter(function (b) { return taken.indexOf(b) < 0; });
+    if (rest.length) seq.push({ t: "حاجات تانية", items: rest });
+
+    var want = [];
+    seq.forEach(function (g) {
+      want.push("T:" + g.t);
+      g.items.forEach(function (b) { want.push(b); });
+    });
+    var cur = [];
+    Array.prototype.slice.call(list.children).forEach(function (c) {
+      if (c.tagName === "BUTTON") cur.push(c);
+      else if (c.getAttribute && c.getAttribute("data-sx-sec")) cur.push("T:" + c.getAttribute("data-sx-sec"));
+    });
+    var same = cur.length === want.length && want.every(function (w, i) { return w === cur[i]; });
+    if (same) { updateMoreSecs(); return; }
+
+    list.__org = true;
+    all("#view-more .morelist > .secttl").forEach(function (t) { if (t.parentNode) t.parentNode.removeChild(t); });
+    seq.forEach(function (g) {
+      var t = mk("div", "secttl", g.t);
+      t.setAttribute("data-sx-sec", g.t);
+      list.appendChild(t);
+      g.items.forEach(function (b) { list.appendChild(b); });
+    });
+    list.__org = false;
+    updateMoreSecs();
+  }
+  /* عنوان قسم مالوش ولا سطر ظاهر (وضع الأطفال) بيتشال هو كمان */
+  function updateMoreSecs() {
+    var kids = document.documentElement.classList.contains("kids-on");
+    all("#view-more .morelist > .secttl").forEach(function (t) {
+      var any = false, n = t.nextElementSibling;
+      while (n && !(n.classList && n.classList.contains("secttl"))) {
+        if (n.tagName === "BUTTON" && !(kids && n.hasAttribute("data-sx-adv"))) any = true;
+        n = n.nextElementSibling;
+      }
+      t.style.display = any ? "" : "none";
+    });
+  }
+
   function installMore() {
     var more = document.querySelector("#view-more .morelist");
     if (!more || more.querySelector("[data-sx]")) return;
-    var settings = more.querySelector('[data-view="settings"]');
     var rows = [
       moreRow("data-sx", "المسبحة", function () { go("tasbih"); tasRender(); }, false),
       moreRow("data-sx", "آخر 5 آيات", function () { go("last5"); lastRender(); }, true),
       moreRow("data-sx", "وضع الأطفال", kidsOpen, false),
       moreRow("data-sx", "الإبلاغ عن مشكلة", reportOpen, true),
-      moreRow("data-sx", "مشاركة التطبيق", shareApp, true)
+      moreRow("data-sx", "مشاركة التطبيق", shareOpen, true)
     ];
+    rows[0].setAttribute("data-sx", "tasbih");
+    rows[1].setAttribute("data-sx", "last5");
+    rows[2].setAttribute("data-sx", "kids");
+    rows[3].setAttribute("data-sx", "report");
+    rows[4].setAttribute("data-sx", "share");
     /* علامة الحالة على صف وضع الأطفال */
     var kidsRow = rows[2];
-    kidsRow.setAttribute("data-sx", "kids");
-    var tag = mk("span", "sx-chipst");
-    tag.textContent = KIDS.on ? "مفعّل" : "مقفول";
-    var chev = kidsRow.querySelector(".chev");
-    if (chev) kidsRow.insertBefore(tag, chev); else kidsRow.appendChild(tag);
-    /* الترتيب: فوق القايمة تحت عنوان صغير — المسبحة، آخر ٥ آيات، وضع الأطفال، الإبلاغ، مشاركة */
-    var anchor = more.firstElementChild;
-    var ttl = mk("div", "secttl", "أدوات ومشاركة");
-    if (anchor) more.insertBefore(ttl, anchor); else more.appendChild(ttl);
-    var after = ttl;
-    rows.forEach(function (r) {
-      more.insertBefore(r, after.nextSibling);
-      after = r;
-    });
+    kidsRow.innerHTML = '<span class="sx-rowlbl">وضع الأطفال</span>' +
+      '<span class="sx-chipst">' + (KIDS.on ? "مفعّل" : "مقفول") + '</span>' +
+      '<span class="chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span>';
+    var about = moreRow("data-sx", "حول التطبيق", function () { go("about"); }, true);
+    about.setAttribute("data-sx", "about");
+    rows.concat([about]).forEach(function (r) { more.appendChild(r); });
     dedupe22();
-    if (settings) {
-      var about = moreRow("data-sx", "حول التطبيق", function () { go("about"); }, true);
-      if (settings.nextSibling) more.insertBefore(about, settings.nextSibling); else more.appendChild(about);
-    }
+    organizeMore();
   }
 
   /* ================================================================
@@ -817,6 +1219,7 @@
     var orig = QR.showView;
     var wrapped = function (name) {
       if (KIDS.on && KIDS_ALLOW.indexOf(String(name)) < 0) { guardFires++; return orig.call(QR, "kids"); }
+      trackView(name);
       return orig.apply(QR, arguments);
     };
     wrapped.__sxWrapped = true;
@@ -825,7 +1228,12 @@
   function watchMore() {
     var more = document.querySelector("#view-more .morelist");
     if (!more || !window.MutationObserver) return;
-    var mo = new MutationObserver(function () { markAdvanced(); dedupe22(); });
+    var t = null;
+    var mo = new MutationObserver(function () {
+      markAdvanced(); dedupe22(); updateMoreSecs();
+      if (t) clearTimeout(t);
+      t = setTimeout(function () { organizeMore(); }, 80);
+    });
     mo.observe(more, { childList: true });
   }
 
@@ -835,6 +1243,7 @@
     buildTasbihView();
     buildLastView();
     buildAboutView();
+    buildKidsCard();
     installMore();
     installSettings();
     kidsApply();
@@ -844,10 +1253,16 @@
     navGuard();
     kidsStart();
     wrapShow();
+    resetGuard();
+    diagAsync();
+    trackView(nowView());
     setInterval(kidsGuard, 900);
     setTimeout(markAdvanced, 400);
     setTimeout(markAdvanced, 1400);
     setTimeout(markAdvanced, 2800);
+    setTimeout(organizeMore, 900);
+    setTimeout(organizeMore, 2200);
+    setTimeout(function () { buildKidsCard(); }, 1600);
     if (KIDS.on) setTimeout(function () { go("kids"); }, 260);
     /* متابعة موضع القراءة لـ«آخر ٥ آيات» */
     setInterval(function () {
@@ -860,9 +1275,12 @@
   window.SX = {
     kids: function () { return KIDS; },
     kidsOpen: kidsOpen, kidsAskPin: kidsAskPin, kidsApply: kidsApply,
-    report: reportOpen, reset: resetOpen, share: shareApp, rate: rateApp,
+    kidsForgot: kidsForgot, kidsCard: buildKidsCard,
+    report: reportOpen, reset: resetOpen, share: shareOpen, rate: rateOpen,
+    reportText: reportText, diag: diagBlock,
     tasbih: function () { return TAS; }, last: function () { return LAST; },
     text: function (k, d) { return reportText(k, d); },
+    organizeMore: organizeMore, moreRows: function () { return all("#view-more .morelist > button"); },
     markAdvanced: markAdvanced, closeSheet: closeSheet,
     guardFires: function () { return guardFires; }
   };
