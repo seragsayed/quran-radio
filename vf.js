@@ -414,7 +414,15 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'vf-sbtn';
-      b.innerHTML = o.innerHTML;
+      var icon = o.querySelector('svg');
+      var tx = (o.textContent || '').trim().replace(/\s+/g, ' ');
+      tx = tx.replace(/(\S+)\1$/, '$1');          /* «أعمقأعمق» ← «أعمق» */
+      var short = tx.length > 8 ? tx.split(' ').pop() : tx;
+      b.textContent = '';
+      if (icon) b.appendChild(icon.cloneNode(true));
+      var lab = document.createElement('span');
+      lab.textContent = short;
+      b.appendChild(lab);
       b.addEventListener('click', function (e) {
         e.preventDefault(); e.stopPropagation();
         try { o.click(); } catch (err) { }

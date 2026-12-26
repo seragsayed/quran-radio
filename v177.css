@@ -151,9 +151,9 @@ body.vf-tools #fFabs.vf-sheet .f-fab{flex:1 1 30%;max-width:34%}
 #vfSheet.on{display:block}
 #vfSheet .vf-sheet-in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #vfSheet .vf-sbtn{
-  flex:1 1 28%;max-width:33%;min-height:44px;box-sizing:border-box;
+  flex:0 0 calc((100% - 16px) / 3);max-width:calc((100% - 16px) / 3);min-height:44px;box-sizing:border-box;white-space:nowrap;overflow:hidden;
   display:flex;align-items:center;justify-content:center;gap:6px;
-  font-family:inherit;font-size:12.5px;line-height:1;
+  font-family:inherit;font-size:12px;line-height:1;
   border:1px solid var(--line,rgba(20,112,106,.3));border-radius:12px;
   background:var(--card2,#f8fbfa);color:inherit;cursor:pointer;
 }
