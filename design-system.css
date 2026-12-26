@@ -490,12 +490,13 @@ html[data-dark] .stlive,
 html[data-dark] #homeNextName,
 html[data-dark] #homeNextTime{color:var(--gold-soft)}
 
-/* ٦) بانل العدّاد (باقي على الصلاة): خلفية تيل فاتح في الثيمين، والنص كان
-      فاتح عليها (1.55–2.1:1). رجّعت النص حبر غامق = 4.93:1. */
-html[data-dark] .px-cd-lb,
+/* ٦) بانل العدّاد (باقي على الصلاة): خلفيته في الغامق تدرّج شفاف فوق الكارت
+      (#0E3632)، فالنص لازم يفضل فاتح — اللون جاي من prayer-extra.js أصلًا
+      (#8FD8CF / var(--muted)) وده اللي بيمشي. التصحيح هنا: منع أي حبر غامق. */
+html[data-dark] .px-cd-lb{color:#A8C4BE}
 html[data-dark] .px-cd-name,
-html[data-dark] .px-cd-t{color:#07211F}
-html[data-dark] .px-cd-lb{color:#07211F}
+html[data-dark] .px-cd-t{color:#8FD8CF}
+html[data-dark] .px-cd-at{color:#A8C4BE}
 
 /* ٧) شريحة عدّاد الصفحات المختارة في الإذاعة: خلفية تدرّج تيل، النص كان
       أبيض عليها = 4.27:1 → خلفية #14706A ثابتة + أبيض = 5.8:1 */
@@ -630,3 +631,6 @@ html #scrub::-moz-range-thumb{background:var(--gold)}
 .vf-stats .seg button{border-radius:10px;min-height:0;height:auto;padding:6px 10px;
   font-size:11.5px;font-weight:400}
 .vf-stats .seg button.on{font-weight:700}
+
+/* ٢٣) عناصر مسار ٢: شريط البحث اللاصق */
+.hsearch-stick{position:sticky;top:0;z-index:20;background:var(--bg)}
