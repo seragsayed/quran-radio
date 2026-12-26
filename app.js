@@ -968,6 +968,75 @@ function wirdAdd(delta){
   if(sn && delta > 0){ sn.classList.add("pulse"); setTimeout(function(){ sn.classList.remove("pulse"); }, 160); }
   if(!was && n >= w.target) toast("تم ورد اليوم، تقبّل الله");
 }
+/* ===== v216: onboarding — ٣ شاشات أول مرة بس ===== */
+(function onboarding(){
+  var KEY = "qr_onb_v1", tries = 0, i = 0;
+  var SLIDES = [
+    { t: "المصحف", d: "اقرأ بالرسم العثماني، مع تظليل الآية وتفسير ميسر.", p: "M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5z" },
+    { t: "اسمع", d: "إذاعة القرآن الكريم، قرّاء، وقصص الأنبياء بصوت واضح.", p: "M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z" },
+    { t: "وردك", d: "حدّد ورقك اليومي، وكمّل سلسلتك يوم بيوم.", p: "M12 3a9 9 0 1 0 9 9h-9V3z" }
+  ];
+  function seen(){ try{ return localStorage.getItem(KEY) === "1"; }catch(e){ return true; } }
+  function wnOpen(){
+    var els = document.querySelectorAll('[id^="wn"],[class^="wn"],[class*=" wn"]');
+    for(var k=0;k<els.length;k++){
+      var el = els[k];
+      if(getComputedStyle(el).position !== "fixed") continue;
+      var r = el.getBoundingClientRect();
+      if(r.height > 200 && r.width > 200) return true;
+    }
+    return false;
+  }
+  function build(){
+    var ov = document.createElement("div");
+    ov.className = "onbov";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "جولة تعريفية");
+    ov.innerHTML =
+      '<div class="onbcard">' +
+        '<button class="onbskip" type="button">تخطي</button>' +
+        '<div class="onbico"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="onbPath" d=""/></svg></div>' +
+        '<div class="onbt" id="onbT"></div>' +
+        '<div class="onbd" id="onbD"></div>' +
+        '<div class="onbdots" id="onbDots"></div>' +
+        '<button class="onbnext" type="button" id="onbNext">التالي</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+    var path = ov.querySelector("#onbPath"), t = ov.querySelector("#onbT"), d = ov.querySelector("#onbD"),
+        dots = ov.querySelector("#onbDots"), next = ov.querySelector("#onbNext"), skip = ov.querySelector(".onbskip");
+    function paint(){
+      var s = SLIDES[i];
+      path.setAttribute("d", s.p);
+      t.textContent = s.t;
+      d.textContent = s.d;
+      next.textContent = (i === SLIDES.length - 1) ? "ابدأ" : "التالي";
+      var h = "";
+      for(var k=0;k<SLIDES.length;k++) h += '<i class="' + (k === i ? "on" : "") + '"></i>';
+      dots.innerHTML = h;
+    }
+    function done(){
+      try{ localStorage.setItem(KEY, "1"); }catch(e){}
+      ov.classList.add("out");
+      setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); }, 220);
+    }
+    next.addEventListener("click", function(){
+      if(i < SLIDES.length - 1){ i++; paint(); return; }
+      done();
+    });
+    skip.addEventListener("click", done);
+    paint();
+    return ov;
+  }
+  function run(){
+    if(seen()) return;
+    if(wnOpen() && tries < 30){ tries++; setTimeout(run, 1200); return; }
+    if(!document.body) return;
+    build();
+  }
+  setTimeout(run, 2000);
+})();
+
 /* ===== v215: «ورد اليوم» بيفتح لوحده أول ما تفتح التطبيق (مرة واحدة في اليوم) ===== */
 (function wirdNudge(){
   var tries = 0;
@@ -1762,7 +1831,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "215";
+var APPVER = "216";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،

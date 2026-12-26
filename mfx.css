@@ -203,3 +203,23 @@ html[data-dark] .qgook,html[data-theme="navy"] .qgook{background:#1c8f86;color:#
 
 /* v215: تنبيه ورد اليوم */
 #wirdStreakBox.wird-nudge{box-shadow:0 0 0 2px #14706a,0 0 0 7px rgba(20,112,106,.16);transition:box-shadow .35s}
+
+/* v216: جولة أول مرة */
+.onbov{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,26,28,.55);backdrop-filter:blur(3px);padding:20px;opacity:1;transition:opacity .22s}
+.onbov.out{opacity:0}
+.onbcard{position:relative;width:100%;max-width:360px;background:#fff;color:#123f42;border-radius:20px;
+  padding:26px 20px 20px;box-shadow:0 18px 50px rgba(0,0,0,.28);text-align:center}
+html[data-dark] .onbcard,html[data-theme="navy"] .onbcard{background:#0c2428;color:#e6f4f1}
+.onbskip{position:absolute;top:8px;left:8px;min-height:44px;min-width:44px;background:none;border:0;color:inherit;opacity:.65;font:inherit;font-size:14px}
+.onbico{width:64px;height:64px;margin:6px auto 14px;border-radius:50%;background:rgba(20,112,106,.12);
+  display:flex;align-items:center;justify-content:center}
+.onbico svg{width:30px;height:30px;fill:#14706a}
+html[data-dark] .onbico svg,html[data-theme="navy"] .onbico svg{fill:#8fd8cf}
+.onbt{font-size:20px;font-weight:800;margin-bottom:6px}
+.onbd{font-size:15px;line-height:1.7;opacity:.8;min-height:52px}
+.onbdots{display:flex;gap:7px;justify-content:center;margin:14px 0 16px}
+.onbdots i{width:8px;height:8px;border-radius:50%;background:rgba(20,112,106,.25)}
+.onbdots i.on{background:#14706a;width:20px;border-radius:99px}
+.onbnext{width:100%;min-height:48px;border:0;border-radius:14px;background:#14706a;color:#fff;font:inherit;font-size:16px;font-weight:700}
+html[data-dark] .onbnext,html[data-theme="navy"] .onbnext{background:#1c8f86;color:#04181a}
