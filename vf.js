@@ -110,7 +110,44 @@
     return h;
   }
 
+  /* v202: قفل سكرول المستند في وضع المصحف — كلاس «vf-noscroll» (مش vf-lock، ده اسم شاشة القفل) */
+  /* v202: رقم الصفحة يطلع بره #qtext — كان بيتقصّ جوه حاوية السطور */
+  function liftPageNo() {
+    var qt = document.getElementById('qtext');
+    if (!qt) return;
+    var card = qt.parentNode;
+    if (!card) return;
+    var pn = qt.querySelector('.mpageno') || card.querySelector('.mpageno');
+    if (!pn) return;
+    if (pn.parentNode !== card) card.appendChild(pn);
+    if (card.style.display !== 'flex') { card.style.display = 'flex'; card.style.flexDirection = 'column'; }
+    qt.style.flex = '1 1 auto';
+    qt.style.minHeight = '0';
+    pn.style.flex = '0 0 auto';
+    pn.style.padding = '0';
+    pn.style.marginTop = '8px';
+    pn.style.lineHeight = '1.2';
+  }
+
+  function lockView() {
+    liftPageNo();
+    var de = document.documentElement, bd = document.body;
+    var on = document.querySelector('#view-quran.reading');
+    var qv = document.getElementById('view-quran');
+    if (on) {
+      de.classList.add('vf-noscroll'); bd.classList.add('vf-noscroll');
+      if (qv) {
+        var qtop = Math.round(qv.getBoundingClientRect().top) || 0;
+        qv.style.height = Math.max(200, window.innerHeight - qtop) + 'px';   /* v202: العرض ياخد باقي الشاشة — رقم الصفحة كان بيتقصّ تحته */
+      }
+    } else {
+      de.classList.remove('vf-noscroll'); bd.classList.remove('vf-noscroll');
+      if (qv) qv.style.height = '';
+    }
+  }
+
   function fit() {
+    lockView();
     var o = pageParts();
     if (!o) return;
     var host = o.host, pg = o.pg;
@@ -130,8 +167,17 @@
         if (r.height > 4 && r.top > 60 && r.top < limit) limit = r.top;
       });
       var hostTop = host.getBoundingClientRect().top;
-      var avail = limit - hostTop - (rail ? 26 : 40);   /* ٤٠ = رقم الصفحة + هامشه */
-      if (avail < 240) avail = 240;
+      /* v202: حد الصفحة هو نهاية البطاقة نفسها (رقم الصفحة بقى جواها تحت السطور) */
+      var rvEl = document.getElementById('readerView');
+      if (rvEl && rvEl.getBoundingClientRect) {
+        var rb2 = Math.round(rvEl.getBoundingClientRect().bottom);
+        if (rb2 > 100 && rb2 < limit) limit = rb2;
+      }
+      /* v202: المساحة الحقيقية = الشريط السفلي − أول الصفحة − رقم الصفحة − هامش ٨px */
+      var pnEl = document.querySelector('#view-quran .mpageno');
+      var pnH = pnEl ? Math.round(pnEl.getBoundingClientRect().height) : 0;
+      var avail = limit - hostTop - pnH - 16;   /* ٨ فوق رقم الصفحة + ٨ تحته */
+      if (avail < 200) avail = 200;
       var availW = host.clientWidth || 340;
       /* v190 (طلب سراج): الصفحة تاخد عرض الشاشة كامل — النص ميملاش نص الشاشة.
          الارتفاع يتبع نسبة المصحف، فالصفحة بتبقى أطول من الشاشة وبتتسكرول. */
@@ -140,11 +186,11 @@
       var H = Math.round(W * RATIO);
       /* v197: الصفحة تاخد المساحة المتاحة كلها — مفيش سكرول جوه الصفحة ولا قصّ
          لآخر سطر. العرض يفضل كامل، والخط بيتظبط على الارتفاع المتاح. */
-      if (avail > 240 && H > avail - 40) H = avail - 40;   /* ٤٠ = رقم الصفحة + هامشه */
+      if (avail > 200 && H > avail) H = avail;   /* v202: الصفحة تاخد المساحة الحقيقية */
       /* v198: على الشاشات القصيرة (٣٢٠) المساحة مش بتكفي ١٥ سطر بخط مقروء — بنحافظ على
          أقل خط مقروء والصفحة تتسكرول بدل ما النص يبقى ٧px. */
-      var Hmin = Math.round(12 * 2.32 * 15 + 92);
-      if (H < Hmin) H = Hmin;
+      /* v202: الحد الثابت (٥١٠) اتشال */
+      if (avail > 200 && H > avail) H = avail;
 
       var padX = Math.max(2, Math.round(W * 0.006));   /* v191: حشو جانبي أدنى — النص ياخد عرض الشاشة */
       var padT = Math.max(5, Math.round(H * 0.016));
@@ -199,7 +245,16 @@
       var fs = Math.min(fsW, fsH);                           /* زي تنزيل: الخط بيتحسب لكل صفحة */
       /* لو الارتفاع هو القيد بناخد الرقم بالظبط، عشان النسبة تطلع ٢٫٣٢ مش ٢٫٣٤ */
       fs = (fsW <= fsH) ? Math.floor(fsW * 4) / 4 : Math.floor(fsH * 100) / 100;
-      if (fs < 12) fs = 12;   /* v198: أرضية للخط — على ٣٢٠ الصفحة كانت بتصغّر لـ٧px */
+      if (fs < 10) fs = 10;   /* v202: الأرضية ١٠px */
+      /* v202: على الخط الصغير إطار اسم السورة بيتشال — كان البسملة بتتداخل معاه */
+      /* v202: على الخط الصغير (٣٢٠) إطار اسم السورة بيتحوّل لنص عادي — كان البسملة بتتداخل معاه */
+      var tiny = fs < 12;
+      pg.classList.toggle('vf-tiny', tiny);
+      var mh = pg.querySelector('.mhead');
+      if (mh) {
+        if (tiny) { mh.style.background = 'none'; mh.style.border = '0'; mh.style.boxShadow = 'none'; mh.style.height = 'auto'; }
+        else { mh.style.background = ''; mh.style.border = ''; mh.style.boxShadow = ''; mh.style.height = ''; }
+      }
       host.style.setProperty('--qsize', fs + 'px');
 
       var pitch = ch / rows;
@@ -239,7 +294,15 @@
         l.style.wordSpacing = '0px';
         void l.offsetWidth;
         if (n < 2) return;
-        var ls = 0, LSMAX = 3.4;                 /* سقف التمديد: السطر القصير يفضل في نص الصفحة بدل ما يتفجّر */
+        /* v202: التمديد لحد الحدين. السطر القصير جدًا (أقل من ٦٠٪ من العرض) بيتوسّط
+           بدل ما يتفجّر — زي آخر سطر في السورة. */
+        if (lineW(l) < cw * 0.60) {
+          l.style.textAlign = 'center'; l.style.textAlignLast = 'center';
+          l.style.letterSpacing = '0px'; l.style.wordSpacing = '0px';
+          return;
+        }
+        l.style.textAlign = 'justify'; l.style.textAlignLast = 'justify';
+        var ls = 0, LSMAX = 14;
         for (var k = 0; k < 8; k++) {
           var w = lineW(l), d = (cw - 1) - w;      /* ١px أمان ضد تقريب المتصفح */
           if (Math.abs(d) < 0.25) break;
@@ -258,7 +321,7 @@
         var w2 = lineW(l), d2 = (cw - 1) - w2;
         if (d2 > 0.5) {
           var sp = (l.textContent.match(/\s/g) || []).length || 1;
-          l.style.wordSpacing = Math.min(9, d2 / sp).toFixed(3) + 'px';
+          l.style.wordSpacing = Math.min(40, d2 / sp).toFixed(3) + 'px';
         }
       });
 
@@ -574,7 +637,7 @@
     setInterval(sync, 1500);
   }
 
-  window.addEventListener('resize', function () { setTimeout(fit, 120); });
+  window.addEventListener('resize', function () { setTimeout(function () { lockView(); fit(); }, 120); });
   if (document.fonts && document.fonts.addEventListener) {
     document.fonts.addEventListener('loadingdone', function () {
       [80, 260, 700].forEach(function (t) { setTimeout(function () { fit(); }, t); });

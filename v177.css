@@ -183,3 +183,19 @@ body.vf-tools #fFabs.vf-sheet .f-fab{flex:1 1 30%;max-width:34%}
 /* ===== v202: «مشاركة» و«قراءة متحركة» انتقلوا جوه شيت الأدوات ===== */
 #readerView .readerbar #shareAyah,#readerView .readerbar #vfCarBtn{display:none!important}
 #vfSheet .vf-sbtn[data-moved="vfCarBtn"]{font-size:11px}
+
+/* ===== v202: مفيش سكرول في وضع المصحف ===== */
+html.vf-noscroll,body.vf-noscroll{overflow:hidden!important;overscroll-behavior:none!important}
+body.vf-noscroll{padding-bottom:0!important;min-height:100dvh!important}
+html.vf-noscroll #view-quran.reading #readerView{overflow:hidden!important}
+html.vf-noscroll #view-quran.reading #qtext .mpageno{margin-top:8px!important}
+html.vf-noscroll #view-quran.reading #qtext{overflow:visible!important}
+html.vf-noscroll #view-quran.reading #qtext .mpageno{position:relative!important;z-index:99!important}
+html.vf-noscroll #view-quran.reading #qtext{-webkit-mask-image:none!important;mask-image:none!important}
+
+/* ===== v202: وضع الخط الصغير (٣٢٠) — إطار السورة نص عادي بدون خرطوشة ===== */
+#qtext .mpage.vf-tiny .mband2{height:100%!important;max-height:none!important;border:0!important;background-image:none!important;box-shadow:none!important;padding:0!important}
+#qtext .mpage.vf-tiny .mband2 .bnm{background-image:none!important;min-width:0!important;padding:0 4px!important;height:auto!important;border:0!important;box-shadow:none!important}
+#qtext .mpage.vf-tiny .mband2 .bnm .bw{font-size:11px!important;line-height:1.1!important}
+#qtext .mpage.vf-tiny .mband2 .bmed,#qtext .mpage.vf-tiny .mband2 .bend{display:none!important}
+#qtext .mpage.vf-tiny .mhead .mjuz,#qtext .mpage.vf-tiny .mhead .msname{font-size:10px!important}
