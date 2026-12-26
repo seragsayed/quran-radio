@@ -125,6 +125,209 @@
   });
 
   /* ================================================================
+     ٢٢-٤) المسبحة — في شريط أدوات الصفحة
+     نفس عدّاد «المسبحة» اللي في «المزيد» (نفس مفتاح qr_x_tasbih) — عدّاد
+     واحد مش اتنين. لو settings-extra محمّل بنشتغل على نفس الأوبجكت اللي
+     بيعرضه (window.SX.tasbih) عشان الرقم ما يختلفش بين الشاشتين.
+     ================================================================ */
+  var TKEY = "qr_x_tasbih";
+  var DHIKR = [
+    { t: "سُبْحَانَ اللَّه", g: 33 },
+    { t: "الْحَمْدُ لِلَّه", g: 33 },
+    { t: "اللَّهُ أَكْبَر", g: 34 },
+    { t: "لَا إِلَهَ إِلَّا اللَّه", g: 100 },
+    { t: "أَسْتَغْفِرُ اللَّه", g: 100 }
+  ];
+  var TARC = 276.5;                       /* محيط دايرة التقدّم (نصف قطر ٤٤ في ١٠٠) */
+
+  function tasState() {
+    var t = null;
+    try { if (window.SX && typeof window.SX.tasbih === "function") t = window.SX.tasbih(); } catch (e) { }
+    if (t && typeof t.n === "number") {
+      if (typeof t.total !== "number") t.total = 0;
+      if (typeof t.target !== "number") t.target = 33;
+      if (typeof t.dhikr !== "number") t.dhikr = 0;
+      return t;
+    }
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(TKEY) || "null"); } catch (e) { }
+    if (!o || typeof o !== "object") o = {};
+    if (typeof o.n !== "number") o.n = 0;
+    if (typeof o.total !== "number") o.total = 0;
+    if (typeof o.target !== "number") o.target = 33;
+    if (typeof o.dhikr !== "number") o.dhikr = 0;
+    return o;
+  }
+  function tasSave(t) { try { localStorage.setItem(TKEY, JSON.stringify(t)); } catch (e) { } }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
+  function tasBadge() {
+    var b = $("m22TasN");
+    if (!b) return;
+    var t = tasState();
+    b.textContent = String(t.n);         /* أرقام لاتينية */
+  }
+
+  function openTasbih() {
+    var T = tasState();
+    openSheet("المسبحة", function (body) {
+      var card = mk("div", "m22-tas");
+      var dk = mk("div", "m22-tas-d", DHIKR[T.dhikr] ? DHIKR[T.dhikr].t : DHIKR[0].t);
+      card.appendChild(dk);
+
+      var tap = mk("button", "m22-tas-tap");
+      tap.type = "button";
+      tap.setAttribute("aria-label", "سبّح");
+      tap.innerHTML = '<svg class="m22-tas-ring" viewBox="0 0 100 100" aria-hidden="true">' +
+        '<circle class="bg" cx="50" cy="50" r="44"/>' +
+        '<circle class="fg" cx="50" cy="50" r="44" transform="rotate(-90 50 50)" stroke-dasharray="' + TARC + '" stroke-dashoffset="' + TARC + '"/></svg>' +
+        '<span class="m22-tas-n">0</span><span class="m22-tas-h">دوس للتسبيح</span>';
+      var nEl = tap.querySelector(".m22-tas-n");
+      var arc = tap.querySelector(".fg");
+      var meta = mk("div", "m22-tas-meta");
+
+      function paint() {
+        var t = tasState();
+        nEl.textContent = String(t.n);
+        meta.textContent = (t.target > 0 ? "من " + t.target : "بدون هدف") + " · إجمالي " + t.total;
+        var pct = t.target > 0 ? Math.min(1, t.n / t.target) : 0;
+        arc.setAttribute("stroke-dashoffset", String(Math.round(TARC * (1 - pct) * 10) / 10));
+        dk.textContent = DHIKR[t.dhikr] ? DHIKR[t.dhikr].t : DHIKR[0].t;
+        var chips = card.querySelectorAll("[data-d]");
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle("sel", Number(chips[i].getAttribute("data-d")) === Number(t.dhikr));
+        }
+        var tg = card.querySelectorAll("[data-t]");
+        for (var k = 0; k < tg.length; k++) {
+          tg[k].classList.toggle("sel", Number(tg[k].getAttribute("data-t")) === Number(t.target));
+        }
+        tasBadge();
+      }
+
+      tap.addEventListener("click", function () {
+        var t = tasState();
+        t.n++; t.total++;
+        buzz(12);
+        if (t.target > 0 && t.n >= t.target) { buzz([40, 60, 40]); toast("تمّ العدد " + t.target); }
+        tasSave(t); paint();
+      });
+      card.appendChild(tap);
+      card.appendChild(meta);
+
+      var chips = mk("div", "m22-tas-chips");
+      DHIKR.forEach(function (d, i) {
+        var c = mk("button", "m22-chip", d.t);
+        c.type = "button";
+        c.setAttribute("data-d", String(i));
+        c.addEventListener("click", function () {
+          var t = tasState();
+          t.dhikr = i; t.target = d.g; t.n = 0;
+          tasSave(t); paint();
+        });
+        chips.appendChild(c);
+      });
+      card.appendChild(chips);
+
+      var tchips = mk("div", "m22-tas-chips");
+      [33, 99, 100, 0].forEach(function (n) {
+        var c = mk("button", "m22-chip", n ? "الهدف " + n : "بدون هدف");
+        c.type = "button";
+        c.setAttribute("data-t", String(n));
+        c.addEventListener("click", function () {
+          var t = tasState();
+          t.target = n; tasSave(t); paint();
+        });
+        tchips.appendChild(c);
+      });
+      card.appendChild(tchips);
+
+      var row = mk("div", "m22-btnrow");
+      var zero = mk("button", "m22-btn", "تصفير العدّاد");
+      zero.type = "button";
+      zero.addEventListener("click", function () {
+        var t = tasState();
+        t.n = 0; tasSave(t); paint(); toast("العدّاد اتصفّر");
+      });
+      row.appendChild(zero);
+      card.appendChild(row);
+      body.appendChild(card);
+      body.appendChild(mk("div", "m22-note", "نفس عدّاد «المسبحة» اللي في المزيد — بيتحفظ لوحده وبيكمّل من حيث وقفت."));
+      paint();
+    });
+  }
+
+  /* ================================================================
+     ٢٢-٢) آخر ٥ آيات — من موضع القراءة اللي التطبيق بيسجّله
+     (نفس مفتاح qr_x_last5 اللي settings-extra بيكتب فيه كل ١.٥ ثانية)
+     ================================================================ */
+  var LKEY = "qr_x_last5";
+  function lastList() {
+    var a = null;
+    try { a = JSON.parse(localStorage.getItem(LKEY) || "[]"); } catch (e) { a = null; }
+    if (!Array.isArray(a)) a = [];
+    return a.filter(function (x) { return x && x.s && x.a; }).slice(0, 5);
+  }
+  /* وقت نسبي حقيقي: ثواني ← دقايق ← ساعات ← امبارح ← أيام.
+     الثواني مش تزيّد: من غيرها الخمس سطور بيطلعوا كلهم «دلوقتي». */
+  function ago(ts) {
+    var d = Math.max(0, Date.now() - Number(ts || 0));
+    var sec = Math.floor(d / 1000);
+    function q(n, one, two, many) {
+      if (n === 1) return one;
+      if (n === 2) return two;
+      if (n <= 10) return n + " " + many;
+      return n + " " + one;
+    }
+    if (sec < 60) return "من " + q(sec, "ثانية", "ثانيتين", "ثواني");
+    var mn = Math.floor(sec / 60);
+    if (mn < 60) return "من " + q(mn, "دقيقة", "دقيقتين", "دقايق");
+    var h = Math.floor(mn / 60);
+    if (h < 24) return "من " + q(h, "ساعة", "ساعتين", "ساعات");
+    var dy = Math.floor(h / 24);
+    if (dy === 1) return "امبارح";
+    return "من " + q(dy, "يوم", "يومين", "أيام");
+  }
+  function ayahSnippet(s, a) {
+    if (!TEXT || !TEXT[s] || !TEXT[s].verses) return "";
+    var v = TEXT[s].verses[a - 1];
+    return v ? String(v.text_uthmani || "") : "";
+  }
+  function openLast5() {
+    openSheet("آخر ٥ آيات", function (body) {
+      var list = mk("div", "m22-l5");
+      var arr = lastList();
+      if (!arr.length) {
+        list.appendChild(mk("div", "m22-l5-empty", "لسه مفيش مواضع محفوظة. أول ما تقرا آية في المصحف هتظهر هنا لوحدها."));
+      } else {
+        arr.forEach(function (x, i) {
+          var b = mk("button", "m22-l5i");
+          b.type = "button";
+          b.setAttribute("aria-label", sName(x.s) + " آية " + x.a);
+          var nm = sName(x.s) + " · آية " + x.a;
+          b.innerHTML = '<span class="i">' + String(i + 1) + '</span>' +
+            '<span class="m"><span class="nm">' + nm + '</span>' +
+            '<span class="tx"></span></span>' +
+            '<span class="tm">' + ago(x.t) + '</span>';
+          var tx = b.querySelector(".tx");
+          var txt = (x.x && String(x.x).trim()) || ayahSnippet(x.s, x.a);
+          if (txt) tx.textContent = txt;
+          b.addEventListener("click", function () { closeSheet(); openAyah(Number(x.s), Number(x.a)); });
+          list.appendChild(b);
+          if (!txt) {
+            /* النص لسه بيتحمّل: نكمّله أول ما يوصل من غير ما نلمس الصف */
+            loadText(function () {
+              if (!tx.parentNode) return;
+              var t2 = ayahSnippet(x.s, x.a);
+              if (t2) tx.textContent = t2;
+            });
+          }
+        });
+      }
+      body.appendChild(list);
+      body.appendChild(mk("div", "m22-note", "بيتسجّل لوحده كل ما تقرا آية. دوس على أي واحدة تفتحها."));
+    });
+  }
+
+  /* ================================================================
      شيت عام (أدوات المصحف / المسبحة / مشاركة الصفحة)
      ================================================================ */
   var back = null, sheet = null, sheetOnClose = null;
@@ -182,9 +385,15 @@
   function cssVar(name) {
     return (getComputedStyle(document.documentElement).getPropertyValue(name) || "").trim();
   }
-  /* لون الورق والحبر من الثيم الحالي نفسه — مفيش لون مكتوب هنا */
+  /* لون الورق والحبر من الصفحة اللي على الشاشة نفسها — مفيش لون مكتوب هنا.
+     الورق بيتقري من صفحة المصحف (mpage) الأول: في الوضع الغامق كارت الصفحة
+     غامق لكن ورقة المصحف نفسها فاتحة، فلو خدنا الكارت الصورة تطلع غامق
+     على غامق ومش بتتقرا. */
   function cardPaper() {
-    var c = document.querySelector("#readerView > .card") || document.querySelector("#qtext .vf-frame");
+    var c = document.querySelector("#qtext .mpage.mlines.qcf") ||
+            document.querySelector("#qtext .mpage") ||
+            document.querySelector("#qtext .vf-frame") ||
+            document.querySelector("#readerView > .card");
     var col = c ? getComputedStyle(c).backgroundColor : "";
     if (!col || col === "rgba(0, 0, 0, 0)" || col === "transparent") col = cssVar("--card2") || cssVar("--bg") || "white";
     return col;
@@ -205,16 +414,45 @@
   }
 
   /* صفحة المصحف كصورة: نفس جليفات خط الصفحة اللي في quran/qcf، بنرسمها على
-     كانفاس بنفس نسبة الصفحة ١.٨٩ — مفيش نص مكتوب بإيد. */
+     كانفاس بنفس نسبة الصفحة ١.٨٩ — مفيش نص مكتوب بإيد.
+
+     السطر بيترسم كله كنص واحد مش كلمة كلمة: خطوط QCF بتعتمد على GSUB/GPOS
+     جوه الفونت، فلما ترسم كل جليف لوحده الكلمات بتتفكك وتتراكب. نص واحد
+     للسطر كله = نفس تشكيل الصفحة اللي على الشاشة بالظبط.
+     وكانفاس مش وارث اتجاه الصفحة (RTL) لأنه مش متحطوط في الـDOM، فبنحدد
+     direction = rtl بنفسنا عشان ترتيب السطر يبقى من اليمين. */
+  function toAr(n) {
+    var ar = "٠١٢٣٤٥٦٧٨٩";
+    return String(n).replace(/[0-9]/g, function (c) { return ar.charAt(+c); });
+  }
+  function lineText(ln) {
+    var ws = ln.words || [], s = "";
+    for (var i = 0; i < ws.length; i++) s += (ws[i].char || "");
+    return s;
+  }
+  function lineFont(ln) {
+    var ws = ln.words || [];
+    return (ws[0] && ws[0].font) || "";
+  }
+
   function drawPage(d) {
     var lines = d.lines || [];
     var W = 1080, H = Math.round(W * 1.89);
     var cv = document.createElement("canvas");
     cv.width = W; cv.height = H;
     var g = cv.getContext("2d");
-    var paper = cardPaper(), ink = pageInk(), gold = cssVar("--gold"), muted = cssVar("--muted");
+    var paper = cardPaper(), ink = pageInk(), gold = cssVar("--gold");
+
+    try { g.direction = "rtl"; } catch (e) { }        /* ترتيب السطر من اليمين */
+    try { g.letterSpacing = "0px"; } catch (e) { }
 
     g.fillStyle = paper; g.fillRect(0, 0, W, H);
+
+    /* إطار الصفحة: خطين رفيعين بلون التطبيق، زي إطار المصحف المطبوع */
+    g.strokeStyle = gold; g.lineWidth = 2;
+    g.globalAlpha = 0.30; g.strokeRect(24, 24, W - 48, H - 48);
+    g.globalAlpha = 0.15; g.strokeRect(34, 34, W - 68, H - 68);
+    g.globalAlpha = 1;
 
     var padX = 62, padT = 52, padB = 40;
     var innerW = W - padX * 2;
@@ -243,18 +481,34 @@
     g.beginPath(); g.moveTo(padX, padT + 54); g.lineTo(W - padX, padT + 54); g.stroke();
     g.globalAlpha = 1;
 
-    var top = padT + 92, bot = H - padB - 44;
-    var pitch = (bot - top) / 15;                 /* إيقاع ١٥ سطر مطبوع زي صفحة المصحف */
-    var y0 = top;                                 /* الصفحة القصيرة تبدأ من فوق زي المطبوع */
+    var top = padT + 92, bot = H - padB - 46;
+    var rows = lines.length || GRID;              /* الصفحة القصيرة بتاخد قدّها زي الشاشة */
+    var pitch = (bot - top) / rows;
 
-    /* مقاس خط واحد للصفحة كلها: أوسع سطر هو اللي بيحدده */
-    var F = pitch * 0.5;
+    /* مقاس واحد للصفحة كلها: أوسع سطر هو اللي بيحدده، وبعدين الارتفاع */
+    var F = pitch * 0.62;
+    function measure(ln, size) {
+      g.font = size.toFixed(2) + 'px "' + lineFont(ln) + '", serif';
+      return g.measureText(lineText(ln));
+    }
     var widest = 0;
     lines.forEach(function (ln) {
-      var w = lineWidth(g, ln, F);
+      if (!ln.words || !ln.words.length) return;
+      var w = measure(ln, F).width;
       if (w > widest) widest = w;
     });
-    if (widest > innerW) F = F * (innerW / widest);
+    if (widest > innerW && widest > 0) F = F * innerW / widest;
+
+    /* الجليف ممكن يكون أطول من خانته (مدّات فوق وتحت) — بنقص المقاس لو لزم */
+    var tallest = 0;
+    lines.forEach(function (ln) {
+      if (!ln.words || !ln.words.length) return;
+      var m = measure(ln, F);
+      var h = (m.actualBoundingBoxAscent || 0) + (m.actualBoundingBoxDescent || 0);
+      if (h > tallest) tallest = h;
+    });
+    if (tallest > pitch * 0.9 && tallest > 0) F = F * (pitch * 0.9) / tallest;
+    if (F < 6) F = 6;
 
     /* قياس جليف واحد (شريط السورة / البسملة) وتظبيطه عشان يدخل في سطره */
     function glyphFit(w, maxW, maxH) {
@@ -270,51 +524,52 @@
     lines.forEach(function (ln, i) {
       var ws = ln.words || [];
       if (!ws.length) return;
-      var rowTop = y0 + i * pitch;
-      var cy = rowTop + pitch / 2;
+      var cy = top + (i + 0.5) * pitch;
       var isBand = ws.length === 1 && ws[0].type === "surah_header";
       var isBis = ws.length === 1 && ws[0].type === "bismillah";
-      var k;
 
       if (isBand || isBis) {
         /* شريط السورة أو البسملة: جليف واحد بيتوسّط بمقاس يدخل في سطره */
-        var Fg = isBand ? glyphFit(ws[0], innerW * 0.92, pitch * 0.60)
-                        : glyphFit(ws[0], innerW * 0.58, pitch * 0.48);
-        var wg = wordWidth(g, ws[0], Fg);
-        g.fillStyle = ink;
-        g.textAlign = "left";
-        g.textBaseline = "middle";
+        var Fg = isBand ? glyphFit(ws[0], innerW * 0.80, pitch * 0.50)
+                        : glyphFit(ws[0], innerW * 0.50, pitch * 0.40);
         g.font = Fg.toFixed(2) + 'px "' + ws[0].font + '", serif';
-        g.fillText(ws[0].char || "", (W - wg) / 2, cy + (isBis ? pitch * 0.04 : 0));
+        var mg = g.measureText(ws[0].char || "");
+        var ag = mg.actualBoundingBoxAscent || Fg * 0.7, dg = mg.actualBoundingBoxDescent || Fg * 0.25;
+        g.fillStyle = ink;
+        g.textAlign = "center";
+        g.textBaseline = "alphabetic";
+        g.fillText(ws[0].char || "", W / 2, cy + (ag - dg) / 2 + (isBis ? pitch * 0.04 : 0));
         return;
       }
 
-      /* سطر عادي: بيتبرّر من حد الصفحة ليمينه للحد الشمال زي المطبوع */
-      var widths = ws.map(function (w) { return wordWidth(g, w, F); });
-      var total = widths.reduce(function (a, b) { return a + b; }, 0);
-      var gaps = ws.length - 1;
-      var extra = innerW - total;
-      var gap = 0;
-      if (gaps > 0 && extra > 0 && extra <= innerW * 0.14) gap = extra / gaps;
-      var x = (W + total) / 2;                    /* السطر القصير بيتوسّط */
-      if (gap > 0) x = W - padX;                  /* الطويل بيتمدد للحدين */
-      g.fillStyle = ink;
-      g.textAlign = "left";
-      g.textBaseline = "middle";
-      for (k = 0; k < ws.length; k++) {
-        x -= widths[k];
-        g.font = F.toFixed(2) + 'px "' + ws[k].font + '", serif';
-        g.fillText(ws[k].char || "", x, cy);
-        x -= gap;
+      /* سطر عادي: نص واحد، متوسّط، وبيتبرّر للحدين لو الفرق صغير (زي المطبوع) */
+      var txt = lineText(ln), font = lineFont(ln);
+      g.font = F.toFixed(2) + 'px "' + font + '", serif';
+      var m = g.measureText(txt);
+      var asc = m.actualBoundingBoxAscent || F * 0.7;
+      var desc = m.actualBoundingBoxDescent || F * 0.25;
+      var slack = innerW - m.width;
+      var ls = 0, hasLS = false;
+      try { hasLS = ("letterSpacing" in g); } catch (e) { hasLS = false; }
+      if (hasLS && ws.length > 1 && slack > 0 && slack < innerW * 0.12) {
+        ls = slack / Math.max(1, txt.length - 1);
+        g.letterSpacing = ls.toFixed(2) + "px";
       }
+      g.fillStyle = ink;
+      g.textAlign = "center";
+      g.textBaseline = "alphabetic";
+      /* في RTL المسافة الزايدة بتقع على الشمال، فبنزح الطرح بنصّها */
+      g.fillText(txt, W / 2 - (ls ? ls / 2 : 0), cy + (asc - desc) / 2);
+      if (ls) { g.letterSpacing = "0px"; }
     });
 
-    /* رقم الصفحة تحت */
-    g.fillStyle = gold;
+    /* رقم الصفحة تحت — أرقام عربية زي صفحة المصحف المطبوعة،
+       بنفس لون حبر الصفحة وبمقاس يتقرا في صورة عرضها ١٠٨٠ */
+    g.fillStyle = ink;
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.font = '600 25px Cairo, "Segoe UI", sans-serif';
-    g.fillText(num(d.page), W / 2, H - padB - 12);
+    g.font = '700 46px Cairo, "Segoe UI", sans-serif';
+    g.fillText(toAr(d.page), W / 2, H - padB - 18);
 
     return cv;
   }
@@ -754,6 +1009,8 @@
   var IC_RAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 4.5h4v4"/><path d="M20.5 4.5 13 12"/><path d="M16.5 19.5h4v-4"/><path d="M20.5 19.5 4.5 4.5"/><path d="M4.5 19.5 9 15"/></svg>';
   var IC_FOCUS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>';
   var IC_SHOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5.4" width="16.8" height="13.2" rx="2.4"/><circle cx="12" cy="12" r="3.1"/><path d="M8.2 5.4 9.6 3.8h4.8l1.4 1.6"/></svg>';
+  var IC_LAST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.4h8.2"/><path d="M4.6 12h8.2"/><path d="M4.6 17.6h5.4"/><path d="M19.4 8.4v9.2l-3.2-1.9"/></svg>';
+  var IC_TAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.4" r="1.7"/><circle cx="5.8" cy="9.2" r="1.7"/><circle cx="18.2" cy="9.2" r="1.7"/><circle cx="5.8" cy="15.8" r="1.7"/><circle cx="18.2" cy="15.8" r="1.7"/><circle cx="12" cy="19.6" r="1.7"/></svg>';
   var IC_TOOLS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2.1"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2.1"/><path d="M4 17h9"/><path d="M17 17h3"/><circle cx="15" cy="17" r="2.1"/></svg>';
 
   function toolRow(body, icon, label, hint, fn) {
@@ -788,6 +1045,11 @@
   function openTools() {
     openSheet("أدوات المصحف", function (body) {
       toolRow(body, IC_RAND, "آية عشوائية", "تفتح آية من أي مكان في المصحف", function () { closeSheet(); randomAyah(); });
+      toolRow(body, IC_LAST, "آخر ٥ آيات", (function () {
+        var n = lastList().length;
+        return n ? (n + " مواضع محفوظة — ترجع لواحد منهم") : "لسه مفيش مواضع — بتتسجّل لوحدها";
+      })(), function () { openLast5(); });
+      toolRow(body, IC_TAS, "المسبحة", "عدّاد التسبيح — نفس عدّاد المزيد", function () { openTasbih(); });
       toolRow(body, IC_FOCUS, "وضع التركيز", "مفيش حاجة على الشاشة غير الصفحة", function () { closeSheet(); focusToggle(); });
       toggleRow(body, IC_MOON, "قراءة ليل", function () {
         return document.body.classList.contains("m24-night");
@@ -819,19 +1081,49 @@
      في المساحة المتاحة لصفحة المصحف. */
   function mountToolbar() {
     var row = $("fFabs");
-    if (!row || $("m22Tools")) return;
-    var b = mk("button", "f-fab");
-    b.type = "button";
-    b.id = "m22Tools";
-    b.setAttribute("aria-label", "أدوات المصحف");
-    b.innerHTML = IC_TOOLS + "<span>أدوات</span>";
-    b.addEventListener("click", function (e) { e.preventDefault(); openTools(); });
-    row.appendChild(b);
+    if (!row) return;
+    if (!$("m22Tools")) {
+      var b = mk("button", "f-fab");
+      b.type = "button";
+      b.id = "m22Tools";
+      b.setAttribute("aria-label", "أدوات المصحف");
+      b.innerHTML = IC_TOOLS + "<span>أدوات</span>";
+      b.addEventListener("click", function (e) { e.preventDefault(); openTools(); });
+      row.appendChild(b);
+    }
+    /* المسبحة: زرار في نفس الشريط، في أول الصف (أول حاجة من ناحية اليمين) */
+    if (!$("m22Tas")) {
+      var t = mk("button", "f-fab");
+      t.type = "button";
+      t.id = "m22Tas";
+      t.setAttribute("aria-label", "المسبحة");
+      t.innerHTML = IC_TAS + '<span>مسبحة</span><b class="m22-tas-b" id="m22TasN">0</b>';
+      t.addEventListener("click", function (e) { e.preventDefault(); openTasbih(); });
+      row.insertBefore(t, row.firstChild);
+    }
+    if ($("m22Tas")) row.classList.add("m22-row7");
+    tasBadge();
+    fitRow();
   }
   function placeToolsBtn() {
-    var row = $("fFabs"), b = $("m22Tools");
-    if (!row || !b) return;
-    if (row.lastElementChild !== b) row.appendChild(b);
+    var row = $("fFabs"), b = $("m22Tools"), t = $("m22Tas");
+    if (!row) return;
+    if (t && row.firstElementChild !== t) row.insertBefore(t, row.firstChild);
+    if (b && row.lastElementChild !== b) row.appendChild(b);
+    fitRow();
+  }
+  /* لو الشريط زحمة على شاشة ضيقة: يتزحلق أفقيًا بدل ما الزراير تتقصّ.
+     بنشغّله بس لما الزراير فعلًا مضغوطة (مش على طول). */
+  function fitRow() {
+    var row = $("fFabs");
+    if (!row) return;
+    row.classList.remove("m22-row-scroll");
+    void row.offsetWidth;
+    var bs = row.children, squeeze = false;
+    for (var i = 0; i < bs.length; i++) {
+      if (bs[i].scrollWidth > bs[i].clientWidth + 1) { squeeze = true; break; }
+    }
+    if (squeeze || row.scrollWidth > row.clientWidth + 2) row.classList.add("m22-row-scroll");
   }
 
   function mountExit() {
@@ -849,6 +1141,9 @@
     loadPrefs();
     mountToolbar();
     [300, 900, 1800, 3000].forEach(function (t) { setTimeout(placeToolsBtn, t); });
+    window.addEventListener("resize", function () { setTimeout(fitRow, 220); });
+    window.addEventListener("orientationchange", function () { setTimeout(fitRow, 420); });
+    tasBadge();
     mountExit();
     hookLayout();
     /* الوضع النصي بيترسم من vf.js: نعيد لفّ علامات الوقف بعد كل رسم */

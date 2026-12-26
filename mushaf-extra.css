@@ -38,7 +38,7 @@ body.m22-focus .m22-exit{display:flex}
 .m22-sheet.on{display:flex;animation:m22up .2s ease-out}
 @keyframes m22up{from{transform:translateY(16px);opacity:.5}to{transform:none;opacity:1}}
 .m22-hd{display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-.m22-hd b{font-size:14px;color:var(--gold-soft);font-weight:700}
+.m22-hd b{font-size:16px;color:var(--gold-soft);font-weight:700;letter-spacing:0}
 .m22-hd .m22-x{margin-inline-start:auto;width:32px;height:32px;flex:0 0 auto;border-radius:50%;
   border:1px solid var(--line2);background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer}
 .m22-body{overflow:auto;-webkit-overflow-scrolling:touch;padding-top:12px}
@@ -122,3 +122,71 @@ body.m24-noframe #qtext .mhead{display:none!important}
 
 /* ===== علامات الوقف (الوضع النصي): إخفاء عرض بس، النص زي ما هو ===== */
 body.m24-nowaq .m24-wq{display:none!important}
+
+/* ================================================================
+   مسار ٢٢ — إضافات: المسبحة وآخر ٥ آيات في شريط أدوات الصفحة
+   كل لون من متغيرات التطبيق. الأرقام كلها لاتينية (String(n)).
+   ================================================================ */
+
+/* design-system.css بيحط position:relative على .m22-exit، وده كان بيخرّج
+   زرار الخروج من مكانه في وضع التركيز (ماكانش بيتشاف خالص). بنرجّعه ثابت. */
+body.m22-focus .m22-exit{position:fixed!important;opacity:.9}
+
+/* زرار المسبحة: عدّاد صغير جوّه الزرار نفسه */
+.m22-tas-b{font-style:normal;font-weight:700;font-size:10.5px;line-height:1;min-width:15px;
+  padding:2px 4px;border-radius:8px;background:var(--accentsoft2);color:var(--gold-soft);
+  text-align:center;letter-spacing:0}
+
+/* الصف بقى ٧ زراير: على الشاشات الضيقة بنضيّق المسافات شوية عشان الكل يبان
+   من غير قص (لو لسه مش داخل، fitRow بتحوّله لصف بيتزحلق) */
+@media (max-width:400px){
+  .f-fabs.m22-row7{gap:2px!important}
+  .f-fabs.m22-row7 .f-fab{padding:0 3px!important;font-size:10.5px!important;gap:2px!important}
+  .f-fabs.m22-row7 .f-fab svg{width:12px!important;height:12px!important}
+}
+
+/* لو الصف زحمة على شاشة ضيقة: يتزحلق أفقيًا بدل ما الزراير تتقصّ */
+.f-fabs.m22-row-scroll{overflow-x:auto;overflow-y:hidden;pointer-events:auto;
+  justify-content:flex-start!important;padding:0 8px!important;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.f-fabs.m22-row-scroll::-webkit-scrollbar{display:none;width:0;height:0}
+.f-fabs.m22-row-scroll .f-fab{flex:0 0 auto!important}
+
+/* ===== شيت المسبحة ===== */
+.m22-tas{display:flex;flex-direction:column;align-items:center;gap:10px}
+.m22-tas-d{font-size:19px;font-weight:700;color:var(--gold-soft);text-align:center;line-height:1.7}
+.m22-tas-tap{position:relative;width:188px;height:188px;border-radius:50%;border:1px solid var(--line);
+  background:var(--accentsoft);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;cursor:pointer;color:var(--text);font-family:inherit;padding:0}
+.m22-tas-tap:active{transform:scale(.985)}
+.m22-tas-ring{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.m22-tas-ring .bg{fill:none;stroke:var(--line2);stroke-width:3}
+.m22-tas-ring .fg{fill:none;stroke:var(--gold);stroke-width:3.4;stroke-linecap:round;transition:stroke-dashoffset .18s ease-out}
+.m22-tas-n{font-size:50px;font-weight:700;line-height:1;color:var(--text)}
+.m22-tas-h{font-size:11px;color:var(--muted)}
+.m22-tas-meta{font-size:12px;color:var(--muted);text-align:center}
+.m22-tas-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%}
+.m22-chip{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--fieldbg);color:var(--text);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.m22-chip.sel{border-color:var(--gold);background:var(--accentsoft2);color:var(--gold-soft)}
+.m22-tas .m22-btnrow{width:100%}
+.m22-sheet{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+/* صورة المعاينة: ما تاخدش الشاشة كلها — الشيت كله لازم يبان من غير قص */
+.m22-shot{width:-moz-fit-content;width:fit-content;max-width:290px}
+.m22-shot img{max-width:100%;max-height:56vh;width:auto;height:auto}
+
+/* ===== آخر ٥ آيات ===== */
+.m22-l5{display:flex;flex-direction:column;gap:8px}
+.m22-l5i{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:right;
+  border:1px solid var(--line2);border-radius:14px;background:var(--fieldbg);color:var(--text);
+  font-family:inherit;padding:10px 12px;cursor:pointer;min-height:52px}
+.m22-l5i:active{transform:scale(.995)}
+.m22-l5i .i{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:var(--accentsoft2);
+  color:var(--gold-soft);font-size:11.5px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;margin-top:1px}
+.m22-l5i .m{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.m22-l5i .nm{font-size:13px;font-weight:700;color:var(--text)}
+.m22-l5i .tx{font-size:11.5px;color:var(--muted);line-height:1.75;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m22-l5i .tm{flex:0 0 auto;font-size:10.5px;color:var(--muted);margin-top:2px}
+.m22-l5-empty{font-size:12px;color:var(--muted);text-align:center;padding:20px 10px;line-height:1.9}
