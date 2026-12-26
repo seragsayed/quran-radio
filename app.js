@@ -2074,7 +2074,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "223";
+var APPVER = "224";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3464,6 +3464,9 @@ function renderPage(n, markAyah, markSurah){
         paintQcf(qd, n);
         /* الرسم بيبني الصفحة من جديد، فالعلامة لازم تتحط بعده مش قبله */
         if(userMark) markCur((markSurah || fromS) + ":" + userMark);
+        /* v224: تأكيد رقم الصفحة بعد الرسم (وبعد أي كتابة متأخرة) */
+        setTimeout(function(){ if(window.__mfxFixPageno) window.__mfxFixPageno(); }, 250);
+        setTimeout(function(){ if(window.__mfxFixPageno) window.__mfxFixPageno(); }, 1500);
         return;
       }
       /* مفيش بيانات للصفحة: نقولها بوضوح — ممنوع نرجع للتخطيط القديم المؤطّر */

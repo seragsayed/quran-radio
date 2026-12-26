@@ -246,3 +246,6 @@ html[data-dark] .dccard,html[data-theme="navy"] .dccard{background:#0c2428;color
 .dcout{min-height:38px;display:flex;align-items:center;font-size:16px;font-weight:700;color:#14706a;
   background:rgba(20,112,106,.07);border-radius:10px;padding:6px 12px}
 html[data-dark] .dcout,html[data-theme="navy"] .dcout{color:#8fd8cf}
+
+/* v224: رقم الصفحة سطر واحد، من غير أي التفاف أو تمدد */
+#qtext .mpageno{white-space:nowrap;unicode-bidi:plaintext;letter-spacing:0}

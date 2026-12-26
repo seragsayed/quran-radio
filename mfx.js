@@ -65,6 +65,8 @@
     if (mh && pg && mh.parentNode !== pg) pg.insertBefore(mh, pg.firstChild);
     var pn = host.querySelector('.mpageno') || card.querySelector('.mpageno') || page.querySelector('.mpageno');
     if (pn && pn.parentNode !== page) page.appendChild(pn);
+    /* v224: رقم الصفحة يبقى رقم واحد نضيف — نشيل أي نسخة زيادة وأي نص غريب */
+    fixPageno();
     /* vf.js كان بيلف البطاقة flex عشان رقم الصفحة — بنفكّ ده في الوضع الثابت */
     if (card.style.display === 'flex') { card.style.display = ''; card.style.flexDirection = ''; }
     host.style.flex = '';
@@ -129,6 +131,19 @@
     o.stage.style.width = Math.round(DW * k) + 'px';
     o.stage.style.height = Math.round(DH * k) + 'px';
   }
+
+  /* v224: رقم الصفحة رقم واحد نضيف — أي نسخة زيادة أو نص غريب يتشال */
+  function fixPageno() {
+    var pns = document.querySelectorAll('.mpageno');
+    if (!pns.length) return;
+    for (var pi = 1; pi < pns.length; pi++) { if (pns[pi].parentNode) pns[pi].parentNode.removeChild(pns[pi]); }
+    var pn = pns[0];
+    var curPage = (window.QR && QR.state && QR.state().page) || 0;
+    if (!curPage) return;
+    var want = (typeof toArNum === 'function') ? toArNum(curPage) : String(curPage);
+    if (String(pn.textContent || '').trim() !== want) pn.textContent = want;
+  }
+  window.__mfxFixPageno = fixPageno;
 
   function apply() {
     var o = ensure();
