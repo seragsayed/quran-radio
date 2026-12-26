@@ -1537,13 +1537,7 @@ function scrollToSaved(){
 
 $("surahSearch").addEventListener("input", renderSurahList);
 if($("qExit")) $("qExit").addEventListener("click", function(){ closeReader(); });
-$("readerBack").addEventListener("click", function(){
-  stopQuranAudio();
-  document.getElementById("view-quran").classList.remove("reading");
-  $("readerView").style.display = "none";
-  $("surahListView").style.display = "block";
-  renderResume();
-});
+$("readerBack").addEventListener("click", function(){ closeReader(); });
 $("qPlayBtn").addEventListener("click", function(){
   if(stEl && !stEl.paused) stEl.pause();
   if(playIdx > -1 && !qAudio.paused){ stopQuranAudio(); return; }
@@ -2001,7 +1995,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "220";
+var APPVER = "222";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3330,9 +3324,16 @@ function pageOfAyah(surah, ayah){
 })();
 
 function closeReader(){
+  try{ stopQuranAudio(); }catch(e){}
   document.getElementById("view-quran").classList.remove("reading");
-  $("readerView").style.display = "none";
-  $("surahListView").style.display = "block";
+  /* v222: أي قفل سكرول اتحط وانت داخل القراءة لازم يتشال — وإلا الشاشة بتتجمد */
+  document.documentElement.classList.remove("vf-noscroll");
+  if(document.body) document.body.classList.remove("vf-noscroll");
+  var rv = $("readerView"); if(rv) rv.style.display = "none";
+  var lv = $("surahListView"); if(lv) lv.style.display = "block";
+  /* الوجهة الصح: فهرس السور من أوله، مش نفس مكان القراءة */
+  try{ window.scrollTo(0, 0); }catch(e){}
+  try{ renderResume(); }catch(e){}
 }
 function openSurah(n, startAyah){
   loadPageData(function(){

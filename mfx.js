@@ -138,6 +138,10 @@
     if (reading) {
       document.documentElement.classList.add('vf-noscroll');
       document.body.classList.add('vf-noscroll');
+    } else {
+      /* v222: لازم يتشال في كل مسارات الخروج، وإلا الصفحة بتتجمد بعد «خروج» */
+      document.documentElement.classList.remove('vf-noscroll');
+      document.body.classList.remove('vf-noscroll');
     }
     var qbar = document.querySelector('#view-quran .qbar');
     var barTop = qbar ? qbar.getBoundingClientRect().top : window.innerHeight;
