@@ -62,3 +62,4 @@ html[data-dark] .radar-x{background:#10312E;color:#EAF6F4}
 html[data-dark] .radar-barwrap,html[data-dark] .radar-meter{background:#10312E}
 
 .radar-warn{border-inline-start:3px solid var(--acc,#14706A);padding-inline-start:10px;font-weight:600}
+.radar-conf{font-size:11.5px;color:var(--muted,#5E6E6A);margin-top:3px}

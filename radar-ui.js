@@ -9,6 +9,7 @@
 
   var CONSENT_KEY = "qr_radar_ok_v1";
   var MODEL_MB = "105.7";
+  var SECS = 20;
   var radar = null;          /* createRadar() */
   var busy = false;
 
@@ -117,7 +118,7 @@
   function consent(done) {
     sheet("رادار التلاوة", function (body) {
       body.appendChild(el("p", "radar-p",
-        "هنشغّل المايك ٣٠ ثانية، نسمع التلاوة، ونقول لك السورة والآية."));
+        "هنشغّل المايك " + SECS + " ثانية، نسمع التلاوة، ونقول لك السورة والآية."));
       body.appendChild(el("p", "radar-p radar-note",
         "محتاج ينزّل موديل التعرّف <b>" + MODEL_MB + " ميجا</b> أول مرة بس، وبعد كده بيفضل على جهازك. " +
         "الصوت بيتعالج على جهازك — مفيش حاجة بتترفع لأي سيرفر."));
@@ -152,11 +153,12 @@
       body.appendChild(lab);
       var row = el("div", "radar-row");
       var cancel = el("button", "radar-btn", "إلغاء");
+      body.appendChild(el("p", "radar-note", "الإلغاء بيوقف المحاولة بعد الجزء اللي بيتحمّل دلوقتي."));
       cancel.type = "button";
       cancel.addEventListener("click", function () {
         window.__radarCancelled = true;
         closeAll();
-        toast("اتلغى — مش هنكمل");
+        toast("هيتوقف بعد الجزء الحالي");
       });
       row.appendChild(cancel);
       body.appendChild(row);
@@ -172,19 +174,19 @@
 
   function listenScreen() {
     return sheet("بسمع…", function (body) {
-      body.appendChild(el("p", "radar-p", "اسمع التلاوة ٣٠ ثانية. الأفضل تقرّب الموبايل من الصوت."));
+      body.appendChild(el("p", "radar-p", "اسمع التلاوة " + SECS + " ثانية. الأفضل تقرّب الموبايل من الصوت."));
       var meter = el("div", "radar-meter", '<b style="width:0%"></b>');
       body.appendChild(meter);
-      var lab = el("div", "radar-plab", "0 / 30");
+      var lab = el("div", "radar-plab", "0 / " + SECS);
       body.appendChild(lab);
       var row = el("div", "radar-row");
-      var stop = el("button", "radar-btn", "إيقاف");
+      var stop = el("button", "radar-btn radar-on", "خلاص");
       stop.type = "button";
       stop.addEventListener("click", function () { if (window.__radarStop) window.__radarStop(); });
       row.appendChild(stop);
       body.appendChild(row);
       window.__radarLevel = function (v) { meter.firstChild.style.width = Math.round(v * 100) + "%"; };
-      window.__radarTick = function (s) { lab.textContent = Math.min(30, Math.round(s)) + " / 30"; };
+      window.__radarTick = function (s) { lab.textContent = Math.min(SECS, Math.round(s)) + " / " + SECS; };
     });
   }
 
@@ -199,7 +201,8 @@
         "مش متأكد من الآية. دي أقرب حاجة سمعتها — راجعها بنفسك قبل ما تعتمد عليها."));
       var card = el("div", "radar-res");
       card.appendChild(el("div", "radar-resname", "سورة " + name));
-      card.appendChild(el("div", "radar-resmeta", "آية " + a + (m.page ? " · صفحة " + m.page : "") + " · الثقة " + pct + "%"));
+      card.appendChild(el("div", "radar-resmeta", (uncertain ? "غير مؤكدة" : "مؤكدة") + " · آية " + a + (m.page ? " · صفحة " + m.page : "")));
+      card.appendChild(el("div", "radar-conf", "درجة التطابق " + pct + "%"));
       if (m.text) card.appendChild(el("div", "radar-restext", m.text));
       body.appendChild(card);
       var row = el("div", "radar-row");
@@ -218,9 +221,9 @@
   }
 
   function noMatchScreen(r) {
-    sheet("مفيش تلاوة واضحة", function (body) {
+    sheet("مفتعرفتش على التلاوة", function (body) {
       body.appendChild(el("p", "radar-p",
-        (r && r.reason) === "no_speech" ? "الصوت اللي سمعته مش تلاوة واضحة." : "مش متأكد من الآية — يمكن ده كلام مذيع أو فاصل."));
+        "مفتعرفتش على التلاوة. جرّب تقرّب الموبايل من الصوت، أو اختار مكان أهدى."));
       if (r && r.text) body.appendChild(el("div", "radar-restext", r.text));
       var row = el("div", "radar-row");
       var again = el("button", "radar-btn radar-on", "جرّب تاني");
@@ -245,7 +248,7 @@
         closeAll();
         if (window.__radarCancelled) { busy = false; return; }
         listenScreen();
-        return record(30, function (v) { if (window.__radarLevel) window.__radarLevel(v); },
+        return record(SECS, function (v) { if (window.__radarLevel) window.__radarLevel(v); },
                           function (s) { if (window.__radarTick) window.__radarTick(s); })
           .then(function (rec) {
             closeAll();
@@ -254,8 +257,10 @@
             });
             return rd.fromAudio(rec.audio, rec.sampleRate).then(function (res) {
               closeAll();
-              if (res && res.status === "match" && res.result) resultScreen(res, false);
-              else if (res && res.top && res.top[0]) resultScreen({ result: res.top[0], confidence: res.confidence }, true);
+              var conf = (res && res.confidence) || 0;
+              var best = (res && res.result) || (res && res.top && res.top[0]) || null;
+              if (best && conf >= 0.72) resultScreen({ result: best, confidence: conf }, false);
+              else if (best && conf >= 0.55) resultScreen({ result: best, confidence: conf }, true);
               else noMatchScreen(res);
             });
           });
@@ -287,8 +292,9 @@
     b.id = "radarBtn";
     b.type = "button";
     b.addEventListener("click", begin);
-    var host = view.querySelector(".card") || view;
-    host.parentNode.insertBefore(b, host.nextSibling);
+    var host = view.querySelector(".card");
+    if (host && host.parentNode) host.parentNode.insertBefore(b, host);
+    else view.insertBefore(b, view.firstChild);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
