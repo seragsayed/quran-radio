@@ -1075,11 +1075,6 @@ function renderSurahList(){
   });
 })();
 
-function closeReader(){
-  document.getElementById("view-quran").classList.remove("reading");
-  $("readerView").style.display = "none";
-  $("surahListView").style.display = "block";
-}
 function indexOfAyah(ayahInSurah){
   for(var i=0;i<curAyahs.length;i++) if(curAyahs[i].numberInSurah===ayahInSurah) return i;
   return 0;
@@ -1211,16 +1206,6 @@ $("qPlayBtn").addEventListener("click", function(){
   playAyah(i);
 });
 /* السابق/التالي في صفحة المصحف: بيحركوا موضع القراءة نفسه، مش التشغيل بس */
-function readerIndex(){
-  if(playIdx > -1) return playIdx;
-  if(CUR_MARK){
-    for(var kk2 = 0; kk2 < curAyahs.length; kk2++){
-      if((curAyahs[kk2].surah + ":" + curAyahs[kk2].numberInSurah) === CUR_MARK) return kk2;
-    }
-  }
-  if(S.quran.surah === curSurah.number && S.quran.ayah > 0) return indexOfAyah(S.quran.ayah);
-  return -1;
-}
 /* v187: النسخة القديمة من stepAyah اتشالت — الشغالة هي اللي تحت (اللي بتقلب الصفحة عند الطرف) */
 $("qPrev").addEventListener("click", function(){ stepAyah(-1); });
 $("qNext").addEventListener("click", function(){ stepAyah(1); });
@@ -1573,52 +1558,6 @@ if("serviceWorker" in navigator){
   });
 }
 /* ---------------- رواد الإذاعة ---------------- */
-function renderReciters(){
-  var host = $("reciterList");
-  if(!host) return;
-  host.innerHTML = "";
-  STATIONS.filter(function(st){ return st.type === "reciter"; }).forEach(function(st){
-    var info = RECITER_INFO[st.id] || {img:"", bio:""};
-    var card = document.createElement("div");
-    card.className = "rcard";
-    card.setAttribute("role","button");
-    card.setAttribute("aria-label", st.name);
-    card.innerHTML = '<div class="rphoto">' + (info.img ? pic(info.img, "") : '<span>۩</span>') + '</div>' +
-      '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
-      '<div class="rchev">'+IC_CHEV_D+'</div>';
-    var panel = document.createElement("div");
-    panel.className = "rpanel";
-    panel.style.display = "none";
-    panel.innerHTML = '<p class="rbio">' + (info.bio || "") + '</p>' +
-      '<div class="rrow"><select class="rsel" aria-label="اختر السورة"></select>' +
-      '<button class="rplay">اسمع</button></div>' +
-      '<div class="rsrc">نبذة مختصرة من مقالة ويكيبيديا العربية</div>';
-    var sel = panel.querySelector(".rsel");
-    surahList.forEach(function(su){
-      var o = document.createElement("option");
-      o.value = String(su.number);
-      o.textContent = arNum(su.number) + " — " + su.name;
-      sel.appendChild(o);
-    });
-    sel.value = String(S.reciterSurah || 1);
-    panel.querySelector(".rplay").addEventListener("click", function(e){
-      e.stopPropagation();
-      S.station = st.id;
-      S.reciterSurah = Number(sel.value) || 1;
-      save();
-      renderStations();
-      startRadio();
-      toast("بيشغّل " + st.name);
-    });
-    card.addEventListener("click", function(){
-      var open = panel.style.display !== "none";
-      panel.style.display = open ? "none" : "block";
-      card.classList.toggle("open", !open);
-    });
-    host.appendChild(card);
-    host.appendChild(panel);
-  });
-}
 
 /* ---------------- home ---------------- */
 /* Arabic counted nouns + a human "5 hours and 43 minutes" line */
@@ -1701,7 +1640,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "125";
+var APPVER = "126";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3519,6 +3458,8 @@ function unlockAudio(){
     if(p && p.catch) p.catch(function(){});
   }catch(e){}
 }
+/* صوت التقليب — متشال من مسار التقليب بقرار ٢٦ ديسمبر (التقليب بقى بدون أي تأثير).
+   إرجاعه بسطر واحد: نده playFlipSound() جوه flipPage. الكود سايبه زي ما هو. */
 function playFlipSound(){
   if(S.flipSound === false) return;
   var ac = audioCtx(); if(!ac) return;
@@ -4347,19 +4288,7 @@ setTimeout(function(){ try{ plRestore(); }catch(e){} }, 1200);
     audio.addEventListener("pause", function(){ plPaused("radio"); });
   }catch(e){}
 
-/* ===== صوت تقليب الورق: زرار في الإعدادات ===== */
-(function flipSoundBtn(){
-  var b = $("flipSoundBtn");
-  if(!b) return;
-  function paint(){ b.textContent = (S.flipSound === false) ? "صوت التقليب: مقفول" : "صوت التقليب: مفعّل"; }
-  b.addEventListener("click", function(){
-    S.flipSound = (S.flipSound === false);
-    save(); paint();
-    if(S.flipSound) playFlipSound();
-    toast(S.flipSound ? "صوت التقليب شغال" : "صوت التقليب مقفول");
-  });
-  paint();
-})();
+/* v189: IIFE زرار «صوت التقليب» اتشال مع الزرار نفسه (مفتاح ميت) */
 
 /* أسماء السور لازم تكون محمّلة من أول ما التطبيق يفتح — مش لما حد يفتح فهرس المصحف بس.
    قبل كده الرئيسية كانت بتكتب «سورة 1» بدل «سورة الفاتحة». */

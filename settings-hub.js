@@ -766,12 +766,7 @@
   }
 
   /* --- صوت التقليب (الزر بتاع app.js بيتنقل هنا) --- */
-  function buildFlipCard() {
-    var c = card("صوت التقليب", "تحكم سريع");
-    c.setAttribute("data-sh-sec", "sound");
-    c.id = "shFlipCard";
-    return c;
-  }
+  /* v189: كارت «صوت التقليب» اتشال (التقليب بقى بدون صوت) */
 
   /* --- الخصوصية --- */
   function buildPrivacyCard() {
@@ -978,7 +973,6 @@
     };
     if (!mine.simple) { mine.simple = buildSimpleCard(); mine.simple.id = "shSimpleCard"; }
     if (!mine.saver) { mine.saver = buildSaverCard(); mine.saver.id = "shSaverCard"; }
-    if (!mine.flip) { mine.flip = buildFlipCard(); }
     if (!mine.storage) { mine.storage = buildStorageCard(); }
     if (!mine.privacy) { mine.privacy = buildPrivacyCard(); mine.privacy.id = "shPrivacyCard"; }
     if (!mine.about) { mine.about = buildAboutCard(); mine.about.id = "shAboutCard"; }
@@ -1003,7 +997,7 @@
     }
     var look = [mine.simple, pull(buckets.look, "المظهر"), pull(buckets.look, "الوضع الليلي"), pull(buckets.look, "البطارية والأداء")]
       .filter(Boolean).concat(buckets.look);
-    var sound = [mine.saver, mine.flip].filter(Boolean).concat(buckets.sound);
+    var sound = [mine.saver].filter(Boolean).concat(buckets.sound);
     var notify = [pull(buckets.notify, "المدينة وطريقة الحساب"), pull(buckets.notify, "تنبيه قبل الأذان"), pull(buckets.notify, "إشعارات من برّه")]
       .filter(Boolean).concat(buckets.notify);
     var data = [pull(buckets.data, "إحصائيات القراءة"), pull(buckets.data, "القراءة"), mine.storage,
@@ -1017,15 +1011,7 @@
 
     var map = { look: look, sound: sound, notify: notify, data: data, privacy: privacy, about: about };
 
-    /* ننقل زر «صوت التقليب» من كارت «القراءة» لكارت الصوت */
-    var flip = $("flipSoundBtn");
-    if (flip && mine.flip && flip.parentNode !== mine.flip) {
-      mine.flip.appendChild(flip);
-      flip.style.marginTop = "8px";
-    }
-    if (mine.flip && !mine.flip.querySelector(".noterow")) {
-      mine.flip.appendChild(desc("صوت ورقي خفيف مع تقليب صفحة المصحف — بيقف لوحده لو الصوت مقفول."));
-    }
+    /* v189: كارت «صوت التقليب» وزرّه اتشالوا — التقليب بقى بدون أي صوت */
 
     /* إعادة ترتيب الـDOM — بنحسب الترتيب المطلوب الأول، ولو هو نفسه
        اللي على الشاشة مش بنلمس حاجة (كده مفيش لوب: كل تحريك بيعمل mutation) */
