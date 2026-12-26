@@ -249,3 +249,17 @@ html[data-dark] .dcout,html[data-theme="navy"] .dcout{color:#8fd8cf}
 
 /* v224: رقم الصفحة سطر واحد، من غير أي التفاف أو تمدد */
 #qtext .mpageno{white-space:nowrap;unicode-bidi:plaintext;letter-spacing:0}
+
+/* v225: رقم الصفحة بخط واجهة (Cairo) — مش خط المصحف، لأن جليفات خط QCF
+   بتحوّل الأرقام لأشكال قرآنية غريبة لو الخط مش متاح (زي الآيفون). */
+html body #mfxPage > .mpageno,
+html body #mfxPage > .mpageno::before,
+html body #mfxPage > .mpageno::after,
+html body #qtext .mpageno,
+html body #qtext .mpageno::before,
+html body #qtext .mpageno::after{
+  font-family:'Cairo','Cairo Arabic','Segoe UI',system-ui,sans-serif !important;
+  font-variant-numeric:normal !important;
+  font-feature-settings:normal !important;
+  font-kerning:normal !important;
+}
