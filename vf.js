@@ -290,7 +290,7 @@
          مايتغطوش، والصفحة الأطول من الشاشة تتسكرول جوّاها. */
       try {
         var hostTop2 = host.getBoundingClientRect().top;
-        var hh = Math.round(limit - hostTop2 - 4);
+        var hh = Math.round(limit - hostTop2 - 30);   /* v194: ٣٠px فراغ تحت الصفحة عشان رقم الصفحة والزخرفة مايتقصوش تحت الشريط */
         if (hh < 200) hh = 200;
         host.style.setProperty('--vf-hosth', hh + 'px');   /* b10.css بيفرض height:auto!important فبنمرّر المقاس كمتغير */
       } catch (e) { }
