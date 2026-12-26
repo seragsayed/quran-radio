@@ -1362,6 +1362,16 @@ function markCur(key){
   try{ keepInView(els[0]); }catch(e){ }
   return els[0];
 }
+
+/* v219: شيل التظليل خالص (دوسة على نفس الآية أو على مساحة فاضية) */
+function markClear(){
+  CUR_MARK = "";
+  var host = $("qtext");
+  if(host){
+    var olds = host.querySelectorAll(".cur");
+    for(var k=0;k<olds.length;k++) olds[k].classList.remove("cur");
+  }
+}
 function highlight(i){
   var host = $("qtext");
   if(host){
@@ -1895,7 +1905,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "218";
+var APPVER = "219";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3687,7 +3697,13 @@ function paintQcf(d, n){
       ev.stopPropagation(); userLetGo();
       /* ضغطة على آية = تحديد (إطار)، والتشغيل من زرار «اسمع الآية» */
       var hit = ev.target && ev.target.closest ? ev.target.closest("[data-ayah]") : null;
-      if(hit){ selSetByKey(hit.getAttribute("data-ayah")); return; }
+      if(hit){
+        var hk = hit.getAttribute("data-ayah");
+        if(hk === selKey){ selClear(); markClear(); }   /* v219: نفس الآية تاني = إلغاء */
+        else selSetByKey(hk);
+        return;
+      }
+      selClear(); markClear();          /* v219: دوسة على سطر من غير كلمة = إلغاء التحديد */
     });
   });
 }
@@ -4022,10 +4038,16 @@ function playSelAyah(){
       var el = e.target && e.target.closest ? e.target.closest("[data-ayah]") : null;
       if(!el) return;
       var key = el.getAttribute("data-ayah");
-      if(key === selKey){ selClear(); return; }
+      if(key === selKey){ selClear(); markClear(); return; }   /* v219: نفس الآية تاني = إلغاء */
       selSetByKey(key);
     });
   }
+  /* v219: دوسة على مساحة فاضية (هوامش الصفحة) تلغي التحديد */
+  if(host) host.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(t && t.closest && (t.closest("[data-ayah]") || t.closest("button"))) return;
+    selClear(); markClear();
+  });
   var cb2 = $("qSelClear");
   if(cb2) cb2.addEventListener("click", function(e){ e.stopPropagation(); selClear(); });
 })();

@@ -156,8 +156,8 @@ html[data-dark] #mfxPage > .mpageno {
    من غير دواير، ورقم الآية فوق الشريط وباين بلونه العادي. */
 #mfxPage .qrun.cur,
 #mfxPage .qcfnum.cur{
-  background: linear-gradient(rgba(20,112,106,.16),rgba(20,112,106,.16)) no-repeat 0 52% / 100% 1.42em !important;
-  border-radius: 7px !important;
+  background: linear-gradient(rgba(20,112,106,.16),rgba(20,112,106,.16)) no-repeat 0 50% / 100% 2.06em !important;
+  border-radius: 4px !important;
   box-shadow: none !important;
   padding: 0 2px !important;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
