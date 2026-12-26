@@ -344,14 +344,14 @@
     buildRep();
     buildEntries();
     document.addEventListener("keydown", onKey);
-    /* الزرار في المشغل بيفتح المقارنة على الآية الحالية */
-    var bar = document.querySelector("#readerView .readerbar");
-    if (bar && !$("abFromBar")) {
-      var b = el("button", "ab-from-bar", "قارن");
+    /* «قارن» جوّه صف التكرار — مش في شريط المشغل عشان ما يزحمش القارئ */
+    var row = $("repRow");
+    if (row && !$("abFromBar")) {
+      var b = el("button", "rep-b ab-from-bar", "قارن قارئين");
       b.id = "abFromBar";
       b.type = "button";
       b.addEventListener("click", openAB);
-      bar.appendChild(b);
+      row.appendChild(b);
     }
     document.addEventListener("click", function (e) {
       var t = e.target;
