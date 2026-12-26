@@ -83,7 +83,8 @@
     stalls: 0,
     samples: 0,
     lastSave: 0,
-    attemptAt: 0
+    attemptAt: 0,
+    autoResume: false
   };
 
   /* ---------- أدوات ---------- */
@@ -404,6 +405,12 @@
     hide();
     paintQuality();
     applyResume();
+    /* البث المباشر ملوش مكان يكمّل منه، فبنقول للمستخدم إنه رجع (التلاوة
+       ليها توست «كمّلنا من …» جوه applyResume) */
+    if (S.autoResume) {
+      S.autoResume = false;
+      if (!isReciter(curStation())) toast("النت رجع — كمّلنا البث");
+    }
   });
 
   audio.addEventListener("waiting", function () {
@@ -469,6 +476,7 @@
     /* النت رجع: بنحاول نكمّل لوحدنا، ولو المتصفح رفض نشغّل صوت من غير لمسة
        المستخدم هيلاقي لوحة «إعادة المحاولة» ظاهرة */
     var pos = S.pos;
+    S.autoResume = true;          /* عشان نقول للمستخدم إن رجع لوحده */
     armResume();
     S.pos = pos;
     hide();
