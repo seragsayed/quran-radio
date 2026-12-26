@@ -181,11 +181,11 @@ html[data-dark] #mfxPage > .mpageno {
 }
 
 /* v213: التحديد (sel) مالوش لون على صفحة المصحف — التظليل هو الشريط بس */
-#mfxPage .qrun.sel,
-#mfxPage .qcfnum.sel,
-#mfxPage .ayah.sel{
-  background: linear-gradient(rgba(20,112,106,.16),rgba(20,112,106,.16)) no-repeat 0 52% / 100% 1.42em !important;
+#mfxPage .qrun.sel:not(.cur),
+#mfxPage .qcfnum.sel:not(.cur),
+#mfxPage .ayah.sel:not(.cur){
+  background: transparent !important;
   color: inherit !important; -webkit-text-fill-color: inherit !important;
-  border-radius: 7px !important; box-shadow: none !important;
+  border-radius: 0 !important; box-shadow: none !important; outline: 0 !important;
 }
 #mfxPage .qcfnum.sel{ color:#123f42 !important; -webkit-text-fill-color:#123f42 !important; }
