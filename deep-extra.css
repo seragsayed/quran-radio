@@ -177,3 +177,13 @@ html[data-dark] .dp-wrap{background:#f7f1e2}
 
 /* شريط الصوت بيغطي آخر سطور نافذة التفسير — نرفع المحتوى فوقه وقت التشغيل */
 body.dp-speak #tafPanel{padding-bottom:78px}
+
+/* ===== رقم الصفحة: القص والتباين (مسار ٤) =====
+   (١) #readerView في وضع القراءة كان بيقص آخر ٣٢px من الكارت، ورقم الصفحة
+   قاعد في آخر ١٦px منه، فكان بيبان ٣px بس. بنشيل القص بس: مفيش تغيير في
+   الارتفاع ولا justify-content ولا مقاس الصفحة (348×658 عند 390). */
+#view-quran.reading #readerView{overflow:visible!important}
+
+/* (٢) تباين رقم الصفحة في الغامق: #0a5c61 على #07211f = ٢٫٢:١ (تحت ٤٫٥).
+   اللون في الفاتح زي ما هو، وستايل «الأقصى» بياخد ذهبي بتاعه. */
+html[data-dark]:not([data-mushaf-style="aqsa"]) #view-quran.reading #qtext .mpageno{color:#38B3A8!important}
