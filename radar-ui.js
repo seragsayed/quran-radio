@@ -263,7 +263,7 @@
       .catch(function (err) {
         closeAll();
         var m = String((err && err.message) || err || "");
-        if (/Permission|NotAllowed|denied/i.test(m)) toast("المايك مقفول — اسمح بالمايك من إعدادات المتصفح وجرّب تاني");
+        if (/Permission|NotAllowed|denied|NotFound|Requested device|no.*device/i.test(m)) toast("مفيش مايك متاح أو الإذن مقفول — اسمح بالمايك من إعدادات المتصفح وجرّب تاني");
         else if (/import|fetch|network|Failed/i.test(m)) toast("مش قادر أحمّل مكتبة التعرّف — اتأكد من الإنترنت وجرّب تاني");
         else toast("حصلت مشكلة: " + m.slice(0, 60));
       })
