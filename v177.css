@@ -65,3 +65,11 @@
   .rep-b{padding:0 7px;font-size:11px;min-height:30px}
   .ab-btn{min-height:60px}
 }
+
+/* v181: على ٣٢٠ عنوان المصحف بيتكبس لشريحة رفيعة — العنوان ياخد سطر لوحده فوق الزراير */
+@media (max-width:360px){
+  #readerView .readerbar{flex-wrap:wrap;row-gap:6px}
+  #readerView .readerbar .ttl{flex:1 1 100%;order:-1;min-width:0}
+  #readerView .readerbar .ttl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #readerView .readerbar .ttl span{display:block;white-space:nowrap}
+}
