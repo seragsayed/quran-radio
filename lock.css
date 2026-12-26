@@ -1,0 +1,96 @@
+/* ============ v213: شاشة قفل التطبيق (PIN) ============
+   الشاشة غامقة في الوضعين (نهاري/ليلي) — مش بتتغير مع الثيم.
+   الأرقام كلها عربي-هندي. */
+.qlk{position:fixed;inset:0;z-index:180;display:flex;flex-direction:column;align-items:center;
+  background:#07211F;color:#F2F0E6;overflow:hidden;
+  animation:qlkfade .18s ease;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.qlk[hidden]{display:none}
+html.qlk-on .vf-lock.on{display:none !important}
+@keyframes qlkfade{from{opacity:0}to{opacity:1}}
+
+/* الخلفية: صورة المسجد + طبقات التغطية */
+.qlk-bg{position:absolute;inset:0;background:url("./img/hero-mosque.webp") center 58%/cover no-repeat;
+  filter:grayscale(100%) brightness(.78) contrast(1.05);opacity:.62;pointer-events:none}
+.qlk-veil{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(115% 62% at 50% 0%, rgba(46,154,144,.26), transparent 60%),
+    linear-gradient(180deg, rgba(7,33,31,.86) 0%, rgba(8,46,43,.93) 34%, rgba(7,33,31,.975) 66%, #07211F 100%)}
+
+/* اسم التطبيق فوق، وسطر النسخة تحت */
+.qlk-brand{position:absolute;top:44px;left:0;right:0;display:flex;align-items:center;justify-content:center;
+  gap:8px;font-size:11px;font-weight:700;color:rgba(242,240,230,.55);letter-spacing:.6px}
+.qlk-brand i{width:6px;height:6px;border-radius:1px;background:#c2ad78;transform:rotate(45deg);display:block}
+.qlk-foot{position:absolute;bottom:26px;left:40px;right:40px;padding-top:14px;
+  border-top:1px solid rgba(194,173,120,.20);text-align:center;
+  font-size:10px;color:rgba(242,240,230,.42)}
+
+/* المحتوى */
+.qlk-main{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;width:100%;padding:0 20px;box-sizing:border-box}
+.qlk-orb{width:64px;height:64px;border-radius:50%;border:1px solid rgba(194,173,120,.42);
+  background:rgba(194,173,120,.09);box-shadow:0 0 0 8px rgba(194,173,120,.045);
+  display:flex;align-items:center;justify-content:center}
+.qlk-orb svg{width:26px;height:26px;stroke:#e8cd94;stroke-width:1.8;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.qlk-title{margin-top:18px;font-size:20px;font-weight:700;color:#F2F0E6;letter-spacing:-.2px}
+.qlk-sub{margin-top:6px;font-size:12.5px;color:#9BB4AF}
+
+/* مربعات الرقم: اتجاه ltr — أول رقم في أقصى الشمال */
+.qlk-boxes{margin-top:24px;display:flex;flex-direction:row;gap:12px;direction:ltr}
+.qlk-b{width:54px;height:62px;border-radius:14px;border:1.5px solid rgba(194,173,120,.42);
+  background:rgba(255,255,255,.045);display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:800;color:#F2F0E6;font-variant-numeric:tabular-nums;
+  box-sizing:border-box;transition:border-color .12s,background .12s}
+.qlk-b.full{border-color:rgba(194,173,120,.92);background:rgba(194,173,120,.12)}
+.qlk-b.active{border-color:#8FD8CF;box-shadow:0 0 0 3px rgba(143,216,207,.12)}
+.qlk-b.active::after{content:"";width:2px;height:24px;background:#8FD8CF;border-radius:1px;
+  animation:qlkcaret 1s steps(1,end) infinite}
+@keyframes qlkcaret{50%{opacity:0}}
+.qlk-b.err{border-color:#FFB4AB;background:rgba(255,180,171,.10);color:#FFB4AB}
+
+/* سطر الخطأ */
+.qlk-err{margin-top:14px;min-height:20px;display:flex;align-items:center;gap:6px;
+  font-size:12px;font-weight:700;color:#FFB4AB;opacity:0;transition:opacity .15s}
+.qlk-err.on{opacity:1}
+.qlk-err svg{width:14px;height:14px;stroke:#FFB4AB;stroke-width:1.8;fill:none;stroke-linecap:round}
+
+/* الكيبورد: شبكة ٣ أعمدة، ltr */
+.qlk-pad{margin-top:12px;display:grid;grid-template-columns:repeat(3,88px);gap:12px;direction:ltr}
+.qlk-k{height:66px;border-radius:18px;border:1px solid rgba(46,154,144,.34);background:rgba(255,255,255,.07);
+  color:#F2F0E6;font-family:inherit;font-size:26px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.qlk-k:active{background:rgba(255,255,255,.13)}
+.qlk-k.gap{visibility:hidden}
+.qlk-k.del{background:rgba(255,255,255,.025)}
+.qlk-k.del svg{width:23px;height:23px;stroke:#D8E6E2;stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.qlk-pad.cool .qlk-k{opacity:.45;pointer-events:none}
+.qlk-forgot{margin-top:18px;background:none;border:0;padding:10px;font-family:inherit;
+  font-size:12px;font-weight:700;color:rgba(232,205,148,.92);cursor:pointer}
+
+/* شيت الاسترجاع */
+.qlk-sheet{position:absolute;inset:0;z-index:2;background:rgba(3,18,17,.66);
+  display:flex;align-items:flex-end;justify-content:center}
+.qlk-sheet[hidden]{display:none}
+.qlk-sheetin{width:100%;max-width:460px;background:#0E3330;border:1px solid rgba(46,154,144,.28);
+  border-radius:20px 20px 0 0;padding:20px 18px 28px;color:#F2F0E6}
+.qlk-sheetin h3{margin:0 0 10px;font-size:16px;font-weight:700}
+.qlk-sheetin p{margin:0 0 14px;font-size:12px;line-height:1.7;color:#9BB4AF}
+.qlk-sbtn{display:block;width:100%;min-height:46px;margin-top:8px;border-radius:13px;
+  border:1px solid rgba(46,154,144,.34);background:rgba(255,255,255,.06);color:#F2F0E6;
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.qlk-sbtn.warn{border-color:rgba(255,180,171,.5);color:#FFB4AB}
+.qlk-sbtn.plain{background:none;border:0;color:#9BB4AF;font-weight:600}
+
+@media (max-width:360px){
+  .qlk-orb{width:46px;height:46px;box-shadow:0 0 0 7px rgba(194,173,120,.045)}
+  .qlk-orb svg{width:20px;height:20px}
+  .qlk-title{font-size:16px;margin-top:14px}
+  .qlk-sub{font-size:10.5px}
+  .qlk-boxes{margin-top:18px;gap:9px}
+  .qlk-b{width:42px;height:46px;border-radius:11px;font-size:19px}
+  .qlk-pad{grid-template-columns:repeat(3,78px);gap:8px;margin-top:10px}
+  .qlk-k{height:48px;border-radius:14px;font-size:19px}
+  .qlk-err{font-size:10.5px;margin-top:10px}
+  .qlk-forgot{font-size:10.5px;margin-top:12px}
+}

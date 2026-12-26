@@ -1,8 +1,10 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v209";
+const CACHE = "quran-radio-v210";
 const SHELL = [
   "./",
   "./index.html",
+  "./lock.css",
+  "./lock.js",
   "./img/stations/cairo.webp",
   "./img/stations/sharjah.webp",
   "./img/stations/lebanon.webp",
