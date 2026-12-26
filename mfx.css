@@ -218,7 +218,7 @@ html[data-dark] .onbcard,html[data-theme="navy"] .onbcard{background:#0c2428;col
 html[data-dark] .onbico svg,html[data-theme="navy"] .onbico svg{fill:#8fd8cf}
 .onbt{font-size:20px;font-weight:800;margin-bottom:6px}
 .onbd{font-size:15px;line-height:1.7;opacity:.8;min-height:52px}
-.onbdots{display:flex;gap:7px;justify-content:center;margin:14px 0 16px}
+.onbdots{display:flex;flex-direction:row;direction:rtl;gap:7px;justify-content:center;margin:14px 0 16px}
 .onbdots i{width:8px;height:8px;border-radius:50%;background:rgba(20,112,106,.25)}
 .onbdots i.on{background:#14706a;width:20px;border-radius:99px}
 .onbnext{width:100%;min-height:48px;border:0;border-radius:14px;background:#14706a;color:#fff;font:inherit;font-size:16px;font-weight:700}
