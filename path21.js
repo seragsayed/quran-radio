@@ -290,7 +290,7 @@
     v.id = "view-downloads";
     v.innerHTML =
       '<div class="vhead"><button class="vback" id="p21Back" data-act="back" aria-label="رجوع">' + IC_BACK + '</button>' +
-        '<b id="p21Title">التنزيلات</b><span class="vsp"></span><span class="p21-headchip" id="p21HeadChip" hidden></span></div>' +
+        '<b id="p21Title">تنزيل التلاوات الكاملة</b><span class="vsp"></span></div>' +
       '<div class="p21-tabs" role="tablist">' +
         '<button type="button" data-act="tab" data-tab="rec" class="on">التلاوات</button>' +
         '<button type="button" data-act="tab" data-tab="store">التخزين</button>' +
@@ -322,9 +322,8 @@
   }
 
   function headChip() {
-    var c = $("p21HeadChip"), m = $("p21MoreChip");
+    var m = $("p21MoreChip");
     var on = saver();
-    if (c) { c.hidden = !on; c.textContent = "موفّر البيانات"; }
     if (m) m.hidden = !on;
   }
 
@@ -363,7 +362,7 @@
     return '<div class="p21-strip' + (on ? ' on' : '') + '">' +
       '<span class="p21-stripic">' + (on ? IC_CHECK : IC_DL) + '</span>' +
       '<span class="p21-striptx"><b>' + (on ? 'موفّر البيانات شغال' : 'موفّر البيانات مقفول') + '</b>' +
-      '<span>' + (on ? 'التحميل التلقائي والجماعي مقفولين · سقف ' + num(CAP_KBPS) + ' ك.ب/ث' : 'بيسمح بالتحميل التلقائي والجماعي') + '</span></span>' +
+      '<span>' + (on ? ((window.innerWidth <= 360 ? 'التحميل التلقائي مقفول · ' : 'التحميل التلقائي والجماعي مقفول · ') + num(CAP_KBPS) + ' ك.ب/ث') : 'بيسمح بالتحميل التلقائي والجماعي') + '</span></span>' +
       '<button type="button" class="p21-sw' + (on ? ' on' : '') + '" data-act="saver" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="موفّر البيانات"><i></i></button>' +
       '</div>';
   }

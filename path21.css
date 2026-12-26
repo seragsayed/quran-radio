@@ -181,3 +181,10 @@ html[dir="rtl"] .p21-sw.on i{transform:translateX(-16px)}
   font-family:inherit;font-size:11px;font-weight:700;border-radius:10px;padding:6px 9px;cursor:pointer}
 .p21-bx{width:26px;height:26px;flex:0 0 auto;border:0;background:transparent;color:var(--p21-2);cursor:pointer}
 .p21-bx svg{width:14px;height:14px}
+
+/* v185: السطر يفضل سطر واحد على ٣٢٠ */
+@media (max-width:360px){
+  .p21-striptx span{font-size:10px;line-height:1.5}
+  .p21-strip{gap:8px;padding:10px}
+  .p21-stripic{width:22px;height:22px}
+}
