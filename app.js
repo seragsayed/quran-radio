@@ -1724,7 +1724,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "213";
+var APPVER = "214";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3008,6 +3008,49 @@ function pageOfAyah(surah, ayah){
   }
   return lo + 1;
 }
+
+/* ===== v214: روح لآية برقم (سورة + رقم الآية) ===== */
+(function qGoWire(){
+  var btn = $("qGoBtn"), back = $("qGoBack"), panel = $("qGoPanel");
+  if(!btn || !panel) return;
+  var sel = $("qGoSurah"), inp = $("qGoAyah"), ok = $("qGoOk"), where = $("qGoWhere");
+  function fill(){
+    if(!sel || sel.options.length || !surahList) return;
+    surahList.forEach(function(s){
+      var o = document.createElement("option");
+      o.value = String(s.number);
+      o.textContent = toArNum(s.number) + " — " + s.name;
+      sel.appendChild(o);
+    });
+  }
+  function open(){
+    if(!surahList) loadSurahList();
+    fill();
+    if(sel && !sel.options.length){ setTimeout(fill, 400); setTimeout(fill, 1200); }
+    if(sel && curSurah) sel.value = String(curSurah.number);
+    if(where && curSurah) where.textContent = "انت في " + curSurah.name + " · صفحة " + toArNum(pageNo);
+    panel.style.display = "block"; back.style.display = "block";
+    if(inp){ inp.value = ""; setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60); }
+  }
+  function close(){ panel.style.display = "none"; back.style.display = "none"; }
+  function go(){
+    var s = Number(sel && sel.value) || 1;
+    var raw = inp ? String(inp.value || "").trim() : "";
+    var ay = arToNum(raw);
+    var meta = surahMeta(s);
+    var max = meta ? Number(meta.numberOfAyahs) : 0;
+    if(!ay || ay < 1){ toast("اكتب رقم الآية"); return; }
+    if(max && ay > max){ toast("سورة " + (meta.name || "") + " فيها " + toArNum(max) + " آية"); return; }
+    close();
+    openSurah(s, ay);
+  }
+  btn.addEventListener("click", open);
+  if(back) back.addEventListener("click", close);
+  var cl = $("qGoClose"); if(cl) cl.addEventListener("click", close);
+  if(ok) ok.addEventListener("click", go);
+  if(inp) inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); go(); } });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && panel.style.display === "block") close(); });
+})();
 
 function closeReader(){
   document.getElementById("view-quran").classList.remove("reading");

@@ -382,6 +382,9 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
         </button>
         <div class="ttl"><b id="readerTitle">—</b><span id="readerSub">—</span></div>
         <select id="reciterSel" aria-label="القارئ"></select>
+        <button class="rshare" id="qGoBtn" aria-label="روح لآية برقم">
+          <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>
+        </button>
         <button class="rshare" id="shareAyah" aria-label="مشاركة الآية">
           <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.3"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="19" r="2.3"/><path d="M8.1 10.9 15.9 6.2M8.1 13.1l7.8 4.7"/></svg>
         </button>
@@ -400,6 +403,21 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
           <button id="qNext">التالي</button>
           <button id="qTaf">تفسير</button>
           <button id="qSelClear" style="display:none" aria-label="إلغاء تحديد الآية">✕ <span id="qSelLbl">الآية</span></button>
+      </div>
+      <div id="qGoBack" class="tafback" style="display:none"></div>
+      <div id="qGoPanel" class="tafpanel qgopanel" style="display:none" role="dialog" aria-modal="true" aria-label="روح لآية برقم">
+        <div class="tafhd">
+          <b>روح لآية</b>
+          <span id="qGoWhere">برقم السورة والآية</span>
+          <button id="qGoClose" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="qgobody">
+          <label class="qgolbl" for="qGoSurah">السورة</label>
+          <select id="qGoSurah" class="qgoin"></select>
+          <label class="qgolbl" for="qGoAyah">رقم الآية</label>
+          <input id="qGoAyah" class="qgoin" type="text" inputmode="numeric" autocomplete="off" placeholder="مثال: ٢٥٥">
+          <button id="qGoOk" class="pri qgook">روح</button>
+        </div>
       </div>
     </div>
 
@@ -610,7 +628,7 @@ if(_th!=="teal")document.documentElement.setAttribute("data-dark","");
 <audio id="qAudio" preload="none" playsinline></audio>
 <script src="./stories.js?v=3"></script>
 <script src="./tech-extra.js?v=1"></script>
-<script src="./app.js?v=213"></script>
+<script src="./app.js?v=214"></script>
 <script src="./features.js?v=6"></script>
 <script src="./vf.js?v=17"></script>
 <script src="./social-extra.js?v=2"></script>

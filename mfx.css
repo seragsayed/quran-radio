@@ -189,3 +189,14 @@ html[data-dark] #mfxPage > .mpageno {
   border-radius: 0 !important; box-shadow: none !important; outline: 0 !important;
 }
 #mfxPage .qcfnum.sel{ color:#123f42 !important; -webkit-text-fill-color:#123f42 !important; }
+
+/* v214: شيت «روح لآية» */
+#qGoPanel.qgopanel{max-width:420px}
+.qgobody{display:grid;gap:8px;padding:14px 16px 18px}
+.qgolbl{font-size:13px;opacity:.75}
+.qgoin{min-height:46px;border-radius:12px;border:1px solid rgba(20,112,106,.28);background:rgba(255,255,255,.9);
+  color:#123f42;font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box;width:100%}
+html[data-dark] .qgoin,html[data-theme="navy"] .qgoin{background:rgba(10,26,30,.9);color:#e6f4f1;border-color:rgba(143,216,207,.3)}
+.qgook{min-height:48px;border-radius:12px;font-size:16px;font-weight:700;margin-top:4px;
+  background:#14706a;color:#fff;border:0}
+html[data-dark] .qgook,html[data-theme="navy"] .qgook{background:#1c8f86;color:#04181a}
