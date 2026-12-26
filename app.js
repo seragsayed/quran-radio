@@ -322,6 +322,13 @@ function city(){
   for(var i=0;i<CITIES.length;i++) if(CITIES[i].id===c) return CITIES[i];
   return CITIES[0];
 }
+var OFFLINE_QURAN_MSG = "المصحف محتاج نت. التلاوات الكاملة اللي نزّلتها شغالة من غير نت.";
+/* v183: الرسالة تطلع في شريط «مفيش نت» فوق — مش عايم فوق صفحة المصحف */
+function offlineQuranMsg(){
+  var b = document.getElementById("offbar");
+  if(b){ b.textContent = OFFLINE_QURAN_MSG; b.classList.add("on"); document.body.classList.add("offline"); return; }
+  toast(OFFLINE_QURAN_MSG);
+}
 function cleanTime(t){ return (t||"").split(" ")[0]; }
 function minutesOf(hhmm){ var p = (hhmm||"0:0").split(":"); return Number(p[0])*60 + Number(p[1]); }
 
@@ -1156,7 +1163,7 @@ function playAyah(i, quiet, single){
   var pr = qAudio.play();
   if(pr && pr.then) pr.then(function(){ highlight(i); }).catch(function(){
     setQPlay(false);
-    if(!quiet) toast("تعذّر تشغيل التلاوة");
+    if(!quiet){ if(typeof navigator !== "undefined" && navigator.onLine === false) offlineQuranMsg(); else toast("تعذّر تشغيل التلاوة"); }
   });
   S.quran.surah = curSurah.number; S.quran.ayah = curAyahs[i].numberInSurah; save();
   statsAyah();
@@ -1183,7 +1190,11 @@ qAudio.addEventListener("pause", function(){ if(playIdx > -1 && qAudio.ended ===
 qAudio.addEventListener("playing", function(){ setQPlay(true); plNote("quran"); });
 qAudio.addEventListener("pause", function(){ plPaused("quran"); });
 qAudio.addEventListener("timeupdate", function(){ msPosition(); });
-qAudio.addEventListener("error", function(){ if(playIdx > -1) setQPlay(false); });
+qAudio.addEventListener("error", function(){
+  if(playIdx > -1) setQPlay(false);
+  /* v183: من غير نت المصحف مايشتغلش — نقول للمستخدم بدل ما يفضل ساكت */
+  if(typeof navigator !== "undefined" && navigator.onLine === false) offlineQuranMsg();
+});
 
 function scrollToSaved(){
   if(S.quran.surah === (curSurah && curSurah.number) && S.quran.ayah > 0){
@@ -1721,7 +1732,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "122";
+var APPVER = "123";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3624,7 +3635,7 @@ function playAyah(i, quiet, single){
   var pr = qAudio.play();
   if(pr && pr.then) pr.then(function(){ highlight(i); }).catch(function(){
     setQPlay(false);
-    if(!quiet) toast("تعذّر تشغيل التلاوة");
+    if(!quiet){ if(typeof navigator !== "undefined" && navigator.onLine === false) offlineQuranMsg(); else toast("تعذّر تشغيل التلاوة"); }
   });
   S.quran.surah = curAyahs[i].surah;
   S.quran.ayah = curAyahs[i].numberInSurah;
@@ -4328,6 +4339,7 @@ function netUI(){
   var o = $("offbar");
   if(!o) return;
   var off = (navigator.onLine === false);
+  if(!off) o.textContent = "مفيش نت — التطبيق شغال من النسخة المحفوظة على جهازك";
   o.classList.toggle("on", off);
   document.body.classList.toggle("offline", off);
 }

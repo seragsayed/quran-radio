@@ -308,7 +308,7 @@
     if (!more || more.querySelector('[data-p21="dl"]')) return;
     var b = el("button");
     b.setAttribute("data-p21", "dl");
-    b.innerHTML = 'التنزيلات والتخزين<span class="p21-mchip" id="p21MoreChip" hidden>موفّر البيانات</span><span class="chev">' + IC_BACK + '</span>';
+    b.innerHTML = 'تنزيل التلاوات الكاملة<span class="p21-mchip" id="p21MoreChip" hidden>موفّر البيانات</span><span class="chev">' + IC_BACK + '</span>';
     b.addEventListener("click", function () { open("rec"); });
     var anchor = more.querySelector('[data-view="settings"]');
     if (anchor) more.insertBefore(b, anchor); else more.appendChild(b);
@@ -333,7 +333,7 @@
     var body = $("p21Body");
     if (!body) return;
     var t = $("p21Title");
-    if (t) t.textContent = tab === "store" ? "التخزين" : tab === "wird" ? "وردك" : (sub ? recName(sub) : "التنزيلات");
+    if (t) t.textContent = tab === "store" ? "التخزين" : tab === "wird" ? "وردك" : (sub ? recName(sub) : "تنزيل التلاوات الكاملة");
     Array.prototype.forEach.call(document.querySelectorAll("#view-downloads .p21-tabs button"), function (b) {
       b.classList.toggle("on", b.getAttribute("data-tab") === tab);
     });
@@ -345,7 +345,7 @@
 
   /* --------------------------- تبويب التلاوات --------------------------- */
   function recitersHTML() {
-    var h = saverStrip() + queueCard() + '<div class="secttl">القرّاء<span class="p21-cnt">' + num(REC.length) + ' قارئ</span></div>';
+    var h = '<div class="p21-note p21-why">ده بينزّل تلاوة السورة كاملة وتشتغل من غير نت. المصحف نفسه بيقرا آية آية من النت.</div>' + saverStrip() + queueCard() + '<div class="secttl">القرّاء<span class="p21-cnt">' + num(REC.length) + ' قارئ</span></div>';
     h += '<div class="p21-recs">';
     REC.forEach(function (r) {
       var n = idxList(r.id).length, k = kbpsOf(r.id);
