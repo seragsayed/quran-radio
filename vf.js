@@ -777,10 +777,10 @@
       fbox.className = 'card';
       fbox.innerHTML = '<div class="shead"><div class="stitle">خط المصحف</div><div class="smeta" id="vfFontName">عثماني</div></div>' +
         '<div class="vf-row" id="vfFontRow"></div>' +
-        '<div class="vf-note">«عثماني» هو خط صفحة المصحف المطبوعة (الحروف مرسومة صفحة صفحة). «أميري» و«نيروز» بيغيّروا خط الترويسة والتفسير والأذكار والنصوص — صفحة المصحف نفسها بتبقى بالخط العثماني لأن حروفها مرسومة مش مكتوبة.</div>';
+        '<div class="vf-note">«عثماني» هو خط صفحة المصحف المطبوعة (الحروف مرسومة صفحة صفحة). «أميري» بيغيّر خط الترويسة والتفسير والأذكار والنصوص — صفحة المصحف نفسها بتبقى بالخط العثماني لأن حروفها مرسومة مش مكتوبة.</div>';
       box.parentNode.insertBefore(fbox, box.nextSibling);
       var frow = fbox.querySelector('#vfFontRow');
-      [['uthmani', 'عثماني'], ['amiri', 'أميري'], ['nirooz', 'نيروز']].forEach(function (f) {
+      [['uthmani', 'عثماني'], ['amiri', 'أميري']].forEach(function (f) {
         var b = document.createElement('button');
         b.type = 'button'; b.setAttribute('data-f', f[0]); b.textContent = f[1];
         b.addEventListener('click', function () {
@@ -830,7 +830,8 @@
   function restoreDesign() {
     var p = prefs();
     if (p.tint) applyTint(p.tint);
-    if (p.font && p.font !== 'uthmani') applyFont(p.font);
+    if (p.font && (p.font === 'amiri')) applyFont(p.font);
+    else if (p.font && p.font !== 'uthmani') { try { setPref('font', 'uthmani'); } catch (e) {} }
     if (p.bg === 'on') applyBg(true);
   }
 

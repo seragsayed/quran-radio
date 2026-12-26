@@ -262,13 +262,7 @@ html[data-vf-font="amiri"] #qtext .mhead .msname,
 html[data-vf-font="amiri"] #qtext .mpageno,
 html[data-vf-font="amiri"] .adhkar,html[data-vf-font="amiri"] .zikr,
 html[data-vf-font="amiri"] .story,html[data-vf-font="amiri"] .stx{font-family:'Amiri Quran',serif!important}
-html[data-vf-font="nirooz"] .tafayah,
-html[data-vf-font="nirooz"] .tafbody,
-html[data-vf-font="nirooz"] .ures .utx .uayah,
-html[data-vf-font="nirooz"] #qtext .mhead .msname,
-html[data-vf-font="nirooz"] #qtext .mpageno,
-html[data-vf-font="nirooz"] .adhkar,html[data-vf-font="nirooz"] .zikr,
-html[data-vf-font="nirooz"] .story,html[data-vf-font="nirooz"] .stx{font-family:'Nirooz','Noto Naskh Arabic','Geeza Pro','Times New Roman',serif!important}
+
 
 /* ===== مسار ٥: نسخ احتياطي · PIN · خصوصية · مسح ===== */
 .vf-card .vf-note{margin-top:8px}
@@ -344,7 +338,6 @@ html[data-dark] #vfTpBtn.on{background:#c2ad78;border-color:#c2ad78;color:#0b152
   font-family:'Amiri Quran',serif;color:inherit;font-size:17px;line-height:1.95;
   -webkit-font-smoothing:antialiased;
 }
-html[data-vf-font="nirooz"] .vf-tp{font-family:"Nirooz","Amiri Quran",serif}
 .vf-tp-sura{
   display:flex;align-items:center;justify-content:center;gap:9px;
   width:100%;margin:.34em 0 .22em;padding:.2em 0;box-sizing:border-box;
