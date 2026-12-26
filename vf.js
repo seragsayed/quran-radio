@@ -444,6 +444,21 @@
       if (a2) a2.classList.add('on');
     });
     inner.appendChild(ab);
+    /* v202: أيقونتا «مشاركة» و«وضع السيارة» انتقلوا من الشريط العلوي للشيت */
+    [['مشاركة', 'shareAyah'], ['قراءة متحركة', 'vfCarBtn']].forEach(function (pair) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vf-sbtn';
+      b.setAttribute('data-moved', pair[1]);
+      b.textContent = pair[0];
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var o = document.getElementById(pair[1]);
+        try { if (o) o.click(); } catch (err) { }
+        sheet.classList.remove('on');
+      });
+      inner.appendChild(b);
+    });
     sheet.appendChild(inner);
     document.body.appendChild(sheet);
     document.addEventListener('click', function (e) {

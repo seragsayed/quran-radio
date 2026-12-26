@@ -179,3 +179,7 @@ body.vf-tools #fFabs.vf-sheet .f-fab{flex:1 1 30%;max-width:34%}
   border:1px solid var(--line,rgba(20,112,106,.3));border-radius:12px;
   background:var(--card2,#f8fbfa);color:inherit;cursor:pointer;
 }
+
+/* ===== v202: «مشاركة» و«قراءة متحركة» انتقلوا جوه شيت الأدوات ===== */
+#readerView .readerbar #shareAyah,#readerView .readerbar #vfCarBtn{display:none!important}
+#vfSheet .vf-sbtn[data-moved="vfCarBtn"]{font-size:11px}
