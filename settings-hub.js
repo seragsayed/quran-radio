@@ -32,11 +32,6 @@
   var K_SIMPLE = "qr_x_simple";
   var K_SAVE = "qr_x_datasave";
 
-  /* وجهة الإبلاغ — فاضية معناها إن التطبيق بيسيب المستخدم يختار المحادثة
-     بنفسه (واتساب: اختيار جهة الاتصال / إيميل: خانة «إلى» فاضية).
-     لو عايز التقارير تروح لرقم أو إيميل ثابت، املاها هنا وبس. */
-  var REPORT_TO = { wa: "", mail: "" };
-
   /* ---------------- أدوات ---------------- */
   function $(id) { return document.getElementById(id); }
   function all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -802,66 +797,12 @@
     return c;
   }
 
-  /* --- الإبلاغ عن مشكلة --- */
-  var KINDS = ["مشكلة في التشغيل أو الصوت", "مشكلة في المصحف أو القراءة", "مشكلة في المواقيت أو الأذان",
-    "مشكلة في الشكل أو الواجهة", "مشكلة في الإعدادات", "حاجة تانية"];
-  function reportBody(kind, descTxt) {
-    return "إبلاغ عن مشكلة — إذاعة القرآن الكريم\n" +
-      "النسخة: " + appVersion() + "\n" +
-      "الجهاز: " + deviceLine() + "\n" +
-      "النوع: " + kind + "\n" +
-      "الوصف: " + (descTxt || "—");
-  }
-  function reportSheet() {
-    openSheet("الإبلاغ عن مشكلة", function (box) {
-      box.appendChild(mk("div", "sx-p", "قول إيه اللي حصل. الرسالة بتتجهّز لوحدها وفيها نسخة التطبيق ونوع الجهاز."));
-      box.appendChild(mk("label", "sx-lbl", "نوع المشكلة"));
-      var sel = mk("select", "sx-sel");
-      KINDS.forEach(function (k, i) {
-        var o = mk("option", null, k);
-        o.value = String(i);
-        sel.appendChild(o);
-      });
-      box.appendChild(sel);
-      box.appendChild(mk("label", "sx-lbl", "الوصف"));
-      var ta = mk("textarea", "sx-ta");
-      ta.setAttribute("placeholder", "مثال: الصوت بيفصل لما أفتح المصحف");
-      box.appendChild(ta);
-      box.appendChild(mk("label", "sx-lbl", "الرسالة"));
-      var pre = mk("div", "sx-pre");
-      box.appendChild(pre);
-      function refresh() { pre.textContent = reportBody(KINDS[Number(sel.value)] || KINDS[0], ta.value.trim()); }
-      sel.addEventListener("change", refresh);
-      ta.addEventListener("input", refresh);
-      refresh();
-
-      var r1 = mk("div", "sx-row");
-      var wa = mk("button", "btn gold", "واتساب");
-      wa.addEventListener("click", function () {
-        var t = encodeURIComponent(pre.textContent);
-        var url = REPORT_TO.wa ? ("https://wa.me/" + REPORT_TO.wa + "?text=" + t) : ("https://wa.me/?text=" + t);
-        window.open(url, "_blank", "noopener");
-      });
-      var ml = mk("button", "btn", "إيميل");
-      ml.addEventListener("click", function () {
-        var sub = encodeURIComponent("إبلاغ عن مشكلة — إذاعة القرآن");
-        var body = encodeURIComponent(pre.textContent);
-        location.href = "mailto:" + (REPORT_TO.mail || "") + "?subject=" + sub + "&body=" + body;
-      });
-      r1.appendChild(wa); r1.appendChild(ml);
-      box.appendChild(r1);
-
-      var r2 = mk("div", "sx-row");
-      var close = mk("button", "btn", "إغلاق");
-      close.addEventListener("click", closeSheet);
-      var cp = mk("button", "btn", "نسخ الرسالة");
-      cp.addEventListener("click", function () { copyText(pre.textContent, "اتنسخت الرسالة", "مش عارف أنسخ — حدد النص بإيدك"); });
-      r2.appendChild(close); r2.appendChild(cp);
-      box.appendChild(r2);
-      if (!REPORT_TO.wa && !REPORT_TO.mail) {
-        box.appendChild(mk("div", "sx-p", "واتساب هيسألك تختار المحادثة اللي تبعتها فيها، والإيميل هيطلب منك تكتب «إلى»."));
-      }
-    });
+  /* --- الإبلاغ عن مشكلة ---
+     الشيت نفسه في settings-extra.js (SX.report) — نسخة واحدة بس للتطبيق كله.
+     الملف ده بيفتحها من كارت «حول» عشان مفيش نسختين لنفس الزرار. */
+  function reportOpen() {
+    if (window.SX && SX.report) { SX.report(); return; }
+    toast("الإبلاغ مش متاح دلوقتي — جرّبه من «المزيد»");
   }
 
   /* --- مشاركة وتقييم --- */
@@ -913,7 +854,7 @@
     rt.addEventListener("click", rateSheet);
     c.appendChild(rt);
     var rp = mk("button", "btn", "الإبلاغ عن مشكلة");
-    rp.addEventListener("click", reportSheet);
+    rp.addEventListener("click", reportOpen);
     c.appendChild(rp);
     var ab = mk("button", "btn", "حول التطبيق والتراخيص");
     ab.addEventListener("click", function () { go("about"); });
@@ -1180,7 +1121,7 @@
     simple: function () { return SIMPLE; },
     saver: function () { return SAVER; },
     exportJson: exportJson, buildExport: buildExport, applyBackup: applyBackup, checkBackup: checkBackup,
-    report: reportSheet, rate: rateSheet, share: shareApp,
+    report: reportOpen, rate: rateSheet, share: shareApp,
     fullReset: fullResetSheet, resetSection: resetSection,
     clearCache: clearCache, renderStorage: renderStorage,
     exportSheet: exportSheet, importSheet: importSheet,
