@@ -1,0 +1,183 @@
+/* ============================================================================
+   p28-qibla-ar.css — مسار ٢٨: القبلة بالكاميرا (AR) + البوصلة البديلة
+   ----------------------------------------------------------------------------
+   ملف جديد بالكامل. كل الكلاسات مبدوءة بـ p28- عشان مفيش تعارض مع أي ملف.
+   كل الأسطح اللي عليها نص أو أيقونة معتمة (panel/title/قرص السهم) عشان التباين
+   يبقى مضمون ومقاس بالبكسل فوق أي صورة كاميرا، مش متغيّر مع الصورة.
+   ============================================================================ */
+
+/* ---------- زرار الدخول جوّه كارت القبلة ---------- */
+.p28-entry{ margin-top: 10px; }
+.p28-open{
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 46px; padding: 0 14px;
+  border-radius: 14px; border: 0;
+  background: var(--gold, #14706A); color: #FFFDF7;
+  font: inherit; font-size: 13.5px; font-weight: 700;
+  cursor: pointer;
+}
+.p28-open svg{ width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+.p28-open:active{ transform: translateY(1px); }
+.p28-note{
+  margin-top: 7px; text-align: center;
+  font-size: 11.5px; line-height: 1.75; color: var(--muted, #5E6E6A);
+}
+
+/* ---------- الشاشة الكاملة ---------- */
+html.p28-lock, html.p28-lock body{ overflow: hidden; }
+
+.p28-wrap{
+  --p28-panel: var(--card, #FFFDF7);
+  --p28-ink: var(--text, #14201F);
+  --p28-soft: var(--muted, #5E6E6A);
+  --p28-accent: var(--gold, #14706A);
+  --p28-btnink: #FFFDF7;
+  --p28-line: var(--line, rgba(20,112,106,.34));
+  position: fixed; inset: 0; z-index: 90;
+  display: none; direction: rtl;
+  background: #06110F;
+  color: var(--p28-ink);
+}
+html[data-theme="navy"] .p28-wrap,
+html[data-theme="green"] .p28-wrap{ --p28-btnink: #06201E; }
+.p28-wrap.show{ display: block; }
+
+.p28-stage{ position: absolute; inset: 0; overflow: hidden; }
+
+.p28-video{
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; background: #06110F; display: block;
+}
+.p28-plainbg{
+  position: absolute; inset: 0; display: none;
+  background:
+    radial-gradient(120% 70% at 50% 18%, var(--accentsoft2, rgba(20,112,106,.18)) 0%, rgba(0,0,0,0) 62%),
+    linear-gradient(180deg, var(--bg2, #FBF7EF) 0%, var(--bg, #F5F0E6) 100%);
+}
+.p28-plain .p28-video{ display: none; }
+.p28-plain .p28-plainbg{ display: block; }
+
+/* ---------- الشريط العلوي ---------- */
+.p28-top{
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+}
+.p28-title{
+  flex: 1; min-width: 0;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--p28-panel); color: var(--p28-ink);
+  border: 1px solid var(--p28-line);
+  font-size: 13px; font-weight: 700; line-height: 1.4;
+  text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.p28-x{
+  flex: 0 0 auto; width: 42px; height: 42px; padding: 0;
+  display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--p28-line);
+  background: var(--p28-panel); color: var(--p28-ink);
+  cursor: pointer;
+}
+.p28-x svg{ width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ---------- قرص السهم / البوصلة ---------- */
+.p28-reticle{
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -58%);
+  width: min(56vw, 210px); aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--p28-panel);
+  border: 2px solid var(--p28-accent);
+  box-shadow: 0 18px 44px rgba(0,0,0,.34), inset 0 0 0 8px var(--p28-panel);
+  display: grid; place-items: center;
+  transition: border-color .18s, box-shadow .18s;
+}
+.p28-aligned .p28-reticle{
+  border-color: #1B6B44;
+  box-shadow: 0 18px 44px rgba(0,0,0,.34), 0 0 0 7px rgba(31,122,77,.20), inset 0 0 0 8px var(--p28-panel);
+}
+html[data-theme="navy"] .p28-aligned .p28-reticle,
+html[data-theme="green"] .p28-aligned .p28-reticle{
+  border-color: #7FD1A8;
+  box-shadow: 0 18px 44px rgba(0,0,0,.34), 0 0 0 7px rgba(127,209,168,.22), inset 0 0 0 8px var(--p28-panel);
+}
+
+.p28-arrow{
+  position: absolute; inset: 0; display: grid; place-items: center;
+  transform: rotate(0deg); transition: transform .08s linear; will-change: transform;
+}
+.p28-arrow svg{ width: 60%; height: 60%; fill: var(--p28-accent); }
+.p28-plain .p28-arrow{ display: none; }
+.p28-cam .p28-dial{ display: none; }
+
+.p28-dial{ position: absolute; inset: 0; display: grid; place-items: center; }
+.p28-rose{
+  position: absolute; inset: 6px; border-radius: 50%;
+  border: 1px dashed var(--p28-line);
+}
+.p28-rose span{
+  position: absolute; font-size: 10.5px; font-weight: 800; color: var(--p28-ink);
+  letter-spacing: .5px;
+}
+.p28-rose-n{ top: 3px; left: 50%; transform: translateX(-50%); }
+.p28-rose-s{ bottom: 3px; left: 50%; transform: translateX(-50%); }
+.p28-rose-e{ right: 4px; top: 50%; transform: translateY(-50%); }
+.p28-rose-w{ left: 4px; top: 50%; transform: translateY(-50%); }
+.p28-needle{
+  position: absolute; inset: 0; display: grid; place-items: center;
+  transform: rotate(0deg); transition: transform .12s linear; will-change: transform;
+}
+.p28-needle svg{ width: 58%; height: 58%; fill: var(--p28-accent); }
+
+/* ---------- اللوحة السفلية ---------- */
+.p28-panel{
+  position: absolute; left: 0; right: 0; bottom: 0;
+  background: var(--p28-panel);
+  border-top: 1px solid var(--p28-line);
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.p28-grid{ display: flex; gap: 10px; }
+.p28-cell{
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--p28-line);
+}
+.p28-k{ font-size: 11px; line-height: 1.5; color: var(--p28-soft); }
+.p28-v{
+  font-size: 21px; line-height: 1.25; font-weight: 800;
+  color: var(--p28-ink);
+  font-variant-numeric: tabular-nums; letter-spacing: .3px;
+}
+.p28-where{
+  margin-top: 8px; font-size: 11.5px; line-height: 1.6; color: var(--p28-soft);
+}
+.p28-status{
+  margin-top: 6px; min-height: 36px;
+  font-size: 12.5px; line-height: 1.65; color: var(--p28-ink);
+}
+.p28-aligned .p28-status{ color: #1B6B44; font-weight: 700; }
+html[data-theme="navy"] .p28-aligned .p28-status,
+html[data-theme="green"] .p28-aligned .p28-status{ color: #7FD1A8; }
+
+.p28-actions{ display: flex; gap: 8px; margin-top: 8px; }
+.p28-btn{
+  flex: 1 1 0; min-height: 44px; padding: 0 12px;
+  border-radius: 13px; border: 1px solid var(--p28-accent);
+  background: var(--p28-accent); color: var(--p28-btnink);
+  font: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer;
+}
+.p28-btn.ghost{
+  background: transparent; color: var(--p28-ink);
+  border-color: var(--p28-line);
+}
+.p28-btn:active{ transform: translateY(1px); }
+
+@media (max-height: 700px){
+  .p28-reticle{ width: min(54vw, 190px); transform: translate(-50%, -64%); }
+  .p28-v{ font-size: 19px; }
+  .p28-status{ min-height: 32px; font-size: 12px; }
+}
