@@ -14,7 +14,7 @@
    وأزرار الأيقونات اللي ليها خلفية دايرة/مربعة (.ax-add .f-mic .wn-x
    وأسهم التقويم) مستثناة كمان: لمسها بيتوسّع بـ::after، فمش عايزين
    min-height يطوّلها ويعملها شكل بيضة. */
-button:not(.sw):not(.dp-sw):not(.dp-sw2):not(.ax-add):not(.f-mic):not(.wn-x):not(.px-cal-nav button),
+button:not(.sw):not(.dp-sw):not(.dp-sw2):not(.p21-sw):not(.ax-add):not(.f-mic):not(.wn-x):not(.px-cal-nav button),
 [role="button"],
 [role="tab"],
 select,

@@ -352,7 +352,7 @@
       h += '<button type="button" class="p21-rec" data-act="rec" data-rid="' + r.id + '">' +
         '<span class="p21-rph">' + (r.img ? p21pic(r.img) : '<span class="p21-rini">۩</span>') + '</span>' +
         '<span class="p21-rtx"><b>' + esc(r.name) + '</b>' +
-          '<span>' + (n ? num(n) + ' سورة محمّلة · ' : '') + 'جودة ' + num(k) + ' kbps</span></span>' +
+          '<span>' + (n ? num(n) + ' سورة محمّلة · ' : '') + 'جودة ' + num(k) + ' ك.ب/ث</span></span>' +
         '<span class="p21-chev">' + IC_BACK + '</span></button>';
     });
     return h + '</div>';
@@ -363,7 +363,7 @@
     return '<div class="p21-strip' + (on ? ' on' : '') + '">' +
       '<span class="p21-stripic">' + (on ? IC_CHECK : IC_DL) + '</span>' +
       '<span class="p21-striptx"><b>' + (on ? 'موفّر البيانات شغال' : 'موفّر البيانات مقفول') + '</b>' +
-      '<span>' + (on ? 'التحميل التلقائي والجماعي مقفولين · سقف ' + num(CAP_KBPS) + ' kbps' : 'بيسمح بالتحميل التلقائي والجماعي') + '</span></span>' +
+      '<span>' + (on ? 'التحميل التلقائي والجماعي مقفولين · سقف ' + num(CAP_KBPS) + ' ك.ب/ث' : 'بيسمح بالتحميل التلقائي والجماعي') + '</span></span>' +
       '<button type="button" class="p21-sw' + (on ? ' on' : '') + '" data-act="saver" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="موفّر البيانات"><i></i></button>' +
       '</div>';
   }
@@ -413,7 +413,7 @@
     var have = idxList(rid).length, tot = DATA[rid] ? Math.round(DATA[rid].total) : 0;
     var h = '<div class="card p21-rhead">' +
       '<div class="p21-rh1"><span class="p21-rph big">' + (r.img ? p21pic(r.img) : '<span class="p21-rini">۩</span>') + '</span>' +
-      '<span class="p21-rtx"><b>' + esc(r.name) + '</b><span>' + esc(r.riwaya || "") + ' · جودة ' + num(kbpsOf(rid)) + ' kbps</span></span></div>' +
+      '<span class="p21-rtx"><b>' + esc(r.name) + '</b><span>' + esc(r.riwaya || "") + ' · جودة ' + num(kbpsOf(rid)) + ' ك.ب/ث</span></span></div>' +
       '<div class="p21-rh2"><span id="p21RCount">' + num(have) + ' من ' + num(114) + ' سورة</span><span id="p21RSize">' + (have ? '' : fmtB(tot) + ' للقرآن كامل') + '</span></div>' +
       '<div class="p21-rhacts">' +
         '<button type="button" class="btn gold" data-act="all" data-rid="' + rid + '">تحميل كل السور</button>' +
@@ -632,7 +632,7 @@
       if (it && (it.state === "pause" || it.state === "err")) { resumeItem(k); paint(); return; }
       if (it) return;
       if (saver() && kbpsOf(rid) > CAP_KBPS) {
-        ask({ title: "جودة " + num(kbpsOf(rid)) + " kbps", text: "موفّر البيانات شغال والسقف " + num(CAP_KBPS) + " kbps. تنزّل السورة دي برضه؟", ok: "نزّلها", cancel: "بلاش" })
+        ask({ title: "جودة " + num(kbpsOf(rid)) + " ك.ب/ث", text: "موفّر البيانات شغال والسقف " + num(CAP_KBPS) + " ك.ب/ث. تنزّل السورة دي برضه؟", ok: "نزّلها", cancel: "بلاش" })
           .then(function (ok) { if (ok) { enqueue(rid, s); paint(); } });
         return;
       }
