@@ -1,0 +1,143 @@
+/* ============================================================================
+   aqsa-theme.css — ستايل «مصحف المسجد الأقصى» لصفحة المصحف (اختياري)
+
+   كل حاجة هنا متسيّجة تحت html[data-mushaf-style="aqsa"]، فلو الستايل مقفول
+   (وده الافتراضي) مفيش أي قاعدة بتشتغل ومفيش أي تغيير في التطبيق.
+
+   القواعد:
+   - مقاس الصفحة ما بيتغيرش: 323×610 على عرض 390 (نسبة 1.89) وإيقاع السطور 2.32em.
+     البرواز كله طبقة absolute جوه الصفحة، مش بياخد ولا بكسل من مساحتها.
+   - النص والخط زي ما هما. مفيش أي حرف أو رقم مضاف من برّه ملفات التطبيق.
+   - كل الألوان من لوحة الأقصى بس (كريمي · أخضر · وردي/سالمون · أحمر · ذهبي)،
+     والذهبي هنا مسموح لأنه جوه صفحة المصحف.
+   - كل الأصول SVG جوّه الملف (data URI) — مفيش أي طلب شبكة جديد، فالأوفلاين زي ما هو.
+   ============================================================================ */
+
+/* ===== ١) لوحة الأقصى (نهاري) ===== */
+html[data-mushaf-style="aqsa"]{
+  --aq-paper:#F8F0DA;
+  --aq-paper-hi:#FDF8EC;
+  --aq-paper-lo:#EFE2C4;
+  --aq-green:#2F6B47;
+  --aq-green-d:#1D4630;
+  --aq-green-l:#5C9169;
+  --aq-pink:#E7AD92;
+  --aq-pink-d:#D68E71;
+  --aq-pink-l:#F6DECB;
+  --aq-red:#A63B2C;
+  --aq-gold:#B08A46;
+  --aq-gold-l:#D9BF88;
+  --aq-ink:#0b3f42;
+  --aq-shadow:rgba(58,38,12,.22);
+}
+
+/* ===== ٢) لوحة الأقصى (ليلي) — نفس الحروف والألوان بدرجات أغمق ===== */
+html[data-mushaf-style="aqsa"][data-dark]{
+  --aq-paper:#101B16;
+  --aq-paper-hi:#16241C;
+  --aq-paper-lo:#0B1410;
+  --aq-green:#4E8A63;
+  --aq-green-d:#2C5940;
+  --aq-green-l:#78A984;
+  --aq-pink:#8E5A47;
+  --aq-pink-d:#6E4436;
+  --aq-pink-l:#B07C65;
+  --aq-red:#8E3A2E;
+  --aq-gold:#C0A265;
+  --aq-gold-l:#8B7442;
+  --aq-ink:#F1E6CC;
+  --aq-shadow:rgba(0,0,0,.55);
+}
+
+/* ===== ٣) الورق ===== */
+html[data-mushaf-style="aqsa"] #qtext .mpage.mlines{
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--aq-paper-hi) 0%, var(--aq-paper) 52%, var(--aq-paper-lo) 100%) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(47,107,71,.20),
+    0 14px 30px -22px var(--aq-shadow) !important;
+  border-radius:2px;
+}
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mpage.mlines{
+  box-shadow:
+    inset 0 0 0 1px rgba(78,138,99,.35),
+    0 14px 30px -20px var(--aq-shadow) !important;
+}
+
+/* النص: نفس اللون والنفس الخط — بس في الليلي بيبقى حبر فاتح عشان يتقري */
+html[data-mushaf-style="aqsa"] #qtext .mpage.mlines,
+html[data-mushaf-style="aqsa"] #qtext .mpage.mlines .mline,
+html[data-mushaf-style="aqsa"] #qtext .qcfnum,
+html[data-mushaf-style="aqsa"] #qtext .num{color:var(--aq-ink)}
+
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mpage.mlines,
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mpage.mlines .mline,
+html[data-mushaf-style="aqsa"][data-dark] #qtext .qcfnum,
+html[data-mushaf-style="aqsa"][data-dark] #qtext .num{color:var(--aq-ink) !important}
+
+/* في الليلي: الحبر فاتح، والجليفات اللي ليها text-fill ثابت لازم تتغيّر معاه */
+html[data-mushaf-style="aqsa"][data-dark] #qtext .qcfnum,
+html[data-mushaf-style="aqsa"][data-dark] #qtext .num,
+html[data-mushaf-style="aqsa"][data-dark] #qtext .qrun{
+  color:var(--aq-ink) !important;-webkit-text-fill-color:var(--aq-ink) !important;
+}
+/* اسم السورة في الكارتونة: حبر ذهبي في الليلي */
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mband2 .bnm .bw{
+  color:#E6CE95 !important;-webkit-text-fill-color:#E6CE95 !important;
+}
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mband2 .bmed{filter:brightness(.82) saturate(.9)}
+
+/* ترويسة الصفحة (الجزء) بلون حبر الأقصى بدل التيل */
+html[data-mushaf-style="aqsa"] #qtext .mhead{color:var(--aq-green-d) !important;opacity:1}
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mhead{color:#D6BC84 !important;opacity:1}
+
+/* رقم الصفحة تحت الورقة */
+html[data-mushaf-style="aqsa"] #qtext .mpageno{
+  color:var(--aq-green-d) !important;
+  font-weight:700;letter-spacing:.5px;
+}
+html[data-mushaf-style="aqsa"] #qtext .mpageno::before,
+html[data-mushaf-style="aqsa"] #qtext .mpageno::after{
+  content:"❖";font-size:6.5px;color:var(--aq-gold);margin:0 7px;
+}
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mpageno{color:#D6BC84 !important}
+
+/* ===== ٤) البرواز: طبقة مطلقة جوه الصفحة، مالهاش أي أثر على التخطيط ===== */
+html[data-mushaf-style="aqsa"] .vf-frame{display:none}
+.aqsa-frame{position:absolute;inset:0;pointer-events:none;z-index:0;line-height:0;
+  border-radius:2px;overflow:hidden}
+.aqsa-frame svg{display:block;width:100%;height:100%}
+html[data-mushaf-style="aqsa"] #qtext .mpage.mlines .mline{z-index:1}
+
+/* ===== ٥) كارتونة اسم السورة (شريط السورة جوه النص) ===== */
+html[data-mushaf-style="aqsa"] #qtext .mpage.mlines .mline.band .mband2{
+  background:linear-gradient(180deg,var(--aq-paper-hi) 0%,#F9EEDD 62%,#F2DFC9 100%) !important;
+  border:1px solid var(--aq-green) !important;
+  border-radius:2px;
+  box-shadow:
+    inset 0 0 0 1.3px var(--aq-paper-hi),
+    inset 0 0 0 2.4px var(--aq-gold),
+    0 1px 2px rgba(58,38,12,.10);
+}
+html[data-mushaf-style="aqsa"] #qtext .mpage.mlines .mline.band .mband2 .bnm{
+  background-image:none !important;background-color:transparent !important;
+  box-shadow:none !important;border:0 !important;
+}
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mpage.mlines .mline.band .mband2{
+  background:linear-gradient(180deg,#16241C 0%,#14201A 62%,#101A15 100%) !important;
+  border-color:var(--aq-green-d) !important;
+  box-shadow:
+    inset 0 0 0 1.3px #16241C,
+    inset 0 0 0 2.4px var(--aq-gold-l),
+    0 1px 2px rgba(0,0,0,.5);
+}
+html[data-mushaf-style="aqsa"][data-dark] #qtext .mpage.mlines .mline.band .mband2 .bnm{
+  background-image:none !important;background-color:transparent !important;
+  box-shadow:none !important;border:0 !important;
+}
+
+/* ===== ٦) وردة رقم الآية: وردة الجليف نفسها من خط التطبيق — مفيش أي حاجة متضافة ===== */
+
+/* ===== ٧) كارت اختيار الستايل في الإعدادات (بره صفحة المصحف: تيل بس) ===== */
+#aqsaCard .noterow{border:0;padding:0;margin-top:10px}
+#aqsaRow{grid-template-columns:repeat(2,1fr)}
