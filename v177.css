@@ -76,22 +76,36 @@
   #readerView .readerbar .ttl span{display:block;white-space:nowrap}
 }
 
-/* ===== v190: صفحة المصحف — بلا إطار داخلي، النص بعرض الصفحة، والسطور مضبوطة على العرض ===== */
+/* ===== v191: صفحة المصحف full-bleed — مفيش كارت ولا إطار ولا هوامش جانبية ===== */
+/* ١) هوامش الحاوية: كانت ١٤px من كل جنب على body — الصفحة بقت من حرف الشاشة لحرفها */
+body.vf-bleed{padding-left:0!important;padding-right:0!important}
+/* ٢) الكارت اللي حوالين الصفحة: مفيش بوردر ولا زوايا ولا ظل ولا حشو ولا هامش.
+      خلفيته (لون الورق) بتفضل زي ما هي عشان تملأ الشاشة — مفيش شريط فاتح حوالين الصفحة. */
+#view-quran.reading #readerView > .card,
+#view-quran.reading #readerView .card{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  margin:0!important;padding:0!important;
+}
+#view-quran.reading #qtext{padding:0!important;height:var(--vf-hosth,auto)!important;max-height:var(--vf-hosth,none)!important;min-height:0!important}
+/* ٣) صفحة المصحف نفسها: مفيش إطار داخلي، والحشو الجانبي ٢px */
 #qtext .mpage.mlines.qcf{
   box-shadow:none!important;border:0!important;outline:0!important;
-  padding-left:var(--mpad-x-in,10px);padding-right:var(--mpad-x-in,10px);
+  padding-left:var(--mpad-x-in,2px);padding-right:var(--mpad-x-in,2px);
 }
-/* الكارت اللي حوالين الصفحة: أقل حشو ممكن عشان النص ياخد العرض */
-#view-quran.reading #readerView .card{padding:2px}
-/* السطور تتوزّع على العرض بالعدل — مش متوسطة ولا مركونة على اليمين */
+/* ٤) السطور مضبوطة على العرض — مش متوسطة ولا مركونة على اليمين */
 #qtext .mpage.mlines.qcf .mline{text-align:justify!important;text-align-last:justify!important}
 #qtext .mpage.mlines.qcf .mline.hdr,
 #qtext .mpage.mlines.qcf .mline.band,
 #qtext .mpage.mlines.qcf .mline.end{text-align:center!important;text-align-last:center!important}
 @media (max-width:340px){
-  #qtext .mpage.mlines.qcf{--mpad-x-in:6px}
-  #view-quran.reading #readerView .card{padding:1px}
+  #qtext .mpage.mlines.qcf{--mpad-x-in:2px}
 }
-
-/* v190: الصفحة بقت أطول من الشاشة (عشان تاخد العرض كامل) — لازم تتسكرول بدل ما تتقص */
+/* ٥) الوضع الليلي: مفيش حلقة إطار حوالين الصفحة كمان */
+body.m24-night #qtext .mpage.mlines.qcf{box-shadow:none!important}
+/* ٦) الصفحة أطول من الشاشة (لأن العرض كامل) — بتتسكرول جوه #qtext،
+      ولما يفضل كلام تحت القصّة بتخفّ نعومة بدل حرف مستقيم. */
 #view-quran.reading #qtext{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#view-quran.reading #qtext[data-vf-more="1"]{
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),rgba(0,0,0,.05) 100%);
+  mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),rgba(0,0,0,.05) 100%);
+}

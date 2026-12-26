@@ -138,7 +138,7 @@
       if (W < 180) W = 180;
       var H = Math.round(W * RATIO);
 
-      var padX = Math.max(4, Math.round(W * 0.014));
+      var padX = Math.max(2, Math.round(W * 0.006));   /* v191: حشو جانبي أدنى — النص ياخد عرض الشاشة */
       var padT = Math.max(5, Math.round(H * 0.016));
       var bandH = Math.max(20, Math.round(H * 0.052));
       var padB = Math.max(6, Math.round(H * 0.024));
@@ -262,6 +262,14 @@
       }
       fixPageNo(pg);
       fixSub(pg);
+      /* v191: ارتفاع الحاوية يقف فوق الشريط السفلي — عشان رقم الصفحة والزخرفة
+         مايتغطوش، والصفحة الأطول من الشاشة تتسكرول جوّاها. */
+      try {
+        var hostTop2 = host.getBoundingClientRect().top;
+        var hh = Math.round(limit - hostTop2 - 4);
+        if (hh < 200) hh = 200;
+        host.style.setProperty('--vf-hosth', hh + 'px');   /* b10.css بيفرض height:auto!important فبنمرّر المقاس كمتغير */
+      } catch (e) { }
     } finally {
       pg.removeAttribute('data-vf');
     }
@@ -314,8 +322,20 @@
 
   /* شبكة أمان: الصفحة ممكن تترسم في لحظة تكون فيها الحاوية لسه مش مقاسة،
      فبنعيد الضبط لحد ما تاخد مقاساتها (من غير ما نلمس أي حاجة في app.js). */
+  /* v191: full-bleed — الشاشة كلها للصفحة وقت القراءة، والقصّة تحت بتخفّ نعومة */
+  function bleed() {
+    var o = pageParts();
+    var on = !!(o && o.pg.getClientRects().length);
+    document.body.classList.toggle('vf-bleed', on);
+    var host = $('qtext');
+    if (!host) return;
+    if (host.scrollTop + host.clientHeight < host.scrollHeight - 2) host.setAttribute('data-vf-more', '1');
+    else host.removeAttribute('data-vf-more');
+  }
+
   function ensure() {
     var o = pageParts();
+    bleed();
     if (!o) return;
     if (!o.pg.style.getPropertyValue('--vf-pt')) { fit(); return; }
     /* لو الشرائط السفلية ظهرت بعد ما الصفحة اترسمت، الصفحة بتبقى أطول من المساحة
@@ -337,9 +357,12 @@
   }
 
   function boot() {
+    var h0 = $('qtext');
+    if (h0) h0.addEventListener('scroll', function () { bleed(); }, { passive: true });
     wrap('sizePage');
     wrap('fitPage');
     fit();
+    bleed();
     watchSub();
     ensure();
     setInterval(ensure, 400);
