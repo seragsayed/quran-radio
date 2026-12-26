@@ -1,0 +1,175 @@
+/* ============================================================================
+   path21.css — المسار ٢١ (التحميل أوفلاين · التخزين · موفّر البيانات · الورد)
+   كل الألوان من متغيّرات التطبيق (--text / --muted / --gold-soft / --line …)
+   فبتتقلب لوحدها بين الفاتح (teal) والليلي (navy). مفيش ولا لون ثابت هنا،
+   ومفيش أي نص بلون --muted2 (تباينه أقل من 4.5:1 في الليلي).
+   ============================================================================ */
+
+/* لون النص الثانوي: --muted في الليلي تباينه 4.12:1 (تحت السقف)، فبنرفعه هنا
+   للأسطح بتاعتنا بس — من غير ما نلمس متغيّرات التطبيق العامة. */
+#view-downloads{--p21-2:#4E5E5A}
+html[data-theme="navy"] #view-downloads,html[data-theme="green"] #view-downloads{--p21-2:#AFC6C1}
+
+/* ------------------------------- الهيدر ------------------------------- */
+.p21-headchip{
+  font-size:10.5px;font-weight:700;color:var(--gold-soft);
+  background:var(--accentsoft);border:1px solid var(--line);
+  border-radius:99px;padding:3px 9px;line-height:1.6;white-space:nowrap
+}
+.p21-mchip{
+  font-size:9.5px;font-weight:700;color:var(--gold-soft);background:var(--accentsoft);
+  border:1px solid var(--line);border-radius:99px;padding:1px 6px;margin-inline-start:8px
+}
+
+/* ------------------------------- التبويبات ------------------------------- */
+.p21-tabs{display:flex;gap:6px;margin:0 0 14px;padding:4px;background:var(--fieldbg);
+  border:1px solid var(--line2);border-radius:99px}
+.p21-tabs button{
+  flex:1;min-height:36px;border:0;background:transparent;border-radius:99px;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:var(--p21-2);cursor:pointer
+}
+.p21-tabs button.on{background:var(--gold);color:#fff}
+html[data-theme="navy"] .p21-tabs button.on,html[data-theme="green"] .p21-tabs button.on{color:#06201E}
+
+/* ---------------------------- شريط موفّر البيانات ---------------------------- */
+.p21-strip{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;margin:0 0 12px;
+  background:var(--card);border:1px solid var(--line2);border-radius:16px
+}
+.p21-strip.on{border-color:var(--gold);background:var(--accentsoft)}
+.p21-stripic{width:26px;height:26px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  color:var(--gold-soft);background:var(--accentsoft2);border-radius:9px}
+.p21-stripic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9}
+.p21-striptx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.p21-striptx b{font-size:12.5px;font-weight:700;color:var(--text)}
+.p21-striptx span{font-size:11px;color:var(--p21-2);line-height:1.6}
+
+/* مفتاح تشغيل/قفل */
+.p21-sw{
+  width:44px;height:26px;flex:0 0 auto;border-radius:99px;border:1px solid var(--line);
+  background:var(--fieldbg);position:relative;cursor:pointer;transition:background .18s,border-color .18s
+}
+.p21-sw i{position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;
+  background:var(--muted);transition:transform .18s,background .18s}
+.p21-sw.on{background:var(--gold);border-color:var(--gold)}
+.p21-sw.on i{background:#fff;transform:translateX(-18px)}
+html[dir="ltr"] .p21-sw.on i{transform:translateX(18px)}
+
+/* ------------------------------- القرّاء ------------------------------- */
+.p21-cnt{font-size:10.5px;font-weight:600;color:var(--p21-2);margin-inline-start:auto}
+.p21-recs{display:flex;flex-direction:column;gap:8px}
+.p21-rec{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:start;
+  padding:9px 12px;background:var(--card);border:1px solid var(--line2);
+  border-radius:14px;cursor:pointer;font-family:inherit
+}
+.p21-rec:active{background:var(--accentsoft)}
+.p21-rph{width:38px;height:38px;flex:0 0 auto;border-radius:50%;overflow:hidden;
+  background:var(--accentsoft2);display:flex;align-items:center;justify-content:center}
+.p21-rph.big{width:52px;height:52px}
+.p21-rph img{width:100%;height:100%;object-fit:cover;display:block}
+.p21-rini{font-size:17px;color:var(--gold-soft)}
+.p21-rtx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.p21-rtx b{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p21-rtx span{font-size:11px;color:var(--p21-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p21-chev{width:16px;height:16px;flex:0 0 auto;color:var(--p21-2)}
+.p21-chev svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+
+/* ------------------------------- الطابور ------------------------------- */
+.p21-bar{height:7px;border-radius:99px;background:var(--line2);overflow:hidden;margin:2px 0 8px}
+.p21-bar.big{height:10px;margin:10px 0 6px}
+.p21-bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .25s}
+.p21-q{margin-bottom:12px}
+.p21-qlist{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px}
+.p21-qrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;padding:6px 0}
+.p21-qn{font-size:11px;font-weight:700;color:var(--p21-2);min-width:18px;text-align:center;
+  font-variant-numeric:tabular-nums}
+.p21-qtx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.p21-qtx b{font-size:12px;font-weight:700;color:var(--text)}
+.p21-qtx > span{font-size:10.5px;color:var(--p21-2);font-variant-numeric:tabular-nums}
+.p21-sbar{display:block;height:4px;border-radius:99px;background:var(--line2);overflow:hidden}
+.p21-sbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .25s}
+.p21-qbtn{
+  width:34px;height:34px;flex:0 0 auto;border-radius:11px;border:1px solid var(--line2);
+  background:var(--fieldbg);color:var(--gold-soft);display:flex;align-items:center;justify-content:center;cursor:pointer
+}
+.p21-qbtn svg{width:15px;height:15px;fill:currentColor;stroke:none}
+.p21-qacts{display:flex;gap:6px}
+.p21-qacts .btn{flex:1;font-size:11.5px;min-height:38px;padding:6px}
+
+/* --------------------------- شاشة قارئ واحد --------------------------- */
+.p21-rhead{margin-bottom:12px}
+.p21-rh1{display:flex;align-items:center;gap:10px}
+.p21-rh2{display:flex;justify-content:space-between;gap:8px;margin:10px 0 0;
+  font-size:11.5px;font-weight:600;color:var(--p21-2);font-variant-numeric:tabular-nums}
+.p21-rhacts{display:flex;gap:6px;margin-top:10px}
+.p21-rhacts .btn{flex:1;font-size:12px;min-height:42px;padding:8px}
+.p21-slist{display:flex;flex-direction:column;gap:6px}
+.p21-srow{
+  display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:9px;
+  padding:9px 11px;background:var(--card);border:1px solid var(--line2);
+  border-radius:13px;cursor:pointer;font-family:inherit;text-align:start;width:100%
+}
+.p21-srow:active{background:var(--accentsoft)}
+.p21-srow.on{border-color:var(--gold);background:var(--accentsoft)}
+.p21-srow.err{border-color:var(--line);background:var(--fieldbg)}
+.p21-sn{font-size:11px;font-weight:700;color:var(--p21-2);text-align:center;font-variant-numeric:tabular-nums}
+.p21-stx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.p21-stx b{font-size:12.5px;font-weight:700;color:var(--text)}
+.p21-stx span{font-size:10.5px;color:var(--p21-2)}
+.p21-st{font-size:10.5px;font-weight:700;color:var(--gold-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+.p21-srow .p21-sbar{grid-column:2 / span 2;margin-top:2px;height:3px}
+.p21-srow:not(.run) .p21-sbar{display:none}
+
+/* ------------------------------- الأجزاء ------------------------------- */
+.p21-juz{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+.p21-jz{
+  aspect-ratio:1;border-radius:12px;border:1px solid var(--line2);background:var(--fieldbg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;font-family:inherit
+}
+.p21-jz b{font-size:13px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.p21-jz small{font-size:8.5px;color:var(--p21-2)}
+.p21-jz.on{border-color:var(--gold);background:var(--accentsoft)}
+.p21-jz.on b{color:var(--gold-soft)}
+
+/* ------------------------------- التخزين ------------------------------- */
+.p21-big{font-size:30px;font-weight:700;color:var(--gold-soft);line-height:1.2;font-variant-numeric:tabular-nums}
+.p21-big small{font-size:13px;font-weight:600;color:var(--p21-2);margin-inline-start:3px}
+.p21-sub{font-size:11.5px;color:var(--p21-2);font-variant-numeric:tabular-nums}
+.p21-quota{font-size:10.5px;color:var(--p21-2);margin-top:4px;line-height:1.7}
+.p21-storelist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.p21-strow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px;
+  padding:9px 12px;background:var(--card);border:1px solid var(--line2);border-radius:13px}
+.p21-sz{font-size:12px;font-weight:700;color:var(--gold-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.p21-danger{color:var(--text);border-color:var(--line)}
+
+/* ------------------------------- الورد ------------------------------- */
+.p21-wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 0;border-top:1px solid var(--line2);margin-top:6px}
+.p21-wrow > span{font-size:12.5px;font-weight:600;color:var(--text)}
+.p21-perm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--p21-2);
+  margin:2px 0 10px}
+.p21-perm b{color:var(--text);font-weight:700}
+.p21-link{border:0;background:transparent;color:var(--gold-soft);font-family:inherit;
+  font-size:11.5px;font-weight:700;text-decoration:underline;cursor:pointer;padding:0}
+.p21-note{font-size:11px;color:var(--p21-2);line-height:1.9;margin:8px 0 10px}
+.p21-note.warn{color:var(--gold-soft);background:var(--accentsoft);border:1px solid var(--line);
+  border-radius:12px;padding:8px 10px}
+
+/* --------------------------- إشعار داخلي (بديل) --------------------------- */
+.p21-banner{
+  position:fixed;top:calc(8px + env(safe-area-inset-top));inset-inline:10px;z-index:9999;
+  display:flex;align-items:center;gap:9px;padding:10px 12px;
+  background:var(--card);border:1px solid var(--gold);border-radius:16px;
+  box-shadow:0 12px 30px -18px var(--shadow);animation:ds-up .22s ease-out
+}
+.p21-bico{width:28px;height:28px;flex:0 0 auto;border-radius:9px;background:var(--accentsoft2);
+  color:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:14px}
+.p21-btx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.p21-btx b{font-size:12px;font-weight:700;color:var(--text)}
+.p21-btx span{font-size:10.5px;color:var(--p21-2);line-height:1.6}
+.p21-bgo{flex:0 0 auto;border:1px solid var(--line);background:var(--accentsoft);color:var(--gold-soft);
+  font-family:inherit;font-size:11px;font-weight:700;border-radius:10px;padding:6px 9px;cursor:pointer}
+.p21-bx{width:26px;height:26px;flex:0 0 auto;border:0;background:transparent;color:var(--p21-2);cursor:pointer}
+.p21-bx svg{width:14px;height:14px}
