@@ -867,19 +867,96 @@ function wirdRender(){
   if(!w.target) w.target = 20;
   var today = todayKey(), n = w.days[today] || 0;
   $("wirdCount").textContent = String(n);
-  $("wirdTarget").textContent = String(w.target);
+  /* v209: الفوتر بقى «الأسبوع X صفحة» و«Y أيام من ٧» بدل الهدف/إجمالي الأيام */
   var pct = Math.min(100, Math.round(n / w.target * 100));
   $("ring").style.setProperty("--p", pct);
   $("ringLabel").textContent = pct+"%";
   var keys = Object.keys(w.days).filter(function(k){ return w.days[k] > 0; });
-  $("wirdTotal").innerHTML = "إجمالي الأيام: <b>"+keys.length+"</b>";
+  /* v213: السلسلة = أي يوم فيه صفحة واحدة على الأقل (الهدف حاجة والسلسلة حاجة).
+     لو النهارده لسه صفر، العدّ يبدأ من امبارح لحد ما يقرأ. */
   var streak = 0, d = new Date();
+  if(!((w.days[todayKey(d)]||0) > 0)) d.setDate(d.getDate()-1);
   while(true){
     var k = todayKey(d);
-    if((w.days[k]||0) >= w.target){ streak++; d.setDate(d.getDate()-1); }
+    if((w.days[k]||0) > 0){ streak++; d.setDate(d.getDate()-1); }
     else break;
   }
-  $("wirdStreak").textContent = streak>0 ? ("متواصل "+streak+" يوم") : "ابدأ وردك";
+  $("wirdStreak").textContent = streak>0 ? ("متواصل "+arDays(streak)) : "ابدأ وردك";
+  wirdWeekRender(streak, keys.length);
+}
+
+/* v209: بلوك الستريك — ٧ أيام، الأقدم يمين والنهارده أقصى الشمال */
+/* v213: جمع عربي سليم لكلمة «يوم» */
+function arDays(n){
+  n = Number(n) || 0;
+  if(n === 1) return "يوم واحد";
+  if(n === 2) return "يومان";
+  if(n >= 3 && n <= 10) return toAr(n) + " أيام";
+  return toAr(n) + " يومًا";
+}
+function arDaysB(n){
+  n = Number(n) || 0;
+  if(n === 1) return "<b>يوم واحد</b>";
+  if(n === 2) return "<b>يومان</b>";
+  if(n >= 3 && n <= 10) return "<b>" + toAr(n) + "</b> أيام";
+  return "<b>" + toAr(n) + "</b> يومًا";
+}
+function wirdWeekRender(streak, everDays){
+  var first = !wirdWeekRender.done;
+  wirdWeekRender.done = 1;
+  var host = $("wirdWeek");
+  if(!host) return;
+  var w = S.wird || {}, days = w.days || {}, target = Number(w.target) || 20;
+  var arr = [], now = new Date();
+  for(var i = 6; i >= 0; i--){
+    var dd = new Date(now.getTime()); dd.setDate(dd.getDate() - i);
+    var kk = todayKey(dd);
+    arr.push({ k: kk, n: Number(days[kk] || 0), today: i === 0, dom: dd.getDate() });
+  }
+  var weekTotal = arr.reduce(function(a, b){ return a + b.n; }, 0);
+  var active = arr.filter(function(a){ return a.n > 0; }).length;
+  /* أطول سلسلة على كل الأيام المسجلة */
+  var allKeys = Object.keys(days).filter(function(k){ return Number(days[k]) > 0; }).sort();
+  var longest = 0, run = 0, prev = null;
+  allKeys.forEach(function(k){
+    var t = new Date(k + "T00:00:00").getTime();
+    if(prev !== null && Math.round((t - prev) / 86400000) === 1) run++;
+    else run = 1;
+    if(run > longest) longest = run;
+    prev = t;
+  });
+  var html = "";
+  arr.forEach(function(a){
+    var cls = "wwkc" + (a.n > 0 ? "" : " is-off") + (a.today ? " is-today" : "");
+    var h = "";
+    if(a.n > 0){
+      var pct = Math.round(a.n / target * 100);
+      if(pct < 30) pct = 30;
+      if(pct > 100) pct = 100;
+      h = '<div class="wwkb" style="height:' + pct + '%"></div>';
+    }
+    html += '<div class="' + cls + '"><div class="wwkt">' + h + '</div><div class="wwkl">' + toAr(a.dom) + '</div></div>';
+  });
+  host.innerHTML = html;
+  if(first){
+    [].forEach.call(host.querySelectorAll(".wwkb"), function(b){ b.style.transition = "none"; });
+    setTimeout(function(){ [].forEach.call(host.querySelectorAll(".wwkb"), function(b){ b.style.transition = ""; }); }, 60);
+  }
+  var box = $("wirdStreakBox");
+  if(box){
+    box.classList.toggle("is-new", !everDays);
+    box.classList.toggle("is-broken", !!everDays && streak === 0);
+  }
+  if($("wirdStreakNum")) $("wirdStreakNum").textContent = toAr(streak);
+  if($("wirdBest")) $("wirdBest").innerHTML = "أطول سلسلة " + arDaysB(longest);
+  if($("wirdNote")) $("wirdNote").hidden = !(everDays && streak === 0);
+  if($("wirdWeekTotal")) $("wirdWeekTotal").textContent = toAr(weekTotal);
+  if($("wirdWeekDays")) $("wirdWeekDays").textContent = toAr(active);
+  var btns = document.querySelectorAll(".wirdbtns .wbtn");
+  [].forEach.call(btns, function(b){
+    b.style.opacity = everDays ? "" : "0.45";
+    b.style.pointerEvents = everDays ? "" : "none";
+  });
 }
 function wirdAdd(delta){
   var w = S.wird; if(!w.days) w.days = {};
@@ -887,6 +964,8 @@ function wirdAdd(delta){
   if(n < 0) n = 0;
   var was = (w.days[today]||0) >= w.target;
   w.days[today] = n; save(); wirdRender();
+  var sn = $("wirdStreakNum");
+  if(sn && delta > 0){ sn.classList.add("pulse"); setTimeout(function(){ sn.classList.remove("pulse"); }, 160); }
   if(!was && n >= w.target) toast("تم ورد اليوم، تقبّل الله");
 }
 $("wirdPlus").addEventListener("click", function(){ wirdAdd(1); });
@@ -1645,7 +1724,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "138";
+var APPVER = "139";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -2264,9 +2343,9 @@ function storyAudio(){
     msBind(stEl);
     stEl.addEventListener("playing", function(){ plNote("story"); });
     stEl.addEventListener("pause", function(){ plPaused("story"); });
-    stEl.addEventListener("play", function(){ stPaint(true); msSet("story"); msState("playing"); msPosition(); });
+    stEl.addEventListener("play", function(){ stPaint(true); msSet("story"); msState("playing"); msPosition(); stRafStart(); });
     stEl.addEventListener("loadedmetadata", function(){ msPosition(); });
-    stEl.addEventListener("pause", function(){ stPaint(false); if(!stEl.ended) msState("paused"); });
+    stEl.addEventListener("pause", function(){ stPaint(false); if(!stEl.ended) msState("paused"); stRafStop(); });
     stEl.addEventListener("timeupdate", function(){
       msPosition();
       var d = stEl.duration, c = stEl.currentTime;
@@ -2276,6 +2355,7 @@ function storyAudio(){
       if($("storyDur") && isFinite(d) && d > 0) $("storyDur").textContent = stClock(d);
     });
     stEl.addEventListener("ended", function(){
+      stRafStop();
       stPaint(false);
       if($("storyState")) $("storyState").textContent = "خلصت القصة · أعِد السماع";
     });
@@ -2403,9 +2483,16 @@ function openStory(id, play){
     /* توقيتات الكابشن موجودة لقصتين بس (adam, idris). الفهرس ده بيمنع 404
        لكل قصة تانية؛ ولو الفهرس نفسه مش موجود بنرجع للطلب المباشر زي الأول. */
     stTimesIndex(function(idx){
-      if(idx && !idx[s.id] && !idx.fallback) return;
+      /* v208: الفهرس كان بيمنع طلب التوقيت لأي قصة مش فيه، فقصص جديدة بتوقيت
+         مقاس (زي yunus-1) ما كانتش بتتقرأ. بنجرّب مرة واحدة لكل قصة، والفشل بيتخزن. */
+      if(ST_TIMES_TRIED[s.id]) return;
+      ST_TIMES_TRIED[s.id] = 1;
       fetch("audio/stories/" + s.id + ".times.json").then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(j){ if(j && j.times){ ST_TIMES[s.id] = j.times; stSync(storyAudio().currentTime || 0); } })
+        .then(function(j){
+          if(j && j.times){ ST_TIMES[s.id] = j.times; }
+          if(j && j.words && j.words.length){ ST_WORDS[s.id] = j.words; stWordWrap(s.id); }
+          stSync(storyAudio().currentTime || 0);
+        })
         .catch(function(){});
     });
   }
@@ -2413,7 +2500,7 @@ function openStory(id, play){
   stLoadAudio(!!play);
   stSync(storyAudio().currentTime || 0);
 }
-var ST_TIMES = {}, ST_TIMES_IDX = null;
+var ST_TIMES = {}, ST_TIMES_IDX = null, ST_WORDS = {}, ST_WRAF = 0, ST_TIMES_TRIED = {};
 function stTimesIndex(cb){
   if(ST_TIMES_IDX) return cb(ST_TIMES_IDX);
   fetch("audio/stories/times-index.json")
@@ -2440,11 +2527,94 @@ function stToggleText(){
   var b = h.querySelector(".stb.on") || h;
   if(b && b.scrollIntoView) b.scrollIntoView({behavior:"smooth", block:"center"});
 }
+/* ---- v208: تظليل كلمة بكلمة من words[] (توقيت مقاس من الصوت) ---- */
+function stNorm(x){
+  return String(x || "")
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, "")
+    .replace(/[^\u0621-\u064A\u0660-\u0669\s]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+function stEsc(x){ return String(x).replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); }
+
+/* بيلفّ كلمات كل كتلة في <span class="stw" data-w="فهرس الكلمة">.
+   لو عدد الكلمات مش مطابق لنص الكتلة، الكتلة بتفضل زي ما هي (سكرول آمن). */
+function stWordWrap(id){
+  var h = $("storyText");
+  if(!h) return;
+  var ws = ST_WORDS[id];
+  if(!ws || !ws.length) return;
+  var byBlock = {};
+  ws.forEach(function(w, i){ (byBlock[w.b] = byBlock[w.b] || []).push(i); });
+  var rows = h.querySelectorAll(".stb[data-i]");
+  [].forEach.call(rows, function(r){
+    if(r.querySelector(".stw")) return;
+    var bi = Number(r.getAttribute("data-i"));
+    var idxs = byBlock[bi];
+    if(!idxs || !idxs.length) return;
+    var joined = idxs.map(function(i){ return ws[i].w; }).join(" ");
+    var a = stNorm(joined), b = stNorm(r.textContent);
+    if(!a || !b) return;
+    /* لازم نص الكتلة ونص الكلمات يبدأوا بنفس الحاجة، وإلا منلمسش */
+    var n = Math.min(24, a.length, b.length);
+    if(a.slice(0, n) !== b.slice(0, n)) return;
+    var toks = String(r.textContent).split(/(\s+)/);
+    var out = "", k = 0;
+    toks.forEach(function(tk){
+      if(!tk) return;
+      if(/^\s+$/.test(tk)){ out += tk; return; }
+      var wi = idxs[k]; k++;
+      if(wi === undefined){ out += stEsc(tk); return; }
+      out += '<span class="stw" data-w="' + wi + '">' + stEsc(tk) + "</span>";
+    });
+    r.innerHTML = out;
+  });
+}
+
+/* الكلمة الحالية بس هي المتظللة؛ اللي قبلها باهت. بحث ثنائي على وقت البداية. */
+function stWordSync(t, h, id){
+  var ws = ST_WORDS[id];
+  if(!ws || !ws.length) return false;
+  var spans = h.querySelectorAll(".stw");
+  if(!spans.length) return false;
+  var lo = 0, hi = ws.length - 1, cur = -1;
+  while(lo <= hi){
+    var mid = (lo + hi) >> 1;
+    if(ws[mid].t <= t + 0.02){ cur = mid; lo = mid + 1; } else { hi = mid - 1; }
+  }
+  var prev = h.__stWord === undefined ? -1 : h.__stWord;
+  h.__stWord = cur;
+  if(prev === cur && h.__stWordInit) return true;
+  h.__stWordInit = 1;
+  [].forEach.call(spans, function(sp){
+    var i = Number(sp.getAttribute("data-w"));
+    if(i === cur){ sp.classList.add("on"); sp.classList.remove("seen"); }
+    else if(i < cur){ sp.classList.add("seen"); sp.classList.remove("on"); }
+    else { sp.classList.remove("on"); sp.classList.remove("seen"); }
+  });
+  return true;
+}
+
+/* rAF بدل interval: بيتوقف لوحده أول ما الصوت يقف */
+function stRafStart(){
+  if(ST_WRAF) return;
+  var step = function(){
+    var a = storyAudio();
+    if(!a || a.paused || a.ended){ ST_WRAF = 0; return; }
+    stSync(a.currentTime || 0);
+    ST_WRAF = requestAnimationFrame(step);
+  };
+  ST_WRAF = requestAnimationFrame(step);
+}
+function stRafStop(){ if(ST_WRAF){ cancelAnimationFrame(ST_WRAF); ST_WRAF = 0; } }
+
 function stSync(t){
   var h = $("storyText");
   if(!h || h.classList.contains("closed")) return;
   var id = h.getAttribute("data-story");
   var times = id ? ST_TIMES[id] : null;
+  /* v208: لو فيه كلمات مقاسة، التظليل كلمة بكلمة. غير كده السلوك القديم (كتلة). */
+  var wordMode = !!(id && ST_WORDS[id] && ST_WORDS[id].length && h.querySelector(".stw"));
+  if(wordMode){ stWordSync(t, h, id); }
   var rows = h.querySelectorAll(".stb");
   if(!rows.length) return;
   var dur = storyAudio().duration;
@@ -2457,9 +2627,15 @@ function stSync(t){
     else { r.classList.remove("seen"); }
     r.classList.remove("on");
   }
-  if(cur) cur.classList.add("on");
-  if(cur && !window.__stUserScroll){
-    var rr = cur.getBoundingClientRect();
+  /* v208: في وضع الكلمات، الكتلة بتظهر بس من غير تظليل كامل — التظليل على الكلمة */
+  if(cur && !wordMode) cur.classList.add("on");
+  var anchor = cur;
+  if(wordMode){
+    var w = h.querySelector(".stw.on");
+    if(w) anchor = w;
+  }
+  if(anchor && !window.__stUserScroll){
+    var rr = anchor.getBoundingClientRect();
     var top = 150, bottom = window.innerHeight - 120;
     if(rr.bottom > bottom || rr.top < top){
       var y = window.scrollY + rr.top - (window.innerHeight * 0.45);

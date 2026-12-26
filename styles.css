@@ -622,3 +622,69 @@ input,select,textarea,button{touch-action:manipulation}
 
 /* ===== شريط التقديم في المشغل: التوقيتات كانت مأخوذة من قاعدة الـhero المطلق فطلعت بره الصف ===== */
 .scrubrow .tlabel{position:static;inset:auto;bottom:auto;display:block;flex:0 0 auto;width:auto;min-width:52px;font-size:12px;overflow:visible}
+
+/* ===== v208: تظليل كلمة بكلمة في صفحة القصة ===== */
+.stp .stw{border-radius:5px;padding:0 1px;transition:background-color .12s linear,color .12s linear}
+.stp .stw.seen{color:var(--muted2)}
+.stp .stw.on{background:rgba(226,196,132,.34);color:var(--text);border-radius:7px;padding:1px 3px;margin:0 -1px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone}
+html[data-theme="navy"] .stp .stw.on{background:rgba(46,154,144,.32)}
+
+/* ===== v209: بلوك الستريك جوه كارت «ورد اليوم» ===== */
+.wstrk{margin-top:14px;padding:12px 14px 11px;border-radius:14px;
+  border:1px solid rgba(20,112,106,.22);
+  background:linear-gradient(180deg,rgba(20,112,106,.075),rgba(20,112,106,.015))}
+.wstrk-top{display:flex;align-items:center;gap:9px;min-height:44px}
+.wflame{width:20px;height:20px;flex:0 0 auto;fill:none;stroke:#a98d4e;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.wstrk-num{font-size:46px;font-weight:800;line-height:.95;letter-spacing:-.5px;color:#0B3D3A;
+  font-variant-numeric:tabular-nums;transition:transform .16s ease-out}
+.wstrk-num.pulse{transform:scale(1.06)}
+.wstrk-lbl{display:flex;flex-direction:column;gap:2px;margin-inline-start:2px;flex:0 0 auto}
+.wstrk-lbl b{font-size:12.5px;font-weight:700;line-height:1.2;color:#123F42}
+.wstrk-lbl span{font-size:10px;font-weight:400;line-height:1.2;color:#8C9A96}
+.wstrk-best{margin-inline-start:auto;font-size:10px;color:#8C9A96;white-space:nowrap;flex:0 0 auto}
+.wstrk-best b{font-size:11px;font-weight:800;color:#5E6E6A}
+.wstrk-cols{display:flex;align-items:flex-end;gap:7px;margin-top:11px}
+.wwkc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.wwkt{width:100%;height:38px;border-radius:6px;background:rgba(11,61,58,.055);overflow:hidden;display:flex;align-items:flex-end}
+.wwkb{width:100%;border-radius:5px;min-height:10px;
+  background:linear-gradient(180deg,#2E9A90,#14706A);transition:height .22s ease-out}
+.wwkl{font-size:10px;font-weight:400;line-height:1;color:#5E6E6A;font-variant-numeric:tabular-nums}
+.wwkc.is-today .wwkt{background:rgba(194,173,120,.18)}
+.wwkc.is-today .wwkb{background:linear-gradient(180deg,#f0c26a,#a98d4e)}
+.wwkc.is-today .wwkl{font-weight:700;color:#123F42}
+.wwkc.is-off .wwkb{display:none}
+.wwkc.is-off .wwkt{background-color:rgba(11,61,58,.035);
+  background-image:repeating-linear-gradient(135deg,rgba(11,61,58,.11) 0 1.5px,transparent 1.5px 5.5px)}
+.wwkc.is-off.is-today .wwkt{background-color:rgba(194,173,120,.12);background-image:none;
+  border:1.5px dashed rgba(194,173,120,.8);box-sizing:border-box}
+.wstrk-note{margin-top:9px;font-size:11px;line-height:1.45;color:#5E6E6A}
+.wstrk.is-new .wstrk-num{color:#7C8F8B}
+.wstrk.is-new .wflame{stroke:#8C9A96}
+.wstrk.is-broken .wstrk-num{color:#7C8F8B}
+.wstrk.is-broken .wflame{stroke:#8C9A96}
+@media (max-width:340px){
+  .wstrk{padding:11px 14px 10px}
+  .wstrk-num{font-size:36px}
+  .wstrk-cols{gap:5px}
+  .wwkt{height:34px}
+  .wwkl{font-size:9.5px}
+  .wstrk-best{font-size:10.5px}
+  .wstrk-best b{font-size:11.5px}
+  .wstrk-note{font-size:10.5px}
+}
+html[data-dark] .wstrk{background:linear-gradient(180deg,rgba(46,154,144,.14),rgba(46,154,144,.04));border-color:rgba(46,154,144,.28)}
+html[data-dark] .wstrk-num{color:#F2F0E6}
+html[data-dark] .wstrk.is-new .wstrk-num,html[data-dark] .wstrk.is-broken .wstrk-num{color:#A8C4BE}
+html[data-dark] .wstrk-lbl b{color:#F2F0E6}
+html[data-dark] .wstrk-lbl span,html[data-dark] .wstrk-best{color:#9BB4AF}
+html[data-dark] .wstrk-best b{color:#9BB4AF}
+html[data-dark] .wflame{stroke:#E8CD94}
+html[data-dark] .wstrk.is-new .wflame,html[data-dark] .wstrk.is-broken .wflame{stroke:#9BB4AF}
+html[data-dark] .wwkt{background:rgba(255,255,255,.07)}
+html[data-dark] .wwkb{background:linear-gradient(180deg,#2E9A90,#14706A)}
+html[data-dark] .wwkl{color:#9BB4AF}
+html[data-dark] .wwkc.is-today .wwkl{color:#F2F0E6}
+html[data-dark] .wwkc.is-off .wwkt{background-color:rgba(255,255,255,.07);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.10) 0 1.5px,transparent 1.5px 5.5px)}
+html[data-dark] .wwkc.is-off.is-today .wwkt{background-color:rgba(194,173,120,.12);border:1.5px dashed rgba(194,173,120,.8)}
+html[data-dark] .wstrk-note{color:#9BB4AF}

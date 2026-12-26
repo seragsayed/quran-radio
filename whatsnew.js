@@ -20,7 +20,7 @@
   "use strict";
 
   /* ======================== ١) بيانات النسخة ======================== */
-  var VERSION = "178";              /* رقم النسخة الحالية (زي sw.js CACHE) */
+  var VERSION = "179";              /* رقم النسخة الحالية (زي sw.js CACHE) */
   var RELEASED = "2026-12-26";      /* تاريخ النشر */
 
   /* مصدر واحد للحقيقة لرقم النسخة: أي حاجة في التطبيق تقرأ ده.
@@ -43,7 +43,7 @@
   /* آخر التحديثات — الأحدث الأول. تاريخ واحد لكل يوم، وسطر لكل تغيير. */
   var LOG = [
     {
-      d: "2026-12-26", items: [
+      d: "2026-12-26", v: "178", items: [
         "المصحف: تلوين التجويد ودليل ألوانه، وتفسير مسموع بصوت الجهاز، وترجمة إنجليزية، ووقفات، ووضع قراءة ليلي.",
         "أدوات العبادة: الصيام والقيام والدعاء والزكاة والمواريث، وأذكار الحج والعمرة.",
         "القبلة بكاميرا الهاتف، وعدّاد مباشر للصلاة الجاية.",
@@ -119,55 +119,87 @@
   /* ======================== ٣) شاشة «إيه الجديد» ======================== */
   var back = null;
 
+  /* v213: أرقام عربي-هندية للشاشة دي (تاريخ وعدد التحديثات) */
+  function toArD(x) {
+    return String(x).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".charAt(+d); });
+  }
+  function dateArA(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    if (!m) return String(iso || "");
+    var mo = MONTHS[parseInt(m[2], 10) - 1] || "";
+    return toArD(parseInt(m[3], 10)) + " " + mo + " " + toArD(m[1]);
+  }
+
   function buildOverlay() {
     if (back) return back;
-    back = el("div", "wn-back");
+    back = el("div", "wn2-back");
     back.id = "wnBack";
     back.setAttribute("role", "dialog");
     back.setAttribute("aria-modal", "true");
-    back.setAttribute("aria-labelledby", "wnTitle");
+    back.setAttribute("aria-labelledby", "wn2Title");
 
-    var card = el("div", "wn-card");
+    var scr = el("div", "wn2-screen");
 
-    var badge = el("div", "wn-badge");
-    badge.appendChild(el("i"));
-    badge.appendChild(document.createTextNode("جديد"));
-    card.appendChild(badge);
+    /* ---- الهيدر: صف الهوية + شارة النسخة، ثم العنوان وزرار الإغلاق ---- */
+    var head = el("div", "wn2-head");
+    var idRow = el("div", "wn2-id");
+    var idt = el("span", "wn2-idt");
+    idt.appendChild(el("i", "wn2-dia"));
+    idt.appendChild(document.createTextNode("إذاعة القرآن الكريم"));
+    idRow.appendChild(idt);
+    idRow.appendChild(el("span", "wn2-vb", "النسخة " + toArD(VERSION)));
+    head.appendChild(idRow);
 
-    var x = el("button", "wn-x", "✕");
+    var trow = el("div", "wn2-trow");
+    var tb = el("div", "wn2-tb");
+    var t = el("div", "wn2-title", "إيه الجديد");
+    t.id = "wn2Title";
+    tb.appendChild(t);
+    tb.appendChild(el("div", "wn2-sub", "آخر " + toArD(Math.min(3, LOG.length)) + " تحديثات، الأحدث الأول"));
+    trow.appendChild(tb);
+    var x = el("button", "wn2-x", "✕");
     x.type = "button";
     x.setAttribute("aria-label", "إغلاق");
     x.addEventListener("click", closeOverlay);
-    card.appendChild(x);
+    trow.appendChild(x);
+    head.appendChild(trow);
+    scr.appendChild(head);
 
-    var h = el("div", "wn-title", "إيه الجديد");
-    h.id = "wnTitle";
-    card.appendChild(h);
+    /* ---- اللستة: آخر ٣ إصدارات ككروت، الأحدث الأول ---- */
+    var list = el("div", "wn2-list");
+    LOG.slice(0, 3).forEach(function (g, i) {
+      var card = el("div", "wn2-card" + (i === 0 ? " fresh" : ""));
+      var meta = el("div", "wn2-meta");
+      var vv = g.v || (i === 0 ? VERSION : null);
+      if (vv) meta.appendChild(el("span", "wn2-mver", "v" + vv));
+      meta.appendChild(el("span", "wn2-mdate", dateArA(g.d)));
+      if (i === 0) {
+        var nb = el("span", "wn2-new");
+        nb.appendChild(el("i"));
+        nb.appendChild(document.createTextNode("جديد"));
+        meta.appendChild(nb);
+      }
+      card.appendChild(meta);
+      var ul = el("ul");
+      (g.items || []).slice(0, 5).forEach(function (s) { ul.appendChild(el("li", null, s)); });
+      card.appendChild(ul);
+      list.appendChild(card);
+    });
+    scr.appendChild(list);
 
-    var meta = el("div", "wn-meta");
-    meta.appendChild(el("span", "wn-ver", "v" + VERSION));
-    meta.appendChild(el("span", null, dateAr(RELEASED)));
-    card.appendChild(meta);
-
-    var ul = el("ul", "wn-list");
-    NEW.items.forEach(function (t) { ul.appendChild(el("li", null, t)); });
-    card.appendChild(ul);
-
-    var ok = el("button", "wn-ok", "تمام");
+    /* ---- الفوتر الثابت ---- */
+    var foot = el("div", "wn2-foot");
+    var ok = el("button", "wn2-ok", "تمام");
     ok.type = "button";
     ok.addEventListener("click", closeOverlay);
-    card.appendChild(ok);
-
-    var all = el("button", "wn-link", "كل التحديثات");
+    foot.appendChild(ok);
+    var all = el("button", "wn2-link", "كل التحديثات");
     all.type = "button";
     all.addEventListener("click", function () { closeOverlay(); openLog(); });
-    card.appendChild(all);
+    foot.appendChild(all);
+    scr.appendChild(foot);
 
-    back.appendChild(card);
-
-    /* الضغط على الخلفية بيقفل، والكارت نفسه لأ */
-    back.addEventListener("click", function (e) { if (e.target === back) closeOverlay(); });
-
+    back.appendChild(scr);
     return back;
   }
 
@@ -177,7 +209,7 @@
     b.hidden = false;
     markSeen();
     try {
-      var ok = b.querySelector(".wn-ok");
+      var ok = b.querySelector(".wn2-ok");
       if (ok && ok.focus) ok.focus({ preventScroll: true });
     } catch (e) { }
   }

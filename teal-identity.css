@@ -135,8 +135,9 @@ html[data-theme="navy"] .feat .t .k b{color:#F7FBF9;background:linear-gradient(1
 .nav .cfab .cfc{background:linear-gradient(160deg,#2E9A90,#14706A);color:#F7FBF9;box-shadow:0 12px 26px -8px rgba(20,112,106,0.75),0 0 0 6px var(--bg)}
 html[data-theme="navy"] .nav .cfab .cfc{background:linear-gradient(160deg,#2E9A90,#14706A);color:#F7FBF9;box-shadow:0 12px 26px -8px rgba(46,154,144,0.75),0 0 0 6px var(--bg)}
 html[data-theme="navy"] .nav .cfab .cfc svg{fill:#0E2120}
-.stb.on{background:linear-gradient(90deg,#14706A,#2E9A90)}
-html[data-theme="navy"] .stb.on{background:linear-gradient(90deg,#14706A,#2E9A90)}
+.stb.on{background:rgba(20,112,106,.10);box-shadow:inset 3px 0 0 #14706A}
+html[data-theme="navy"] .stb.on{background:rgba(46,154,144,.16);box-shadow:inset 3px 0 0 #2E9A90}
+html[data-dark] .stb.on{background:rgba(46,154,144,.18)}
 .spchip.sel{background:linear-gradient(160deg,#2E9A90,#14706A);color:#F7FBF9}
 html[data-theme="navy"] .spchip.sel{background:linear-gradient(160deg,#2E9A90,#14706A);color:#F7FBF9}
 .v2-row .pchip.now{background:linear-gradient(160deg,#2E9A90,#14706A);box-shadow:0 10px 22px -14px rgba(20,112,106,0.9)}
