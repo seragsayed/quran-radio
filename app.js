@@ -1174,6 +1174,8 @@ function stopQuranAudio(){
   setQPlay(false);
 }
 qAudio.addEventListener("ended", function(){
+  /* v177: التكرار (آية/سورة) بياخد القرار الأول — لو رجّع true مفيش تقدّم */
+  try{ if(window.QREP && QREP.onEnded()) return; }catch(e){ }
   if(playSingle){ playSingle = false; playIdx = -1; setQPlay(false); msState("paused"); return; }
   if(playIdx > -1) playAyah(playIdx+1);
 });
@@ -1707,7 +1709,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "117";
+var APPVER = "118";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
