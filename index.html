@@ -16,6 +16,11 @@
 <!-- بند ١٣٥: preload للأصول الحرجة اللي بتظهر في أول ثانيتين بس (الخط + خلفية الهيرو) -->
 <link rel="preload" href="./fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./img/hero-mosque.webp" as="image" type="image/webp">
+<!-- بند ١٣٥ (تكملة): preconnect للهوستات اللي بنضربها أول ما المستخدم يشغّل حاجة — توفير TLS+RTT -->
+<link rel="preconnect" href="https://cdn.mp3quran.net" crossorigin>
+<link rel="preconnect" href="https://cdn.islamic.network" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.mp3quran.net">
+<link rel="dns-prefetch" href="https://cdn.islamic.network">
 <script>try{
 var _t=JSON.parse(localStorage.getItem("qr_v2")||"null")||{};
 var _th=_t.theme,_dk=_t.dark;
