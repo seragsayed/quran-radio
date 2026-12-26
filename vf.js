@@ -431,6 +431,19 @@
       inner.appendChild(b);
     });
     if (!inner.children.length) return;
+    /* v201: «الصوت» — التكرار ومقارنة القرّاء في شيت، والشريط العلوي يفضل نضيف */
+    var ab = document.createElement('button');
+    ab.type = 'button';
+    ab.className = 'vf-sbtn';
+    ab.textContent = 'الصوت';
+    ab.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      buildAudioSheet();
+      sheet.classList.remove('on');
+      var a2 = document.getElementById('vfAudio');
+      if (a2) a2.classList.add('on');
+    });
+    inner.appendChild(ab);
     sheet.appendChild(inner);
     document.body.appendChild(sheet);
     document.addEventListener('click', function (e) {
@@ -438,6 +451,40 @@
       var t = e.target;
       if (t && t.closest && (t.closest('#vfSheet') || t.closest('#qbarTools'))) return;
       sheet.classList.remove('on');
+    }, true);
+  }
+
+  /* v201: شيت الصوت — التكرار (مرة/٣/٥/آية/السورة) + مقارنة القرّاء */
+  function buildAudioSheet() {
+    if (document.getElementById('vfAudio')) return;
+    var row = document.getElementById('repRow');
+    if (!row) return;
+    var sh = document.createElement('div');
+    sh.id = 'vfAudio';
+    sh.className = 'vf-sheet2';
+    var inner = document.createElement('div');
+    inner.className = 'vf-sheet-in';
+    [].forEach.call(row.querySelectorAll('button'), function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'vf-sbtn';
+      var tx = (o.textContent || '').trim();
+      b.textContent = (o.id === 'abFromBar') ? 'مقارنة القرّاء' : tx;
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        try { o.click(); } catch (err) { }
+        sh.classList.remove('on');
+      });
+      inner.appendChild(b);
+    });
+    if (!inner.children.length) return;
+    sh.appendChild(inner);
+    document.body.appendChild(sh);
+    document.addEventListener('click', function (e) {
+      if (!sh.classList.contains('on')) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('#vfAudio')) return;
+      sh.classList.remove('on');
     }, true);
   }
 
