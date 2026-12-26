@@ -31,8 +31,11 @@
 /* Amiri Quran — SIL Open Font License 1.1, self-hosted, for Quranic text only */
 @font-face{font-family:'Amiri Quran';font-style:normal;font-weight:400;font-display:swap;src:url("./fonts/amiri-quran-arabic.woff2") format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E}
 
-/* ===== tokens: أزرق ليلي (default) ===== */
-:root{
+/* بند ١٣٦: <picture> بيلف الـ<img> عشان يقدّم WebP — display:contents بيخلي الصورة
+   تاخد مكانها بالظبط زي ما كانت من غير اللفافة (نفس التخطيط ونفس القص). */
+picture{display:contents}
+
+/* ===== tokens: أزرق ليلي (default) ===== */:root{
   --accent-rgb:201,168,106;
   --gold:#c9a86a; --gold-soft:#e3d3ae;
   --bg:#070d18; --bg2:#0a1524; --card:#0e1a2b; --card2:#122032;
@@ -302,7 +305,10 @@ input,select,textarea,button{touch-action:manipulation}
 /* ================= home ================= */
 #view-home{padding-top:4px}
 .hero{position:relative;border-radius:24px;overflow:hidden;margin-bottom:12px;border:1px solid var(--line);
-  background:#0e1822 url("./img/hero-mosque.jpg") center 38%/cover no-repeat;min-height:322px;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+  background:#0e1822 url("./img/hero-mosque.jpg") center 38%/cover no-repeat;min-height:322px;display:flex;flex-direction:column;justify-content:space-between;padding:14px;
+  /* بند ١٣٦: WebP لو المتصفح بيقبله، والـJPG اللي فوق احتياطي للمتصفحات القديمة */
+  background-image:-webkit-image-set(url("./img/hero-mosque.webp") type("image/webp"), url("./img/hero-mosque.jpg") type("image/jpeg"));
+  background-image:image-set(url("./img/hero-mosque.webp") type("image/webp"), url("./img/hero-mosque.jpg") type("image/jpeg"))}
 .heroShade{position:absolute;inset:0;background:radial-gradient(90% 65% at 50% 62%,rgba(233,150,54,.26) 0%,rgba(233,150,54,.08) 55%,rgba(233,150,54,0) 80%),linear-gradient(180deg,rgba(28,18,10,.45) 0%,rgba(20,24,34,.12) 30%,rgba(14,24,34,.74) 72%,rgba(14,24,34,.96) 100%)}
 .heroTop,.heroMid,.pstrip{position:relative;z-index:2}
 .heroTop{display:flex;justify-content:flex-start;align-items:flex-start}
@@ -335,7 +341,10 @@ input,select,textarea,button{touch-action:manipulation}
 .nowmeta b{display:block;font-size:13px;color:var(--text)}
 .nowmeta span{font-size:11px;color:var(--muted)}
 .contcard{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px;
-  background:#152232 url("./img/tile-mushaf.jpg") center 40%/cover no-repeat;min-height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer}
+  background:#152232 url("./img/tile-mushaf.jpg") center 40%/cover no-repeat;min-height:74px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;
+  /* بند ١٣٦: WebP لو المتصفح بيقبله، والـJPG اللي فوق احتياطي للمتصفحات القديمة */
+  background-image:-webkit-image-set(url("./img/tile-mushaf.webp") type("image/webp"), url("./img/tile-mushaf.jpg") type("image/jpeg"));
+  background-image:image-set(url("./img/tile-mushaf.webp") type("image/webp"), url("./img/tile-mushaf.jpg") type("image/jpeg"))}
 .contshade{position:absolute;inset:0;background:linear-gradient(270deg,rgba(14,24,34,.94) 0%,rgba(14,24,34,.78) 55%,rgba(14,24,34,.45) 100%)}
 .conttxt{position:relative;z-index:2}
 .conttxt b{display:block;font-size:13.5px;color:#f5ede2}
@@ -428,7 +437,10 @@ input,select,textarea,button{touch-action:manipulation}
 /* ---- hero ---- */
 .hero{position:relative;border-radius:26px;overflow:hidden;border:1px solid var(--line);
   background:linear-gradient(180deg,#0f2036 0%,#0b1727 55%,#0a1422 100%);box-shadow:0 22px 46px -30px var(--shadow);margin-bottom:14px}
-.hero .hbg{position:absolute;inset:0;background:url("./img/hero-mosque.jpg") 50% 46%/cover no-repeat;opacity:.17;filter:saturate(.7)}
+.hero .hbg{position:absolute;inset:0;background:url("./img/hero-mosque.jpg") 50% 46%/cover no-repeat;opacity:.17;filter:saturate(.7);
+  /* بند ١٣٦: WebP لو المتصفح بيقبله، والـJPG اللي فوق احتياطي للمتصفحات القديمة */
+  background-image:-webkit-image-set(url("./img/hero-mosque.webp") type("image/webp"), url("./img/hero-mosque.jpg") type("image/jpeg"));
+  background-image:image-set(url("./img/hero-mosque.webp") type("image/webp"), url("./img/hero-mosque.jpg") type("image/jpeg"))}
 .hero .hglow{position:absolute;left:50%;top:50%;width:250px;height:250px;transform:translate(-50%,-50%);
   background:radial-gradient(circle,rgba(201,168,106,.16) 0%,rgba(201,168,106,0) 68%)}
 .hero .hin{position:relative;padding:15px 16px 17px;display:flex;flex-direction:column;align-items:center;text-align:center}

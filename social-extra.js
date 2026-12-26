@@ -1369,6 +1369,11 @@
         try {
           if (QR.showView) QR.showView("stories");
           setTimeout(function () {
+            /* القصص بترسم على دفعات (بند ١٣٣): نرسم لحد الصف المطلوب قبل ما ندوس عليه */
+            if (window.QRLazy) {
+              QRLazy.ensureKey(document.getElementById("storyList"), String(res.story.id).replace(/-\d+$/, ""));
+              QRLazy.ensureKey(document.getElementById("storyList"), res.story.id);
+            }
             var it = document.querySelector('#storyList [data-story="' + res.story.id + '"]');
             if (it) it.click();
             else toast("الحلقة دي مش متاحة كاملة في السلسلة");

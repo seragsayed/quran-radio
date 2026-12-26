@@ -53,6 +53,9 @@ body.minion #toTop{bottom:calc(var(--nav-h) + var(--mini-h) + 16px + env(safe-ar
   border-radius:14px;border:1px solid var(--line);background:var(--fieldbg)}
 .sbox2 svg{width:17px;height:17px;fill:none;stroke:var(--muted);stroke-width:1.7;flex:0 0 auto}
 .sbox2 input{flex:1;min-width:0;height:44px;border:0;background:none;color:var(--text);font:inherit;font-size:13px;outline:none}
+/* نفس مشكلة .ax-sbox: design-system.css بيرسم حقل [type=search] كله، فيطلع بيل جوه بيل.
+   بنلغي رسمه هنا بـspecificity أعلى، والحاوية .sbox2 هي البيل الوحيد. */
+.sbox2 input[type=search]{background:transparent;border:0;border-radius:0;box-shadow:none;-webkit-appearance:none;appearance:none}
 .sbox2 input::placeholder{color:var(--muted2)}
 .sbox2 #uniClear{width:30px;height:30px;flex:0 0 auto;border:0;border-radius:50%;background:var(--accentsoft2);
   color:var(--gold-soft);font-size:16px;line-height:1;cursor:pointer;display:none}
@@ -102,7 +105,7 @@ html[data-dark] .mlines.qcf .mpageno,html[data-dark] .mpageno{color:var(--muted2
 .stat{border:1px solid var(--line2);border-radius:13px;background:var(--fieldbg);padding:10px 12px}
 .stat b{display:block;font-size:20px;font-weight:700;color:var(--gold-soft);line-height:1.2}
 .stat span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
-.statfoot{margin-top:9px;font-size:11px;color:var(--muted2);line-height:1.7}
+.statfoot{margin-top:9px;font-size:12px;color:var(--muted);line-height:1.7}
 
 /* شريط مفيش نت */
 #offbar{position:fixed;inset-inline:0;top:0;z-index:70;transform:translateY(-100%);transition:transform .22s ease;

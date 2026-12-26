@@ -25,6 +25,14 @@ if(!B || !B.audio) return;                 /* من غير الجسر: الملف
 var $ = function(id){ return document.getElementById(id); };
 var $$ = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
+/* بند ١٣٣: QRLazy جاي من app.js. لو النسخة القديمة لسه في الكاش، بنرسم كله زي الأول. */
+var QRLazy = window.QRLazy || { render: function(host, items, build){
+  host.innerHTML = "";
+  for(var i=0;i<items.length;i++){ var n = build(items[i], i); if(n) host.appendChild(n); }
+} };
+
+function pic(src, alt, lazy){ return (window.QR_PIC || function(s, a){ return '<img src="./' + s + '" alt="' + (a || '') + '">'; })(src, alt, lazy); }
+
 var AR = (window.AX_RECITERS || []).slice();
 var AY = (window.AX_AYAH || []).slice();
 var STORIES = window.STORIES || [];
@@ -528,16 +536,16 @@ function renderRecList(){
   var host = $("axRecList");
   if(!host) return;
   var q = String(($("axRecSearch") && $("axRecSearch").value) || "").trim();
-  host.innerHTML = "";
-  var shown = 0;
-  AR.forEach(function(r){
-    if(q && r.name.indexOf(q) === -1) return;
-    shown++;
+  /* بند ١٣٣: القايمة بتترسم على دفعات (٢٠ + الباقي مع السكرول).
+     البحث فوق بيفلتر على AR كلها قبل الرسم، مش على اللي اترسم بس. */
+  var list = AR.filter(function(r){ return !q || r.name.indexOf(q) > -1; });
+  if(!list.length){ host.innerHTML = '<div class="ax-empty">مفيش قارئ بالاسم ده.</div>'; return; }
+  QRLazy.render(host, list, function(r){
     var card = document.createElement("div");
     card.className = "ax-rec";
     card.setAttribute("data-rid", r.id);
     card.innerHTML =
-      '<div class="ax-rp">' + (r.img ? '<img src="./' + r.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
+      '<div class="ax-rp">' + (r.img ? pic(r.img, "") : '<span>۩</span>') + '</div>' +
       '<div class="ax-rm"><b>' + esc(r.name) + '</b><span>' + esc(r.riwaya) + ' · المصحف كامل</span></div>' +
       '<div class="ax-chev">▾</div>';
     var panel = document.createElement("div");
@@ -569,12 +577,11 @@ function renderRecList(){
       var s = Number(panel.querySelector(".ax-ssel").value) || 1;
       addItem({k:"surah", rid:r.id, s:s});
     });
-    host.appendChild(card);
-    host.appendChild(panel);
-  });
-  if(!shown){
-    host.innerHTML = '<div class="ax-empty">مفيش قارئ بالاسم ده.</div>';
-  }
+    var frag = document.createDocumentFragment();
+    frag.appendChild(card);
+    frag.appendChild(panel);
+    return frag;
+  }, {key:function(r){ return r.id; }});
 }
 
 /* ---------------- قائمة الانتظار (بند ١٢) ---------------- */
@@ -616,7 +623,7 @@ function renderQueue(){
       var img = itemImg(it);
       card.innerHTML =
         '<div class="ax-nh">' +
-          '<div class="ax-rp">' + (img ? '<img src="./' + img + '" alt="">' : '<span>۩</span>') + '</div>' +
+          '<div class="ax-rp">' + (img ? pic(img, "", false) : '<span>۩</span>') + '</div>' +
           '<div class="ax-nt"><b>' + esc(itemTitle(it)) + '</b><span>' + esc(itemSub(it)) + '</span></div>' +
         '</div>' +
         '<div class="ax-bar' + (live ? " live" : "") + '"><i id="axNowProg"></i></div>' +

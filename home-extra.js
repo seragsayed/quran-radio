@@ -207,8 +207,11 @@
     showView("stories");
     setTimeout(function () {
       var key = series || String(id).replace(/-\d+$/, "");
+      /* القصص بترسم على دفعات (بند ١٣٣): نرسم لحد الصف المطلوب قبل ما ندوس عليه */
+      if (window.QRLazy) QRLazy.ensureKey($("storyList"), key);
       var el = document.querySelector('#storyList [data-story="' + key + '"]');
       if (el) { el.click(); return; }
+      if (window.QRLazy) QRLazy.ensureKey($("storyList"), id);
       el = document.querySelector('#storyList [data-story="' + id + '"]');
       if (el) el.click();
     }, 140);

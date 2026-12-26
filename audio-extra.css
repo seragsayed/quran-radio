@@ -31,6 +31,13 @@
 .ax-sbox{display:flex;align-items:center;gap:8px;background:var(--fieldbg);border:1px solid var(--line2);
   border-radius:14px;padding:0 12px;margin-bottom:12px;min-height:46px}
 .ax-sbox input{flex:1;background:none;border:0;outline:0;color:var(--text);font-family:inherit;font-size:13px;min-height:44px}
+/* design-system.css بيرسم حقل [type=search] كله (خلفية + بردر + راديوس)، فالحقل جوه
+   الحاوية كان بيطلع بيل تاني جوه بيل. بنلغي رسمه هنا بـspecificity أعلى،
+   والحاوية .ax-sbox هي البيل الوحيد. المسح بيفضل بزرار × بتاعنا. */
+.ax-sbox input[type=search]{background:transparent;border:0;border-radius:0;box-shadow:none;
+  -webkit-appearance:none;appearance:none}
+.ax-sbox input::-webkit-search-decoration,.ax-sbox input::-webkit-search-cancel-button,
+.ax-sbox input::-webkit-search-results-button,.ax-sbox input::-webkit-search-results-decoration{-webkit-appearance:none;appearance:none}
 .ax-sbox button{background:none;border:0;color:var(--muted);font-size:19px;line-height:1;cursor:pointer;padding:8px}
 .ax-sbox button[hidden]{display:none}
 

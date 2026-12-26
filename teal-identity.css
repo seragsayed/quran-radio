@@ -62,7 +62,10 @@ html[data-vf-tint="day"]{
 }
 .status.err{color:#0B3D3A}
 html[data-theme="navy"] .status.err{color:#8FD8CF}
-html[data-theme="navy"] .hero{background:#0E2220 url("./img/hero-mosque.jpg") center 38%/cover no-repeat}
+html[data-theme="navy"] .hero{background:#0E2220 url("./img/hero-mosque.jpg") center 38%/cover no-repeat;
+  /* بند ١٣٦: WebP لو المتصفح بيقبله، والـJPG اللي فوق احتياطي للمتصفحات القديمة */
+  background-image:-webkit-image-set(url("./img/hero-mosque.webp") type("image/webp"), url("./img/hero-mosque.jpg") type("image/jpeg"));
+  background-image:image-set(url("./img/hero-mosque.webp") type("image/webp"), url("./img/hero-mosque.jpg") type("image/jpeg"))}
 .heroShade{background:radial-gradient(90% 65% at 50% 62%,#14706A 0%,rgba(233,150,54,.08) 55%,#2E9A90 80%),linear-gradient(180deg,rgba(28,18,10,.45) 0%,rgba(20,24,34,.12) 30%,rgba(14,24,34,.74) 72%,rgba(14,24,34,.96) 100%)}
 html[data-theme="navy"] .heroShade{background:radial-gradient(90% 65% at 50% 62%,#14706A 0%,rgba(233,150,54,.08) 55%,#2E9A90 80%),linear-gradient(180deg,rgba(28,18,10,.45) 0%,rgba(20,24,34,.12) 30%,rgba(14,24,34,.74) 72%,rgba(14,24,34,.96) 100%)}
 html[data-theme="navy"] .heroTop>div{background:rgba(10,24,23,0.62)}
@@ -79,7 +82,10 @@ html[data-theme="navy"] .pill{background:linear-gradient(180deg,#2E9A90,#14706A)
 html[data-theme="navy"] .pchip.now{background:linear-gradient(180deg,#2E9A90,#14706A);box-shadow:0 8px 20px -10px rgba(46,154,144,0.9)}
 .nowbtn{background:linear-gradient(180deg,#2E9A90,#14706A)}
 html[data-theme="navy"] .nowbtn{background:linear-gradient(180deg,#2E9A90,#14706A)}
-html[data-theme="navy"] .contcard{background:#153230 url("./img/tile-mushaf.jpg") center 40%/cover no-repeat}
+html[data-theme="navy"] .contcard{background:#153230 url("./img/tile-mushaf.jpg") center 40%/cover no-repeat;
+  /* بند ١٣٦: WebP لو المتصفح بيقبله، والـJPG اللي فوق احتياطي للمتصفحات القديمة */
+  background-image:-webkit-image-set(url("./img/tile-mushaf.webp") type("image/webp"), url("./img/tile-mushaf.jpg") type("image/jpeg"));
+  background-image:image-set(url("./img/tile-mushaf.webp") type("image/webp"), url("./img/tile-mushaf.jpg") type("image/jpeg"))}
 html[data-theme="navy"] .contshade{background:linear-gradient(270deg,rgba(14,34,32,0.94) 0%,rgba(14,34,32,0.78) 55%,rgba(14,34,32,0.45) 100%)}
 .contarrow{color:#9FE0D6}
 html[data-theme="navy"] .contarrow{color:#9FE0D6}

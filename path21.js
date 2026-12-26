@@ -21,6 +21,11 @@
   if (!B) return;                              /* من غير جسر app.js: الملف بيسكت */
 
   var REC = (window.AX_RECITERS || []).slice();
+  /* بند ١٣٦: نفس helper الصور بتاع app.js (WebP + JPG احتياطي) */
+  function p21pic(src){
+    if(window.QR_PIC) return window.QR_PIC(src, "");
+    return '<img src="' + esc(src) + '" alt="" loading="lazy">';
+  }
   var DATA = window.P21_DATA || {};
 
   var CACHE_NAME = "qr-offline-v1";
@@ -345,7 +350,7 @@
     REC.forEach(function (r) {
       var n = idxList(r.id).length, k = kbpsOf(r.id);
       h += '<button type="button" class="p21-rec" data-act="rec" data-rid="' + r.id + '">' +
-        '<span class="p21-rph">' + (r.img ? '<img src="' + esc(r.img) + '" alt="" loading="lazy">' : '<span class="p21-rini">۩</span>') + '</span>' +
+        '<span class="p21-rph">' + (r.img ? p21pic(r.img) : '<span class="p21-rini">۩</span>') + '</span>' +
         '<span class="p21-rtx"><b>' + esc(r.name) + '</b>' +
           '<span>' + (n ? num(n) + ' سورة محمّلة · ' : '') + 'جودة ' + num(k) + ' kbps</span></span>' +
         '<span class="p21-chev">' + IC_BACK + '</span></button>';
@@ -407,7 +412,7 @@
     if (!r) return '<div class="card"><div class="p21-note">القارئ مش موجود.</div></div>';
     var have = idxList(rid).length, tot = DATA[rid] ? Math.round(DATA[rid].total) : 0;
     var h = '<div class="card p21-rhead">' +
-      '<div class="p21-rh1"><span class="p21-rph big">' + (r.img ? '<img src="' + esc(r.img) + '" alt="">' : '<span class="p21-rini">۩</span>') + '</span>' +
+      '<div class="p21-rh1"><span class="p21-rph big">' + (r.img ? p21pic(r.img) : '<span class="p21-rini">۩</span>') + '</span>' +
       '<span class="p21-rtx"><b>' + esc(r.name) + '</b><span>' + esc(r.riwaya || "") + ' · جودة ' + num(kbpsOf(rid)) + ' kbps</span></span></div>' +
       '<div class="p21-rh2"><span id="p21RCount">' + num(have) + ' من ' + num(114) + ' سورة</span><span id="p21RSize">' + (have ? '' : fmtB(tot) + ' للقرآن كامل') + '</span></div>' +
       '<div class="p21-rhacts">' +

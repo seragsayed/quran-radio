@@ -4,6 +4,181 @@
 var $ = function(id){ return document.getElementById(id); };
 var $$ = function(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); };
 
+/* =========================================================================
+   بند ١٣٣ — رسم القوائم الطويلة على دفعات.
+   -------------------------------------------------------------------------
+   القوائم (١١٤ سورة · ٢٧ قصة · نتائج البحث · ١٦ قارئ) كانت بتترسم كاملة
+   مرة واحدة وقت التحميل، فالـDOM كان بيتضخم قبل أول رسم. هنا بنرسم أول
+   ٢٠ عنصر بس، والباقي بيتزاد لما المستخدم يقرب من آخر عنصر مرسوم.
+
+   قواعد ثابتة:
+     - البحث والفلترة بيفضلوا على القايمة الكاملة قبل الرسم، مش على اللي
+       اترسم بس.
+     - الترتيب زي ما هو، ومفيش عنصر زيادة في الـDOM (بنراقب آخر عنصر
+       مرسوم نفسه، مش سِنتينل).
+     - اللي اترسم بيفضل مرسوم: مفيش إعادة رسم إلا لو الفلتر/البحث اتغير،
+       فالرجوع لنفس المكان محفوظ.
+     - من غير IntersectionObserver (متصفح قديم) بنرسم كله مرة واحدة زي الأول.
+   ========================================================================= */
+var QRLazy = (function(){
+  var PAGE = 20;        /* أول دفعة، وبعدها كل دفعة بنفس الحجم */
+  var AHEAD = 800;      /* بنبدأ نرسم قبل ما آخر عنصر يبعد عن الشاشة بـ٨٠٠px */
+  var states = [];
+
+  function visible(el){
+    return !!(el && el.getClientRects && el.getClientRects().length);
+  }
+  function state(host, page){
+    for(var i=0;i<states.length;i++) if(states[i].host === host) return states[i];
+    var st = {host:host, items:[], nodes:[], drawn:0, build:null, key:null,
+              page:(page || PAGE), obs:null, onDraw:null};
+    states.push(st);
+    return st;
+  }
+  function watcher(st){
+    if(st.obs || !window.IntersectionObserver) return st.obs;
+    st.obs = new IntersectionObserver(function(entries){
+      for(var i=0;i<entries.length;i++) if(entries[i].isIntersecting){ fill(st); return; }
+    }, {rootMargin: AHEAD + "px 0px"});
+    return st.obs;
+  }
+  function watchTail(st){
+    var o = watcher(st);
+    if(!o) return;
+    o.disconnect();
+    if(st.drawn >= st.items.length) return;
+    var tail = st.host.lastElementChild;
+    o.observe(tail || st.host);      /* القايمة الفاضية: بنراقب الحاوية نفسها */
+  }
+  function drawPage(st){
+    if(st.drawn >= st.items.length) return false;
+    var upto = Math.min(st.drawn + st.page, st.items.length);
+    var frag = document.createDocumentFragment(), made = [];
+    for(var i=st.drawn;i<upto;i++){
+      var n = null;
+      try{ n = st.build(st.items[i], i); }catch(e){ n = null; }
+      if(n) made.push(n);
+    }
+    for(var j=0;j<made.length;j++){
+      frag.appendChild(made[j]);
+      st.nodes[st.drawn + j] = made[j];
+    }
+    st.host.appendChild(frag);
+    st.drawn = upto;
+    if(st.onDraw){ try{ st.onDraw(st); }catch(e){} }
+    return true;
+  }
+  /* بيملا لحد ما آخر عنصر مرسوم يبعد عن الشاشة، أو القايمة تخلص */
+  function fill(st){
+    if(visible(st.host)){
+      var guard = 0;
+      while(st.drawn < st.items.length && guard++ < 500){
+        var tail = st.host.lastElementChild;
+        var top = tail ? tail.getBoundingClientRect().top : 0;
+        if(tail && top > (window.innerHeight || 0) + AHEAD) break;
+        if(!drawPage(st)) break;
+      }
+    }
+    watchTail(st);
+  }
+
+  /* رسم من الأول (بحث/فلتر/تبويب جديد) */
+  function render(host, items, build, opts){
+    if(!host) return null;
+    opts = opts || {};
+    var st = state(host, opts.page);
+    st.items = items || [];
+    st.build = build;
+    st.key = opts.key || null;
+    st.onDraw = opts.onDraw || null;
+    st.nodes = [];
+    st.drawn = 0;
+    if(st.obs) st.obs.disconnect();
+    host.innerHTML = "";
+    fill(st);
+    return st;
+  }
+  /* زيادة عناصر على قايمة موجودة (نتائج الآيات بتيجي بعد السور/الأذكار) */
+  function append(host, items){
+    var st = state(host);
+    if(!st.build || !items || !items.length) return st;
+    for(var i=0;i<items.length;i++) st.items.push(items[i]);
+    fill(st);
+    return st;
+  }
+  /* استبدال عنصر واحد بعناصر (زحزحة «بيدوّر في المصحف…» بنتائجها) */
+  function replace(host, index, items){
+    var st = state(host);
+    if(index < 0 || index >= st.items.length) return st;
+    var node = st.nodes[index];
+    if(node && node.parentNode) node.parentNode.removeChild(node);
+    st.items = st.items.slice(0, index).concat(items || []);
+    st.nodes.length = index;
+    if(st.drawn > index) st.drawn = index;
+    fill(st);
+    return st;
+  }
+  /* ارسم لحد ما عنصر معيّن يبقى موجود (للانتقال السريع والرجوع لصف قصة) */
+  function ensureBy(host, pred){
+    var st = state(host);
+    var guard = 0;
+    while(guard++ < 500){
+      for(var i=0;i<st.drawn;i++) if(pred(st.items[i], i)) return st.nodes[i] || null;
+      if(st.drawn >= st.items.length) break;
+      drawPage(st);
+    }
+    watchTail(st);
+    return null;
+  }
+  function ensureKey(host, value){
+    var st = state(host);
+    if(!st.key) return null;
+    return ensureBy(host, function(it){ return String(st.key(it)) === String(value); });
+  }
+  function ensureAll(host){
+    var st = state(host);
+    var guard = 0;
+    while(st.drawn < st.items.length && guard++ < 500) drawPage(st);
+    watchTail(st);
+  }
+  function count(host){
+    var st = state(host);
+    return {total:st.items.length, drawn:st.drawn};
+  }
+  /* الصفحة اتفتحت/اتغيرت: بنكمّل رسم اللي باين على طول (من غير ما نستنى
+     IntersectionObserver) عشان ما يبقاش فيه فريم فاضي */
+  function refresh(){
+    for(var i=0;i<states.length;i++){
+      var st = states[i];
+      if(st.items.length && st.drawn < st.items.length) fill(st);
+    }
+  }
+
+  return {PAGE:PAGE, render:render, append:append, replace:replace,
+          ensureBy:ensureBy, ensureKey:ensureKey, ensureAll:ensureAll,
+          count:count, refresh:refresh};
+})();
+window.QRLazy = QRLazy;
+
+/* =========================================================================
+   بند ١٣٦ — صور WebP والـJPG الاحتياطي.
+   الأصل JPG موجود زي ما هو، والـ<picture> بيقدّم WebP للمتصفحات اللي بتقبله
+   وبيرجع للـJPG لو المتصفح قديم. اللي مالوش WebP (لأنه مش مستفيد أو بيكبر)
+   بيفضل <img> عادي — مفيش أي صورة اتشالت.
+   ========================================================================= */
+var WEBP_HAVE = {"img/hero-mosque.jpg":1, "img/tile-beads2.jpg":1, "img/tile-mushaf.jpg":1,
+                 "img/reciters/husary.jpg":1, "img/reciters/minshawi.jpg":1, "img/reciters/afasy.jpg":1,
+                 "img/reciters/maher.jpg":1, "img/reciters/sudais.jpg":1};
+function pic(src, alt, lazy){
+  var p = String(src || "").replace(/^\.\//, "");
+  var attrs = ' alt="' + (alt || "") + '"' + (lazy === false ? "" : ' loading="lazy"');
+  if(!WEBP_HAVE[p]) return '<img src="./' + p + '"' + attrs + '>';
+  return '<picture><source type="image/webp" srcset="./' + p.replace(/\.jpg$/, ".webp") + '">' +
+         '<img src="./' + p + '"' + attrs + '></picture>';
+}
+window.QR_PIC = pic;
+
+
 /* iOS Safari ignores audio.volume, so the volume slider is meaningless there. */
 var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -181,6 +356,7 @@ function showView(name, navKey){
   if(name === "search") setTimeout(function(){ try{ loadAyahIndex(function(){}); }catch(e){} }, 250);
   if(name === "adhkar") ensureAdhkar();
   if(name === "favorites"){ try{ renderFavorites(); }catch(e){} }
+  QRLazy.refresh();
 }
 $$(".nav button").forEach(function(b){
   b.addEventListener("click", function(){ showView(b.getAttribute("data-view"), b.getAttribute("data-nav")); });
@@ -827,17 +1003,26 @@ function renderSurahList(){
                   s:s.number, a:0});
     });
   }
-  var html = "";
-  items.forEach(function(it){
-    html += '<div class="qcard" data-k="' + it.k + '" data-s="' + it.s + '" data-a="' + it.a + '" role="button" tabindex="0" aria-label="' + it.label + '">' +
+  /* بند ١٣٣: قايمة السور ١١٤ كارت — بتترسم على دفعات (٢٠ + الباقي مع السكرول).
+     الفلتر فوق بيفلتر على surahList كلها قبل الرسم، فاللي مش مرسوم بيتلاقى بالبحث. */
+  QRLazy.render(host, items, function(it){
+    var el = document.createElement("div");
+    el.className = "qcard";
+    el.setAttribute("data-k", it.k);
+    el.setAttribute("data-s", it.s);
+    el.setAttribute("data-a", it.a);
+    el.setAttribute("role", "button");
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("aria-label", it.label);
+    el.innerHTML =
       '<button class="qplay" data-play="1" aria-label="تشغيل ' + it.label + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg>' +
       '</button>' +
       '<div class="qt"><b>' + it.label + '</b><span>' + it.sub + '</span></div>' +
-      '<span class="qrosette"><i>' + it.k + '</i></span>' +
-    '</div>';
-  });
-  host.innerHTML = html || '<div class="empty">مفيش نتائج</div>';
+      '<span class="qrosette"><i>' + it.k + '</i></span>';
+    return el;
+  }, {key:function(it){ return it.k; }});
+  if(!items.length) host.innerHTML = '<div class="empty">مفيش نتائج</div>';
   var rail = $("qRail");
   if(rail){
     var marks = (qSeg === "juz") ? [1,5,10,15,20,25,30] : [1,10,20,30,40,50,60,70,80,90,100,114];
@@ -857,7 +1042,13 @@ function renderSurahList(){
   if(railEl) railEl.addEventListener("click", function(e){
     var b = e.target.closest ? e.target.closest("[data-jump]") : null;
     if(!b) return;
-    var card = document.querySelector('.qcard[data-k="' + b.getAttribute("data-jump") + '"]');
+    var jump = b.getAttribute("data-jump");
+    /* القايمة بترسم على دفعات: نرسم لحد الصفحة المطلوبة الأول، وبعدين ننط */
+    var card = document.querySelector('.qcard[data-k="' + jump + '"]');
+    if(!card){
+      QRLazy.ensureKey($("surahList"), jump);
+      card = document.querySelector('.qcard[data-k="' + jump + '"]');
+    }
     if(card && card.scrollIntoView) card.scrollIntoView({behavior:"smooth", block:"center"});
   });
   var host = $("surahList");
@@ -1384,7 +1575,7 @@ function renderReciters(){
     card.className = "rcard";
     card.setAttribute("role","button");
     card.setAttribute("aria-label", st.name);
-    card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
+    card.innerHTML = '<div class="rphoto">' + (info.img ? pic(info.img, "") : '<span>۩</span>') + '</div>' +
       '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
       '<div class="rchev">'+IC_CHEV_D+'</div>';
     var panel = document.createElement("div");
@@ -2212,15 +2403,27 @@ function openStory(id, play){
   host.style.display = "none";
   ST_TIMES[s.id] = ST_TIMES[s.id] || null;
   if(!ST_TIMES[s.id]){
-    fetch("audio/stories/" + s.id + ".times.json").then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(j){ if(j && j.times){ ST_TIMES[s.id] = j.times; stSync(storyAudio().currentTime || 0); } })
-      .catch(function(){});
+    /* توقيتات الكابشن موجودة لقصتين بس (adam, idris). الفهرس ده بيمنع 404
+       لكل قصة تانية؛ ولو الفهرس نفسه مش موجود بنرجع للطلب المباشر زي الأول. */
+    stTimesIndex(function(idx){
+      if(idx && !idx[s.id] && !idx.fallback) return;
+      fetch("audio/stories/" + s.id + ".times.json").then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(j){ if(j && j.times){ ST_TIMES[s.id] = j.times; stSync(storyAudio().currentTime || 0); } })
+        .catch(function(){});
+    });
   }
   stHeroRender();
   stLoadAudio(!!play);
   stSync(storyAudio().currentTime || 0);
 }
-var ST_TIMES = {};
+var ST_TIMES = {}, ST_TIMES_IDX = null;
+function stTimesIndex(cb){
+  if(ST_TIMES_IDX) return cb(ST_TIMES_IDX);
+  fetch("audio/stories/times-index.json")
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){ ST_TIMES_IDX = (j && typeof j === "object") ? j : {fallback:1}; cb(ST_TIMES_IDX); })
+    .catch(function(){ ST_TIMES_IDX = {fallback:1}; cb(ST_TIMES_IDX); });
+}
 function stTextOpen(){
   var h = $("storyText");
   return !!(h && !h.classList.contains("closed") && h.style.display !== "none");
@@ -2322,27 +2525,29 @@ function renderStories(){
   var feat = $("storyFeat"), list = $("storyList");
   if(!feat || !list) return;
   stHeroRender();
-  var html = "";
-  STORY_LIST.forEach(function(p, i){
+  /* بند ١٣٣: القصص بتترسم على دفعات (٢٠ + الباقي مع السكرول) */
+  QRLazy.render(list, STORY_LIST, function(p, i){
+    var curBase = String(stCur).replace(/-\d+$/, "");   /* وقت الرسم، مش وقت الإنشاء */
     var dur = toEn(p.duration || (storyById(p.first) || {}).duration || "");
     var sub = p.live
       ? ('صوت · ' + (dur || "—") + (p.eps > 1 ? ' · ' + p.eps + ' حلقات' : ''))
       : (p.eps > 1 ? (toAr(p.eps) + ' حلقات · قريبًا') : 'قريبًا');
-    html += '<div class="trow' + (p.live ? " on" : " soon") + '" data-story="' + p.id + '">' +
+    var el = document.createElement("div");
+    el.className = "trow" + (p.live ? " on" : " soon") + (p.id === curBase ? " cur" : "");
+    el.setAttribute("data-story", p.id);
+    el.innerHTML =
       '<div class="pb"><svg viewBox="0 0 24 24"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11-6.86a1.05 1.05 0 0 0 0-1.8l-11-6.86A1.05 1.05 0 0 0 8 5.14z"/></svg></div>' +
       '<div class="tt"><b>' + p.name + '</b><span>' + sub + '</span></div>' +
-      '<div class="td">' + (i+1) + '</div></div>';
-  });
-  list.innerHTML = html;
-  Array.prototype.forEach.call(list.querySelectorAll("[data-story]"), function(el){
+      '<div class="td">' + (i+1) + '</div>';
     el.addEventListener("click", function(){
       var id = el.getAttribute("data-story");
-      var p = null;
-      for(var i=0;i<STORY_LIST.length;i++) if(STORY_LIST[i].id === id) p = STORY_LIST[i];
-      if(p && p.live){ openStory(p.first, true); return; }
+      var q = null;
+      for(var k=0;k<STORY_LIST.length;k++) if(STORY_LIST[k].id === id) q = STORY_LIST[k];
+      if(q && q.live){ openStory(q.first, true); return; }
       toast("القصة دي لسه — السلسلة بتكمل واحدة واحدة");
     });
-  });
+    return el;
+  }, {key:function(p){ return p.id; }});
 }
 
 function stationArt(id){
@@ -2359,7 +2564,7 @@ function renderHomeShelves(){
   if(rec){
     var st = currentStation();
     var sub = isReciter() ? surahTitle(surahNo()) : (st.tag || "بث مباشر");
-    rec.innerHTML = '<div class="ditem" id="recentItem"><img src="./' + stationArt(st.id) + '" alt=""><div class="dt"><b>' + st.name + '</b><span>' + sub + '</span></div></div>';
+    rec.innerHTML = '<div class="ditem" id="recentItem">' + pic(stationArt(st.id), "", false) + '<div class="dt"><b>' + st.name + '</b><span>' + sub + '</span></div></div>';
     var ri = $("recentItem");
     if(ri) ri.addEventListener("click", function(){ showView("radio"); });
   }
@@ -2374,7 +2579,7 @@ function renderHomeShelves(){
         var st2 = null;
         for(var i=0;i<STATIONS.length;i++) if(STATIONS[i].id===id) st2 = STATIONS[i];
         if(!st2) return;
-        html += '<div class="ditem" data-fav="' + st2.id + '"><img src="./' + stationArt(st2.id) + '" alt=""><div class="dt"><b>' + st2.name + '</b><span>' + (st2.tag||"") + '</span></div></div>';
+        html += '<div class="ditem" data-fav="' + st2.id + '">' + pic(stationArt(st2.id), "", false) + '<div class="dt"><b>' + st2.name + '</b><span>' + (st2.tag||"") + '</span></div></div>';
       });
       fv.innerHTML = html || '<div class="dempty">اضغط النجمة جنب أي إذاعة وهيظهر هنا.</div>';
       Array.prototype.forEach.call(fv.querySelectorAll("[data-fav]"), function(el){
@@ -2453,7 +2658,7 @@ function openReciter(id){
   if(!host) return;
   host.innerHTML =
     '<div class="rframe">' +
-      (info.img ? '<img src="./' + info.img + '" alt="">' : '') + '</div>' +
+      (info.img ? pic(info.img, "", false) : '') + '</div>' +
     '<div class="rname">' + st.name + '</div>' +
     '<div class="rlife">قارئ من رواد الإذاعة</div>' +
     '<div class="rbio2">' + (info.bio || "") + '</div>' +
@@ -2517,7 +2722,7 @@ function renderReciters(){
     card.className = "rcard";
     card.setAttribute("role","button");
     card.setAttribute("aria-label", st.name);
-    card.innerHTML = '<div class="rphoto">' + (info.img ? '<img src="./' + info.img + '" alt="" loading="lazy">' : '<span>۩</span>') + '</div>' +
+    card.innerHTML = '<div class="rphoto">' + (info.img ? pic(info.img, "") : '<span>۩</span>') + '</div>' +
       '<div class="rmeta"><b>' + st.name + '</b><span>' + (info.bio || "").slice(0, 62) + '…</span></div>' +
       '<div class="rchev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></div>';
     card.addEventListener("click", function(){ openReciter(st.id); });
@@ -3654,7 +3859,7 @@ function updateToTop(){
 })();
 
 /* ---------- البحث الموحّد ---------- */
-var uniQ = "", uniF = "all", AYAH_INDEX = null, AYAH_WAIT = null;
+var uniQ = "", uniF = "all", AYAH_INDEX = null, AYAH_WAIT = null, uniTok = 0;
 
 function arDigits(s){
   return String(s||"").replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); })
@@ -3725,20 +3930,34 @@ function uniHint(){
   return h + '</div>';
 }
 
+function uniNode(it){
+  var el = document.createElement("div");
+  if(it.t === "grp"){ el.className = "ugrp"; el.textContent = it.label; return el; }
+  if(it.t === "wait"){ el.className = "uniempty"; el.textContent = "بيدوّر في المصحف…"; return el; }
+  if(it.t === "empty"){ el.className = "uniempty"; el.innerHTML = it.html; return el; }
+  el.innerHTML = it.html;
+  return el.firstElementChild || el;
+}
+
 function runSearch(){
   var host = $("uniResults");
   if(!host) return;
+  var tok = ++uniTok;
   var raw = uniQ.trim();
   if(!raw){ host.innerHTML = uniHint(); return; }
   var nq = normAr(raw);
   if(!nq){ host.innerHTML = uniHint(); return; }
   var qWords = nq.split(" ").filter(function(w){ return w.length >= 2; });
   var want = function(k){ return uniF === "all" || uniF === k; };
-  var out = "", total = 0;
+  /* بند ١٣٣: النتائج بتترسم على دفعات (٢٠ + الباقي مع السكرول)،
+     والبحث نفسه بيدوّر في كل المحتوى مش في اللي اترسم بس. */
+  var items = [];
+  function grp(label){ items.push({t:"grp", label:label}); }
+  function res(html){ items.push({t:"res", html:html}); }
 
   /* سور */
   if(want("surah") && surahList){
-    var sh = "", n = 0;
+    var sh = [], n = 0;
     for(var i=0;i<surahList.length && n<6;i++){
       var su = surahList[i];
       var nm = normAr(su.name);
@@ -3746,16 +3965,16 @@ function runSearch(){
                 (su.englishName || "").toLowerCase().indexOf(nq) > -1;
       if(!hit) continue;
       n++;
-      sh += uniRes("surah", "سورة", su.name,
+      sh.push(uniRes("surah", "سورة", su.name,
         "رقم " + arNum(su.number) + " · " + arNum(su.numberOfAyahs) + " آية · " + (su.placeAr || ""),
-        "", 'data-s="' + su.number + '"');
+        "", 'data-s="' + su.number + '"'));
     }
-    if(n){ out += '<div class="ugrp">سور</div>' + sh; total += n; }
+    if(n){ grp("سور"); sh.forEach(res); }
   }
 
   /* أذكار */
   if(want("adhkar")) {
-    var ah = "", an = 0;
+    var ah = [], an = 0;
     var periods = ["morning","evening"];
     for(var p=0;p<periods.length && an<6;p++){
       var list = ADHKAR[periods[p]] || [];
@@ -3763,62 +3982,69 @@ function runSearch(){
         if(normAr(list[d].t).indexOf(nq) === -1) continue;
         an++;
         var short = list[d].t.length > 96 ? list[d].t.slice(0, 96) + "…" : list[d].t;
-        ah += uniRes("adhkar", "ذكر", (periods[p] === "morning" ? "أذكار الصباح" : "أذكار المساء"),
-          "تكرار " + toAr(list[d].n), "", 'data-p="' + periods[p] + '" data-i="' + d + '"', short);
+        ah.push(uniRes("adhkar", "ذكر", (periods[p] === "morning" ? "أذكار الصباح" : "أذكار المساء"),
+          "تكرار " + toAr(list[d].n), "", 'data-p="' + periods[p] + '" data-i="' + d + '"', short));
       }
     }
-    if(an){ out += '<div class="ugrp">أذكار</div>' + ah; total += an; }
+    if(an){ grp("أذكار"); ah.forEach(res); }
   }
 
   /* قرّاء + إذاعات */
   if(want("reciter") || want("station")){
-    var rh = "", rn = 0, lh = "", ln = 0;
+    var rh = [], rn = 0, lh = [], ln = 0;
     for(var s2=0; s2<STATIONS.length; s2++){
       var st = STATIONS[s2];
       if(normAr(st.name).indexOf(nq) === -1 && normAr(st.tag || "").indexOf(nq) === -1) continue;
       if(st.type === "reciter"){
         if(!want("reciter") || rn >= 5) continue;
         rn++;
-        rh += uniRes("reciter", "قارئ", st.name, "تلاوة كاملة للمصحف", "", 'data-id="' + st.id + '"');
+        rh.push(uniRes("reciter", "قارئ", st.name, "تلاوة كاملة للمصحف", "", 'data-id="' + st.id + '"'));
       } else {
         if(!want("station") || ln >= 5) continue;
         ln++;
-        lh += uniRes("station", "إذاعة", st.name, st.tag || "بث مباشر", "", 'data-id="' + st.id + '"');
+        lh.push(uniRes("station", "إذاعة", st.name, st.tag || "بث مباشر", "", 'data-id="' + st.id + '"'));
       }
     }
-    if(rn){ out += '<div class="ugrp">قرّاء</div>' + rh; total += rn; }
-    if(ln){ out += '<div class="ugrp">إذاعات</div>' + lh; total += ln; }
+    if(rn){ grp("قرّاء"); rh.forEach(res); }
+    if(ln){ grp("إذاعات"); lh.forEach(res); }
   }
 
   /* قصص */
   if(want("story")){
-    var th = "", tn = 0;
+    var th = [], tn = 0;
     for(var q2=0; q2<STORY_LIST.length && tn<5; q2++){
       var sp = STORY_LIST[q2];
       if(normAr(sp.name).indexOf(nq) === -1 && normAr(sp.epithet || "").indexOf(nq) === -1) continue;
       tn++;
-      th += uniRes("story", "قصة", sp.name, (sp.epithet || "") + (sp.live ? " · صوت" : " · قريبًا"), "", 'data-id="' + sp.id + '"');
+      th.push(uniRes("story", "قصة", sp.name, (sp.epithet || "") + (sp.live ? " · صوت" : " · قريبًا"), "", 'data-id="' + sp.id + '"'));
     }
-    if(tn){ out += '<div class="ugrp">قصص الأنبياء</div>' + th; total += tn; }
+    if(tn){ grp("قصص الأنبياء"); th.forEach(res); }
   }
 
-  var head = out;
-  var ayahBox = (want("ayah") && nq.length >= 3) ? '<div class="ugrp">آيات</div><div id="uniAyahBox"><div class="uniempty">بيدوّر في المصحف…</div></div>' : "";
-  host.innerHTML = (head + ayahBox) || uniEmpty("مفيش نتائج لـ «" + raw + "».<br>جرّب كلمة أقصر أو من غير تشكيل.");
-  if(!head && !ayahBox) return;
+  var wantAyah = want("ayah") && nq.length >= 3;
+  var waitIdx = -1;
+  if(wantAyah){
+    grp("آيات");
+    waitIdx = items.length;
+    items.push({t:"wait"});
+  }
+  if(!items.length){ host.innerHTML = uniEmpty("مفيش نتائج لـ «" + raw + "».<br>جرّب كلمة أقصر أو من غير تشكيل."); return; }
+  QRLazy.render(host, items, uniNode);
+  if(!wantAyah) return;
 
-  if(want("ayah") && nq.length >= 3){
-    loadAyahIndex(function(idx){
-      var box = $("uniAyahBox");
-      if(!box) return;
-      if(!idx){ box.innerHTML = uniEmpty("تعذّر تحميل نص المصحف للبحث."); return; }
-      var h = "", n = 0, seen = {};
+  loadAyahIndex(function(idx){
+    if(tok !== uniTok) return;              /* المستخدم كتب حاجة تانية — النتيجة دي بقت قديمة */
+    var out = [];
+    if(!idx){
+      out.push({t:"empty", html:"تعذّر تحميل نص المصحف للبحث."});
+    } else {
+      var n = 0, seen = {};
       var skQ = skelAr(nq);
       var addAyah = function(it){
         seen[it.s + ":" + it.a] = 1; n++;
-        h += uniRes("ayah", "آية", surahName(it.s) + " — الآية " + arNum(it.a),
+        out.push({t:"res", html:uniRes("ayah", "آية", surahName(it.s) + " — الآية " + arNum(it.a),
           "افتح الموضع في المصحف", "", 'data-s="' + it.s + '" data-a="' + it.a + '"',
-          markWords(it.raw, qWords, skQ));
+          markWords(it.raw, qWords, skQ))});
       };
       for(var i2=0;i2<idx.length && n<20;i2++){
         if(idx[i2].n.indexOf(nq) > -1) addAyah(idx[i2]);
@@ -3830,10 +4056,10 @@ function runSearch(){
           if(idx[i3].sk.indexOf(skQ) > -1) addAyah(idx[i3]);
         }
       }
-      box.innerHTML = h || uniEmpty("مفيش آية فيها «" + raw + "».");
-      if(!n) box.innerHTML = uniEmpty("مفيش آية فيها «" + raw + "».");
-    });
-  }
+      if(!n) out.push({t:"empty", html:"مفيش آية فيها «" + raw + "»."});
+    }
+    if(waitIdx >= 0) QRLazy.replace(host, waitIdx, out);
+  });
 }
 
 (function bindSearch(){
@@ -3953,7 +4179,7 @@ function renderStats(){
   var m = $("statsMeta");
   if(m) m.textContent = tot.days ? (tot.days === 1 ? "يوم واحد فيه قراءة" : tot.days + " أيام فيها قراءة") : "لسه ما بدأتش";
   var f = $("statFoot");
-  if(f) f.textContent = st >= 2 ? ("متتابع " + st + " يوم — كمّل كده.")
+  if(f) f.textContent = st >= 2 ? ("متتابع " + st + " يوم — استمر كده.")
     : (tot.pages ? "افتح صفحة كل يوم والعدّاد هيزيد." : "أول ما تفتح صفحة من المصحف، الحساب يبدأ من هنا.");
 }
 
