@@ -223,3 +223,13 @@ html[data-dark] .onbico svg,html[data-theme="navy"] .onbico svg{fill:#8fd8cf}
 .onbdots i.on{background:#14706a;width:20px;border-radius:99px}
 .onbnext{width:100%;min-height:48px;border:0;border-radius:14px;background:#14706a;color:#fff;font:inherit;font-size:16px;font-weight:700}
 html[data-dark] .onbnext,html[data-theme="navy"] .onbnext{background:#1c8f86;color:#04181a}
+
+/* v217: علامات الحفظ */
+.qmklist{display:grid;gap:8px;margin-top:6px;max-height:38vh;overflow:auto}
+.qmkrow{display:flex;gap:8px;align-items:stretch}
+.qmkgo{flex:1;min-height:46px;border-radius:12px;border:1px solid rgba(20,112,106,.22);background:rgba(20,112,106,.06);
+  color:inherit;font:inherit;font-size:15px;text-align:right;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.qmkgo span{font-size:12px;opacity:.65}
+.qmkdel{min-width:44px;min-height:46px;border-radius:12px;border:1px solid rgba(20,112,106,.18);background:none;color:inherit;font-size:16px}
+.qmkempty{font-size:14px;opacity:.65;padding:8px 2px}
+html[data-dark] .qmkgo,html[data-theme="navy"] .qmkgo{background:rgba(143,216,207,.08);border-color:rgba(143,216,207,.22)}

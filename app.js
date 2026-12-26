@@ -968,6 +968,70 @@ function wirdAdd(delta){
   if(sn && delta > 0){ sn.classList.add("pulse"); setTimeout(function(){ sn.classList.remove("pulse"); }, 160); }
   if(!was && n >= w.target) toast("تم ورد اليوم، تقبّل الله");
 }
+/* ===== v217: علامات الحفظ بأسماء ===== */
+(function qMarks(){
+  var btn = $("qMarkBtn"), back = $("qMkBack"), panel = $("qMkPanel");
+  if(!btn || !panel) return;
+  var inp = $("qMkName"), add = $("qMkAdd"), list = $("qMkList"), where = $("qMkWhere");
+  function marks(){
+    if(!S.marks) S.marks = [];
+    return S.marks;
+  }
+  function render(){
+    var m = marks();
+    if(where) where.textContent = m.length ? toAr(m.length) + " علامة" : "مفيش علامات لسه";
+    if(!list) return;
+    if(!m.length){ list.innerHTML = '<div class="qmkempty">لسه مفيش علامات. سمّي علامة واحفظها.</div>'; return; }
+    list.innerHTML = m.map(function(x, i){
+      return '<div class="qmkrow" data-i="' + i + '">' +
+        '<button class="qmkgo" data-i="' + i + '">' + (x.name || "علامة") +
+        '<span>' + (x.surahName ? x.surahName + " · " : "") + "صفحة " + toAr(x.page) + '</span></button>' +
+        '<button class="qmkdel" data-del="' + i + '" aria-label="امسح العلامة">✕</button>' +
+      '</div>';
+    }).join("");
+  }
+  function open(){
+    render();
+    panel.style.display = "block"; back.style.display = "block";
+    if(inp){ inp.value = ""; setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60); }
+  }
+  function close(){ panel.style.display = "none"; back.style.display = "none"; }
+  function saveMark(){
+    var nm = inp ? String(inp.value || "").trim() : "";
+    if(!nm){ toast("اكتب اسم للعلامة"); return; }
+    marks().push({
+      name: nm, page: pageNo,
+      surah: curSurah ? curSurah.number : 0,
+      surahName: curSurah ? curSurah.name : "",
+      at: Date.now()
+    });
+    save(); render();
+    if(inp) inp.value = "";
+    toast("اتحفظت: " + nm);
+  }
+  btn.addEventListener("click", open);
+  if(back) back.addEventListener("click", close);
+  var cl = $("qMkClose"); if(cl) cl.addEventListener("click", close);
+  if(add) add.addEventListener("click", saveMark);
+  if(inp) inp.addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); saveMark(); } });
+  if(list) list.addEventListener("click", function(e){
+    var d = e.target.closest ? e.target.closest("[data-del]") : null;
+    if(d){
+      var i = Number(d.getAttribute("data-del"));
+      var m = marks();
+      if(m[i]){ var nm = m[i].name; m.splice(i, 1); save(); render(); toast("اتمسحت: " + nm); }
+      return;
+    }
+    var g = e.target.closest ? e.target.closest("[data-i]") : null;
+    if(!g) return;
+    var k = marks()[Number(g.getAttribute("data-i"))];
+    if(!k) return;
+    close();
+    if(k.surah) openSurah(k.surah, 0);
+    setTimeout(function(){ if(k.page) renderPage(k.page, 0); }, 900);
+  });
+})();
+
 /* ===== v216: onboarding — ٣ شاشات أول مرة بس ===== */
 (function onboarding(){
   var KEY = "qr_onb_v1", tries = 0, i = 0;
@@ -1831,7 +1895,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "216";
+var APPVER = "217";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
