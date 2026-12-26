@@ -124,3 +124,4 @@ html, body, #qtext{-webkit-text-size-adjust:100%!important;text-size-adjust:100%
 #qtext .mpage.mlines.qcf .ayah.cur{padding:1px 2px!important;margin:0!important}
 /* v192: منع pinch-zoom جوه صفحة المصحف — b10.css كان بيسمح بيها فبتفضل عالقة */
 #view-quran.reading #qtext{touch-action:pan-y!important}
+#qtext .mpage.mlines.qcf .qcfnum{width:1.42em!important;height:1.42em!important;vertical-align:-.22em!important}

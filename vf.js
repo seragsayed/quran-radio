@@ -137,6 +137,9 @@
       var W = availW;
       if (W < 180) W = 180;
       var H = Math.round(W * RATIO);
+      /* v197: الصفحة تاخد المساحة المتاحة كلها — مفيش سكرول جوه الصفحة ولا قصّ
+         لآخر سطر. العرض يفضل كامل، والخط بيتظبط على الارتفاع المتاح. */
+      if (avail > 240 && H > avail - 40) H = avail - 40;   /* ٤٠ = رقم الصفحة + هامشه */
 
       var padX = Math.max(2, Math.round(W * 0.006));   /* v191: حشو جانبي أدنى — النص ياخد عرض الشاشة */
       var padT = Math.max(5, Math.round(H * 0.016));
@@ -194,7 +197,17 @@
       if (fs < 9) fs = 9;
       host.style.setProperty('--qsize', fs + 'px');
 
-      var pitch = ch / rows;                     /* الصفوف متوزّعة على ارتفاع الصفحة؛ ولو ده أقل من ٢٫٣٢×الخط الخط بيصغر فوق */
+      var pitch = ch / rows;
+      /* v197: وردة رقم الآية بتتقاس من الصف نفسه — كانت أطول من صفها فبتداخل السطر اللي تحته */
+      var ns = Math.round(pitch * 0.74);
+      lines.forEach(function (l) {
+        [].forEach.call(l.querySelectorAll('.num, .qcfnum'), function (n) {
+          n.style.setProperty('height', ns + 'px', 'important');
+          n.style.setProperty('width', ns + 'px', 'important');
+          n.style.setProperty('font-size', Math.round(pitch * 0.40) + 'px', 'important');
+          n.style.setProperty('vertical-align', (-Math.round(pitch * 0.10)) + 'px', 'important');
+        });
+      });                     /* الصفوف متوزّعة على ارتفاع الصفحة؛ ولو ده أقل من ٢٫٣٢×الخط الخط بيصغر فوق */
       var pageH = H;                             /* مقاس صفحة موحّد ١٫٨٩ × العرض */
       pg.style.height = px(pageH);
       pg.style.gridTemplateRows = 'repeat(' + rows + ',' + px(pitch) + ')';
