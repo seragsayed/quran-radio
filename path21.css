@@ -22,11 +22,17 @@ html[data-theme="navy"] #view-downloads,html[data-theme="green"] #view-downloads
 }
 
 /* ------------------------------- التبويبات ------------------------------- */
-.p21-tabs{display:flex;gap:6px;margin:0 0 14px;padding:4px;background:var(--fieldbg);
-  border:1px solid var(--line2);border-radius:99px}
+.p21-tabs{
+  position:relative;display:flex;align-items:stretch;gap:4px;margin:0 0 14px;
+  height:44px;padding:3px;box-sizing:border-box;
+  background:var(--fieldbg);border:1px solid var(--line2);border-radius:99px;
+  overflow:hidden                      /* الكبسولة المختارة تفضل جوّه التراك بالحرف */
+}
 .p21-tabs button{
-  flex:1;min-height:36px;border:0;background:transparent;border-radius:99px;
-  font-family:inherit;font-size:12.5px;font-weight:700;color:var(--p21-2);cursor:pointer
+  flex:1;height:36px;min-height:0;padding:0 8px;border:0;border-radius:99px;
+  background:transparent;font-family:inherit;font-size:12.5px;font-weight:700;
+  color:var(--p21-2);cursor:pointer;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center
 }
 .p21-tabs button.on{background:var(--gold);color:#fff}
 html[data-theme="navy"] .p21-tabs button.on,html[data-theme="green"] .p21-tabs button.on{color:#06201E}
