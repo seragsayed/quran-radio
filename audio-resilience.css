@@ -1,0 +1,59 @@
+/* =========================================================================
+   audio-resilience.css — واجهة مقاومة انقطاع الصوت
+   هوية التيل فقط: #0B3D3A · #14706A · #2E9A90 · #F5F0E6 · #14201F
+   مفيش ذهبي هنا (الذهبي جوّه صفحة المصحف بس)، والباقي بياخد توكنز الثيم
+   الموجودة أصلًا (--text / --muted / --line / --fieldbg / --accentsoft)
+   عشان تشتغل في الوضعين الفاتح والغامق.
+   كل العناصر في مسار الصفحة العادي: مفيش absolute ولا تغطية لأي حاجة.
+   ========================================================================= */
+
+/* ---------- مؤشر جودة الاتصال ---------- */
+.ar-q{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;line-height:1.2;color:var(--muted);
+  margin-top:-2px;max-width:100%;
+}
+.ar-q[hidden]{display:none!important}
+.ar-qdot{width:7px;height:7px;border-radius:50%;background:var(--muted2);flex:0 0 auto}
+.ar-q[data-lv="strong"] .ar-qdot{background:#2E9A90}
+.ar-q[data-lv="mid"] .ar-qdot{background:#14706A}
+.ar-q[data-lv="weak"] .ar-qdot,
+.ar-q[data-lv="off"] .ar-qdot{background:#C9773F}
+
+/* ---------- لوحة الخطأ ---------- */
+.ar-panel{
+  width:100%;max-width:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  text-align:center;
+  padding:10px 12px;border:1px solid var(--line);border-radius:14px;
+  background:var(--fieldbg);
+}
+.ar-panel[hidden]{display:none!important}
+.ar-panel[data-kind="offline"]{border-color:rgba(201,119,63,.55)}
+
+.ar-kind{font-size:13px;font-weight:700;line-height:1.4;color:var(--text)}
+.ar-panel[data-kind="offline"] .ar-kind,
+.ar-panel[data-kind="missing"] .ar-kind{color:#C9773F}
+
+.ar-msg{font-size:12px;line-height:1.6;color:var(--muted);max-width:34ch}
+
+.ar-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
+
+.ar-btn{
+  font-family:inherit;font-size:13px;line-height:1.2;
+  color:rgb(var(--accent-rgb));background:transparent;
+  border:1px solid var(--line);border-radius:999px;
+  padding:8px 16px;min-height:36px;cursor:pointer;
+  transition:transform .12s ease;
+}
+.ar-btn:active{transform:scale(.97)}
+.ar-btn[hidden]{display:none!important}
+.ar-btn-main{color:var(--text);background:var(--accentsoft);border-color:transparent}
+
+/* ---------- ٣٢٠px ---------- */
+@media (max-width:360px){
+  .ar-panel{padding:9px 10px;border-radius:12px}
+  .ar-msg{font-size:11.5px}
+  .ar-btns{gap:6px}
+  .ar-btn{flex:1 1 auto;padding:8px 10px;font-size:12.5px}
+}
