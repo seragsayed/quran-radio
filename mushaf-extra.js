@@ -8,6 +8,9 @@
     ٢٢-١  آية عشوائية
     ٢٢-٣  وضع التركيز (يخفي كل حاجة إلا صفحة المصحف)
     ٢٢-٥  مشاركة الصفحة كصورة
+    ٢٢-٦  ارجع لآخر آية سمعتها (صف في «أدوات المصحف» — بيظهر بس لو فيه آية متسجلة)
+    ٢٢-٧  حفظ الآية العشوائية في العلامات (شريط نتيجة تحت صفحة المصحف)
+    ٢٢-٨  مسح قايمة «آخر ٥ آيات» — بتأكيد
 
    المسبحة وآخر ٥ آيات مسار ٢٣ هما اللي ماسكينهم — مش موجودين هنا عمدًا
    عشان مايبقاش فيه عدّادين ولا صفين متكررين.
@@ -37,6 +40,12 @@
     return "سورة " + num(n);
   }
   function go(view) { try { if (QR.showView) QR.showView(view); } catch (e) { } }
+  function addCSS(css) {
+    var st = document.createElement("style");
+    st.setAttribute("data-m22x", "1");
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
 
   /* ---------------- نص المصحف (نفس ملف التطبيق) ---------------- */
   var TEXT = null, TEXT_WAIT = [], TEXT_ASKED = false, TOTAL = 0, CUM = [];
@@ -102,8 +111,198 @@
       if (!pick) return;
       var s = pick.s, a = idx - pick.start + 1;
       openAyah(s, a);
-      toast(sName(s) + " · آية " + num(a));
+      showRandBar(s, a);          /* شريط النتيجة: نفس الخبر + زرار الحفظ */
     });
+  }
+
+  /* ================================================================
+     ٢٢-٦) ارجع لآخر آية سمعتها
+     app.js بيسجّل موضع المشغّل في qr_resume_v1 (kind / src / t / at)،
+     وsrc بيتكتب «سورة:آية» وقت تشغيل آية من المصحف. لو بعدها اتشغّلت
+     الإذاعة، app.js بيكتب فوق نفس المفتاح — فبنحتفظ بآخر آية قرآنية في
+     مفتاح لوحدنا عشان الصف ما يختفيش لمجرد إنه سمع راديو بعدها.
+     لو مفيش آية متسجلة خالص: الصف ما بيتعرضش — مش زرار معطّل.
+     ================================================================ */
+  var RKEY = "qr_resume_v1", HKEY = "m22_last_heard";
+  function heardFromPlayer() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(RKEY) || "null"); } catch (e) { d = null; }
+    if (!d || d.kind !== "quran" || !d.src) return null;
+    var p = String(d.src).split(":");
+    var s = Number(p[0]), a = Number(p[1]);
+    if (!(s >= 1 && s <= 114) || !(a >= 1 && a <= 300)) return null;
+    return { s: s, a: a, at: Number(d.at) || 0 };
+  }
+  function lastHeard() {
+    var h = null;
+    try { h = JSON.parse(localStorage.getItem(HKEY) || "null"); } catch (e) { h = null; }
+    if (!h || !h.s || !h.a) return null;
+    return { s: Number(h.s), a: Number(h.a), at: Number(h.at) || 0 };
+  }
+  function trackHeard() {
+    var p = heardFromPlayer();
+    if (!p) {
+      /* المفتاح اتفضّى (مسح بيانات) — نمشي معاه */
+      try { if (localStorage.getItem(RKEY) === null) localStorage.removeItem(HKEY); } catch (e) { }
+      return;
+    }
+    var h = lastHeard();
+    /* نفس الآية: مش بنكتب كل ٣ ثواني — بس لو الوقت اتغيّر أكتر من دقيقة */
+    if (h && h.s === p.s && h.a === p.a && Math.abs(h.at - p.at) < 60000) return;
+    try { localStorage.setItem(HKEY, JSON.stringify(p)); } catch (e) { }
+  }
+  function goLastHeard() {
+    var h = lastHeard() || heardFromPlayer();
+    if (!h) { toast("لسه ما سمعتش آية من المشغل"); return; }
+    closeSheet();
+    setTimeout(function () {
+      openAyah(h.s, h.a);
+      toast("آخر آية سمعتها: " + sName(h.s) + " · آية " + num(h.a) + (h.at ? " — " + ago(h.at) : ""));
+    }, 90);
+  }
+  function heardRow(body) {
+    var h = lastHeard() || heardFromPlayer();
+    if (!h) return null;
+    var before = body.lastElementChild;
+    toolRow(body, IC_HEARD, "ارجع لآخر آية سمعتها",
+      sName(h.s) + " · آية " + num(h.a) + (h.at ? " — " + ago(h.at) : ""),
+      function () { goLastHeard(); });
+    var b = body.lastElementChild;
+    if (!b || b === before) return null;
+    b.id = "m22HeardRow";
+    return b;
+  }
+  /* الصف بيتحط آخر الشيت بعد صفوف المسارات التانية (المقارنة والسجدة) —
+     مفيش صف موجود بيتغيّر مكانه ولا ترتيبه. */
+  function placeHeardRow() {
+    var el = document.querySelector(".m22-sheet");
+    if (!el || !el.classList.contains("on")) return;
+    /* شيت «أدوات المصحف» بس — مش شيت المسبحة ولا آخر ٥ آيات */
+    if (el.id !== "m22ToolsSheet") return;
+    var body = el.querySelector(".m22-body");
+    if (!body) return;
+    var mine = body.querySelector("#m22HeardRow");
+    if (!(lastHeard() || heardFromPlayer())) {
+      if (mine && mine.parentNode) mine.parentNode.removeChild(mine);
+      return;
+    }
+    if (!mine) mine = heardRow(body);
+    if (mine && body.lastElementChild !== mine) body.appendChild(mine);
+  }
+
+  /* ================================================================
+     ٢٢-٧) حفظ الآية العشوائية في العلامات
+     العلامات ملك features.js (مفتاح qr_f_marks) وبيقراها مرة واحدة وقت
+     التشغيل، فلو كتبنا المفتاح بإيدينا القايمة والتزيين على الصفحة ما
+     بيتحدّثوش. عشان كده بنحفظ من نفس مساره (زرار «علامة» بتاعه):
+     بنعلّم الآية إنها المقصودة، بعدين بنفتح شيت العلامة ونضغط حفظ.
+     ================================================================ */
+  /* بيرجع true لو العلامة اتحفظت (أو كانت محفوظة بالفعل) */
+  function saveToMarks(s, a, tries) {
+    var key = s + ":" + a;
+    var el = document.querySelector('#qtext [data-ayah="' + key + '"]');
+    var fab = $("fFabMark");
+    if (!el || !fab) {
+      /* الصفحة ممكن تكون لسه بترسم — بنستنى لحد ثانية ونص قبل الاحتياطي */
+      if ((tries || 0) < 12) { setTimeout(function () { saveToMarks(s, a, (tries || 0) + 1); }, 120); return false; }
+      return marksFallback(key);
+    }
+    /* features.js بياخد «الآية المقصودة» من آخر ضغطة على المصحف، فضغطة
+       واحدة على الآية دي بتخلّي العلامة عليها بالظبط — وبنرجّع التحديد
+       زي ما كان بعد الحفظ. */
+    var wasSel = el.classList.contains("sel");
+    if (!wasSel) { try { el.click(); } catch (e) { } }
+    fab.click();
+    var box = document.querySelector(".f-sheet");
+    var save = null, del = null, btns = box ? box.querySelectorAll(".f-btn") : [];
+    for (var i = 0; i < btns.length; i++) {
+      var t = (btns[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (t.indexOf("احفظ العلامة") === 0 || t.indexOf("احفظ الاسم") === 0) save = btns[i];
+      else if (t.indexOf("شيل العلامة") === 0) del = btns[i];
+    }
+    var out = false;
+    if (box && del) {
+      /* الآية عليها علامة خلاص — «شيل العلامة» هو اللي بيبان في الشيت */
+      closeFeatSheet(box);
+      toast("الآية دي محفوظة في العلامات بالفعل");
+      out = true;
+    } else if (box && save) {
+      save.click();          /* features.js بيحفظ + بيحدّث القايمة والتزيين + بيقفل شيطه */
+      out = true;
+    } else {
+      if (box) closeFeatSheet(box);
+      out = marksFallback(key);
+    }
+    if (!wasSel) {
+      var clr = $("qSelClear");
+      if (clr) { try { clr.click(); } catch (e) { } }
+    }
+    if (out) hideRandBar();
+    return out;
+  }
+  function closeFeatSheet(box) {
+    var x = box.querySelector(".f-x");
+    if (x) { try { x.click(); } catch (e) { } }
+  }
+  /* احتياطي: لو features.js اتغيّر ومابقاش فيه زرار العلامة */
+  function marksFallback(key) {
+    var arr = [];
+    try { arr = JSON.parse(localStorage.getItem("qr_f_marks") || "[]"); } catch (e) { arr = []; }
+    if (!Array.isArray(arr)) arr = [];
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] && arr[i].key === key) { toast("الآية دي محفوظة في العلامات بالفعل"); return true; }
+    }
+    arr.unshift({ key: key, name: "علامة " + num(arr.length + 1), ts: Date.now() });
+    try { localStorage.setItem("qr_f_marks", JSON.stringify(arr)); } catch (e) { toast("مقدرتش أحفظ العلامة"); return false; }
+    toast("اتحفظت في العلامات");
+    return true;
+  }
+
+  /* شريط نتيجة «آية عشوائية» — بيظهر تحت صفحة المصحف ومعاه زرار الحفظ */
+  var rb = null, rbKey = "";
+  function randBarEl() {
+    if (rb && rb.parentNode) return rb;
+    rb = mk("div", "m22-rb");
+    rb.id = "m22RandBar";
+    document.body.appendChild(rb);
+    return rb;
+  }
+  function hideRandBar() {
+    if (rb) rb.classList.remove("on");
+    rbKey = "";
+  }
+  function showRandBar(s, a) {
+    var el = randBarEl();
+    rbKey = s + ":" + a;
+    el.innerHTML = "";
+    var ic = mk("span", "m22-rb-i");
+    ic.innerHTML = IC_RAND;
+    var tx = mk("span", "m22-rb-t");
+    tx.appendChild(mk("b", null, sName(s) + " · آية " + num(a)));
+    tx.appendChild(mk("i", null, "آية عشوائية"));
+    var sv = mk("button", "m22-btn gold m22-rb-b", "حفظ في العلامات");
+    sv.type = "button";
+    sv.setAttribute("aria-label", "حفظ الآية في العلامات");
+    sv.addEventListener("click", function () {
+      if (sv.__busy) return;
+      sv.__busy = 1;
+      if (saveToMarks(s, a, 0)) hideRandBar();
+      else setTimeout(function () { sv.__busy = 0; }, 1800);
+    });
+    var x = mk("button", "m22-rb-x", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", "إخفاء");
+    x.addEventListener("click", hideRandBar);
+    el.appendChild(ic); el.appendChild(tx); el.appendChild(sv); el.appendChild(x);
+    el.classList.add("on");
+  }
+  function tickRandBar() {
+    trackHeard();
+    if (!rb || !rb.classList.contains("on")) return;
+    var view = document.getElementById("view-quran");
+    var reading = view && view.classList.contains("reading");
+    var here = rbKey ? document.querySelector('#qtext [data-ayah="' + rbKey + '"]') : null;
+    if (!reading || !here) hideRandBar();
   }
 
   /* ================================================================
@@ -323,8 +522,47 @@
         });
       }
       body.appendChild(list);
+      if (arr.length) body.appendChild(clearRow());
       body.appendChild(mk("div", "m22-note", "بيتسجّل لوحده كل ما تقرا آية. دوس على أي واحدة تفتحها."));
     });
+  }
+
+  /* ================================================================
+     ٢٢-٨) مسح قايمة «آخر ٥ آيات»
+     القايمة بتتكتب من settings-extra.js (window.SX.last) كل ١.٥ ثانية،
+     فبنفضّي نفس المصفوفة اللي في الذاكرة قبل التخزين — وإلا كانت رجعت
+     تاني أول ما يقلب صفحة.
+     ================================================================ */
+  function clearLast5() {
+    try {
+      var L = (window.SX && typeof window.SX.last === "function") ? window.SX.last() : null;
+      if (L && typeof L.length === "number") L.length = 0;
+    } catch (e) { }
+    try { localStorage.setItem(LKEY, "[]"); } catch (e) { }
+  }
+  function clearRow() {
+    var box = mk("div", "m22-clr");
+    var q = mk("div", "m22-clr-q", "هتمسح القايمة كلها. متأكد؟");
+    var row = mk("div", "m22-btnrow m22-clr-no");
+    var bClr = mk("button", "m22-btn m22-clr-b");
+    bClr.type = "button";
+    bClr.setAttribute("aria-label", "مسح قايمة آخر ٥ آيات");
+    bClr.innerHTML = IC_TRASH + '<span>مسح القائمة</span>';
+    var row2 = mk("div", "m22-btnrow m22-clr-yes");
+    var bYes = mk("button", "m22-btn gold", "امسح");
+    var bNo = mk("button", "m22-btn", "إلغاء");
+    bYes.type = "button"; bNo.type = "button";
+    bClr.addEventListener("click", function () { box.classList.add("ask"); });
+    bNo.addEventListener("click", function () { box.classList.remove("ask"); });
+    bYes.addEventListener("click", function () {
+      clearLast5();
+      openLast5();                    /* نفس الشيت بيتعاد بناؤه — من غير قفل وفتح */
+      toast("اتمسحت القايمة");
+    });
+    row.appendChild(bClr);
+    row2.appendChild(bYes); row2.appendChild(bNo);
+    box.appendChild(q); box.appendChild(row); box.appendChild(row2);
+    return box;
   }
 
   /* ================================================================
@@ -344,6 +582,9 @@
     var el = sheetEl();
     sheetOnClose = null;
     el.innerHTML = "";
+    /* ID ثابت لشيت «أدوات المصحف» عشان أي مسار تاني يعرف إن ده شيت الأدوات */
+    if (title === "أدوات المصحف") el.id = "m22ToolsSheet";
+    else el.removeAttribute("id");
     var hd = mk("div", "m22-hd");
     hd.appendChild(mk("b", null, title));
     var x = mk("button", "m22-x", "✕");
@@ -357,6 +598,9 @@
     build(body);
     back.classList.add("on");
     el.classList.add("on");
+    /* صف «ارجع لآخر آية سمعتها» بيتحط بعد ما صفوف المسارات التانية تتركّب */
+    setTimeout(placeHeardRow, 150);
+    setTimeout(placeHeardRow, 420);
   }
   function closeSheet() {
     if (back) back.classList.remove("on");
@@ -1011,6 +1255,8 @@
   var IC_SHOT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5.4" width="16.8" height="13.2" rx="2.4"/><circle cx="12" cy="12" r="3.1"/><path d="M8.2 5.4 9.6 3.8h4.8l1.4 1.6"/></svg>';
   var IC_LAST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 6.4h8.2"/><path d="M4.6 12h8.2"/><path d="M4.6 17.6h5.4"/><path d="M19.4 8.4v9.2l-3.2-1.9"/></svg>';
   var IC_TAS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.4" r="1.7"/><circle cx="5.8" cy="9.2" r="1.7"/><circle cx="18.2" cy="9.2" r="1.7"/><circle cx="5.8" cy="15.8" r="1.7"/><circle cx="18.2" cy="15.8" r="1.7"/><circle cx="12" cy="19.6" r="1.7"/></svg>';
+  var IC_HEARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 12a7.6 7.6 0 1 0 2.6-5.7"/><path d="M4.1 4.7v4.2h4.2"/><path d="M12 8.2v4.1l3 1.9"/></svg>';
+  var IC_TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 6.6h14.4"/><path d="M9.4 6.6V4.8h5.2v1.8"/><path d="M6.8 6.6l.8 12.1a1.6 1.6 0 0 0 1.6 1.5h5.6a1.6 1.6 0 0 0 1.6-1.5l.8-12.1"/><path d="M10.4 10.4v6.1"/><path d="M13.6 10.4v6.1"/></svg>';
   var IC_TOOLS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2.1"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2.1"/><path d="M4 17h9"/><path d="M17 17h3"/><circle cx="15" cy="17" r="2.1"/></svg>';
 
   function toolRow(body, icon, label, hint, fn) {
@@ -1136,9 +1382,43 @@
     document.body.appendChild(b);
   }
 
+  /* ================================================================
+     ستايل الزيادات (شريط نتيجة الآية العشوائية + زرار مسح القايمة)
+     مفيش أي لون مكتوب هنا: كل لون من متغيرات التطبيق زي باقي الملف.
+     ================================================================ */
+  var CSS22X = [
+    /* شريط نتيجة «آية عشوائية» — فوق صف الأدوات، بيختفي لوحده لو الصفحة اتقلبت */
+    ".m22-rb{position:fixed;inset-inline:10px;bottom:calc(152px + env(safe-area-inset-bottom));z-index:45;",
+    "display:none;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);",
+    "border:1px solid var(--line);box-shadow:0 14px 30px -20px var(--shadow)}",
+    ".m22-rb.on{display:flex;animation:m22rb .18s ease-out}",
+    "@keyframes m22rb{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}",
+    ".m22-rb-i{flex:0 0 auto;display:flex;align-items:center;color:var(--gold-soft)}",
+    ".m22-rb-i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
+    ".m22-rb-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:start}",
+    ".m22-rb-t b{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+    ".m22-rb-t i{font-style:normal;font-size:10px;color:var(--muted)}",
+    ".m22-rb .m22-rb-b{flex:0 0 auto;min-height:34px;padding:0 11px;font-size:11.5px}",
+    ".m22-rb-x{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);",
+    "background:transparent;color:var(--muted);font-size:12px;line-height:1;cursor:pointer;padding:0}",
+    "body.m22-focus .m22-rb{display:none!important}",
+    /* زرار مسح قايمة آخر ٥ آيات + التأكيد */
+    ".m22-clr{margin-top:10px}",
+    ".m22-clr-q{display:none;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.8;margin:0 2px 8px}",
+    ".m22-clr-yes{display:none}",
+    ".m22-clr.ask .m22-clr-q{display:block}",
+    ".m22-clr.ask .m22-clr-yes{display:flex}",
+    ".m22-clr.ask .m22-clr-no{display:none}",
+    ".m22-clr-b{color:var(--gold-soft);border-color:var(--line);gap:7px}",
+    ".m22-clr-b svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}"
+  ].join("");
+
   /* ---------------- تشغيل ---------------- */
   function boot() {
     loadPrefs();
+    addCSS(CSS22X);
+    trackHeard();
+    setInterval(tickRandBar, 1000);
     mountToolbar();
     [300, 900, 1800, 3000].forEach(function (t) { setTimeout(placeToolsBtn, t); });
     window.addEventListener("resize", function () { setTimeout(fitRow, 220); });

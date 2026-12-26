@@ -429,7 +429,9 @@
     return b;
   }
   function ensureSheetRows() {
-    var sheet = document.querySelector(".m22-sheet");
+    /* شيت «أدوات المصحف» بس (mushaf-extra.js بيحطله الـID ده) — قبل كده
+       كانت الصفوف بتتضاف لأي شيت مصحف مفتوح (المسبحة / آخر ٥ آيات). */
+    var sheet = document.getElementById("m22ToolsSheet");
     if (!sheet || !sheet.classList.contains("on")) return;
     var body = sheet.querySelector(".m22-body");
     if (!body) return;
