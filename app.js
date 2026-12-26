@@ -968,6 +968,85 @@ function wirdAdd(delta){
   if(sn && delta > 0){ sn.classList.add("pulse"); setTimeout(function(){ sn.classList.remove("pulse"); }, 160); }
   if(!was && n >= w.target) toast("تم ورد اليوم، تقبّل الله");
 }
+/* ===== v223: تواريخ آخر تحديث لكل نوع محتوى ===== */
+(function contentDates(){
+  var btn = $("moreDates");
+  if(!btn) return;
+  var ROWS = [
+    ["نص المصحف (الرسم العثماني)", "٢٥ ديسمبر ٢٠٢٦"],
+    ["صفحات المصحف المرسومة", "٢٦ ديسمبر ٢٠٢٦"],
+    ["قصص الأنبياء", "٢٦ ديسمبر ٢٠٢٦"],
+    ["الأذكار", "٢٦ ديسمبر ٢٠٢٦"],
+    ["أدعية القرآن وحصن المسلم", "٢٦ ديسمبر ٢٠٢٦"],
+    ["السيرة", "٢٦ ديسمبر ٢٠٢٦"],
+    ["أحكام التجويد", "٢٦ ديسمبر ٢٠٢٦"],
+    ["قائمة القرّاء", "٢٥ ديسمبر ٢٠٢٦"]
+  ];
+  function build(){
+    var ov = document.createElement("div");
+    ov.className = "dcov";
+    ov.innerHTML = '<div class="dccard" role="dialog" aria-modal="true" aria-label="تواريخ المحتوى">' +
+      '<div class="dchd"><b>تواريخ المحتوى</b><button class="dcx" aria-label="إغلاق">✕</button></div>' +
+      '<div class="dcbody" id="dcRows"></div></div>';
+    document.body.appendChild(ov);
+    var host = ov.querySelector("#dcRows");
+    ROWS.forEach(function(r){
+      var row = document.createElement("div");
+      row.className = "qab-kv";
+      row.style.display = "flex";
+      row.style.justifyContent = "space-between";
+      row.style.gap = "10px";
+      row.style.fontSize = "15px";
+      row.innerHTML = "<span>" + r[0] + "</span><b>" + r[1] + "</b>";
+      host.appendChild(row);
+    });
+    var note = document.createElement("div");
+    note.className = "qmkempty";
+    note.textContent = "التواريخ دي بتتغير لما المحتوى نفسه يتغير، مش لما التطبيق يتحدث.";
+    host.appendChild(note);
+    ov.querySelector(".dcx").addEventListener("click", function(){ ov.remove(); });
+    ov.addEventListener("click", function(e){ if(e.target === ov) ov.remove(); });
+  }
+  btn.addEventListener("click", build);
+})();
+
+/* ===== v223: اسمع وأنت مشغول — طابور قصص قصيرة ورا بعض ===== */
+(function busyListen(){
+  var btn = $("moreBusyListen");
+  if(!btn) return;
+  var queue = [], qi = 0, on = false, expect = "";
+  function build(){
+    var arr = (window.STORIES_SERIES || []).filter(function(s){ return s && s.state === "live"; });
+    arr.sort(function(a, b){ return (Number(a.duration) || 9999) - (Number(b.duration) || 9999); });
+    return arr;
+  }
+  function playOne(){
+    if(qi >= queue.length){ on = false; toast("خلصت الحلقات"); return; }
+    var s = queue[qi];
+    expect = s.id;
+    openStory(s.id, true);
+    toast("بتسمع: " + s.name + " · " + toAr(qi + 1) + " من " + toAr(queue.length));
+  }
+  function start(){
+    queue = build(); qi = 0; on = true;
+    if(!queue.length){ toast("مفيش حلقات جاهزة"); return; }
+    playOne();
+  }
+  /* العنصر بيتعمل وقت أول تشغيل، فالاستماع على مستوى المستند مش على العنصر */
+  if(!window.__busyEndHooked){
+    window.__busyEndHooked = 1;
+    document.addEventListener("ended", function(e){
+      var el = e.target;
+      if(!el || el.id !== "storyAudio") return;
+      if(!on) return;
+      if(expect && String(el.currentSrc || "").indexOf(expect) === -1){ on = false; return; }
+      qi++;
+      setTimeout(playOne, 400);
+    }, true);
+  }
+  btn.addEventListener("click", start);
+})();
+
 /* ===== v220: تحويل التاريخ هجري ↔ ميلادي (أم القرى من الجهاز) ===== */
 (function dateConv(){
   var CAL = "islamic-umalqura";
@@ -1995,7 +2074,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "222";
+var APPVER = "223";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3323,6 +3402,11 @@ function pageOfAyah(surah, ayah){
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && panel.style.display === "block") close(); });
 })();
 
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape") return;
+  var qv = document.getElementById("view-quran");
+  if(qv && qv.classList.contains("reading")) closeReader();
+});
 function closeReader(){
   try{ stopQuranAudio(); }catch(e){}
   document.getElementById("view-quran").classList.remove("reading");
