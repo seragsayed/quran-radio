@@ -266,6 +266,8 @@
 
   /* ======================== ٦) «حول»: زرار «راجع التحديثات» ======================== */
   function injectAbout() {
+    /* زرار «راجع التحديثات» بقى في about.js بس — واحد مش اتنين */
+    return;
     var view = $("view-about");
     if (!view || view.querySelector("#wnAboutCard")) return;
     var body = view.querySelector(".vhead") ? view.querySelector(".vhead").parentNode : view;

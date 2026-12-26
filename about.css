@@ -1,0 +1,251 @@
+/* ============================================================================
+   about.css — «حول والمساعدة والدعم» لتطبيق إذاعة القرآن الكريم
+   ----------------------------------------------------------------------------
+   ملف مستقل تمامًا. مفيش أي تعديل على أي ستايل قديم، وكل الكلاسّات هنا
+   بتبدأ بـ qab- عشان متلمسش حاجة في التطبيق.
+
+   الهوية: #0B3D3A · #14706A · #2E9A90 · #F5F0E6 · #14201F
+   الذهبي مش مستخدم هنا خالص (الذهبي لمصحف بس).
+
+   الألوان كلها من توكنز التطبيق لو موجودة (--bg --card --text --muted
+   --line --line2 --fieldbg --accentsoft)، وفيها بديل ثابت لو الملف
+   اتفتح لوحده. الوضع الليلي بييجي لوحده من التوكنز + شوية قواعد لـ
+   [data-dark].
+   ========================================================================== */
+
+/* ---------- ١) الغلاف ---------- */
+.qab{
+  position:fixed; inset:0; z-index:70;
+  display:none; flex-direction:column;
+  background:var(--bg,#F5F0E6);
+  color:var(--text,#14201F);
+  font-family:"Cairo","SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+
+  --qab-card:var(--card,#FFFDF7);
+  --qab-text:var(--text,#14201F);
+  --qab-muted:var(--muted,#5E6E6A);
+  --qab-muted2:var(--muted2,#8C9A96);
+  --qab-line:var(--line2,rgba(11,61,58,.14));
+  --qab-line2:var(--line,rgba(20,112,106,.34));
+  --qab-acc:var(--teal,#14706A);
+  --qab-acc-d:var(--teal-d,#0B3D3A);
+  --qab-acc-l:#2E9A90;
+  --qab-soft:var(--accentsoft,rgba(20,112,106,.10));
+  --qab-field:var(--fieldbg,#FFFDF7);
+}
+.qab.on{display:flex}
+html.qab-lock,html.qab-lock body{overflow:hidden}
+
+html[data-dark] .qab,
+html[data-theme="navy"] .qab{
+  --qab-acc:#2E9A90;
+  --qab-acc-d:#9FE0D6;
+  --qab-soft:rgba(46,154,144,.16);
+  --qab-line:rgba(255,255,255,.09);
+  --qab-line2:rgba(46,154,144,.34);
+}
+
+/* ---------- ٢) الهيدر ---------- */
+.qab-top{
+  flex:0 0 auto; position:relative; z-index:2;
+  display:flex; align-items:center; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:var(--navbg,rgba(245,240,230,.97));
+  border-bottom:1px solid var(--qab-line);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+.qab-back{
+  flex:0 0 auto; width:34px; height:34px; padding:0;
+  display:grid; place-items:center; cursor:pointer;
+  border-radius:11px; border:1px solid var(--qab-line);
+  background:var(--qab-field); color:var(--qab-acc-d);
+}
+.qab-back svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.qab-title{font-size:14px; font-weight:700; line-height:1.4; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qab-ver{
+  margin-inline-start:auto; flex:0 0 auto;
+  font-size:11px; font-weight:600; color:var(--qab-acc-d);
+  border:1px solid var(--qab-line2); border-radius:999px;
+  padding:3px 9px; background:var(--qab-soft);
+  font-variant-numeric:tabular-nums; direction:ltr;
+}
+
+/* ---------- ٣) الجسم ---------- */
+.qab-body{
+  flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  padding:14px 14px calc(28px + env(safe-area-inset-bottom));
+  overscroll-behavior:contain;
+}
+.qab-in{max-width:460px; margin:0 auto}
+
+/* ---------- ٤) كروت ---------- */
+.qab-card{
+  background:var(--qab-card);
+  border:1px solid var(--qab-line);
+  border-radius:18px;
+  padding:14px;
+  margin-bottom:12px;
+  box-shadow:0 18px 40px -32px var(--shadow,rgba(11,61,58,.22));
+}
+.qab-card>*:last-child{margin-bottom:0}
+.qab-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+.qab-h{font-size:13.5px; font-weight:700; color:var(--qab-acc-d); line-height:1.4}
+.qab-sub{font-size:12.5px; margin:14px 0 2px; padding-top:12px; border-top:1px dashed var(--qab-line)}
+.qab-meta{font-size:11px; color:var(--qab-muted); flex:0 0 auto}
+.qab-p{font-size:12px; line-height:1.95; color:var(--qab-muted); margin:0 0 10px}
+.qab-p b{color:var(--qab-text); font-weight:700}
+.qab-note{
+  font-size:11px; line-height:1.9; color:var(--qab-muted);
+  margin-top:10px; padding-top:10px; border-top:1px dashed var(--qab-line);
+}
+.qab-note:first-child{margin-top:0; padding-top:0; border-top:0}
+
+/* ---------- ٥) صفوف القائمة (الهَب) ---------- */
+.qab-rows{display:flex; flex-direction:column}
+.qab-row{
+  display:flex; align-items:center; gap:11px; width:100%;
+  padding:11px 2px; text-align:start;
+  background:none; border:0; border-bottom:1px solid var(--qab-line);
+  color:inherit; font:inherit; cursor:pointer;
+}
+.qab-row:last-child{border-bottom:0}
+.qab-row:active{background:var(--qab-soft)}
+.qab-ico{
+  flex:0 0 auto; width:36px; height:36px; border-radius:12px;
+  display:grid; place-items:center;
+  background:var(--qab-soft); color:var(--qab-acc);
+  border:1px solid var(--qab-line2);
+}
+.qab-ico svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.qab-rowtx{min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:2px}
+.qab-rowtx b{font-size:13px; font-weight:600; line-height:1.5}
+.qab-rowtx span{font-size:11px; color:var(--qab-muted); line-height:1.7}
+.qab-cv{flex:0 0 auto; width:15px; height:15px; color:var(--qab-muted2)}
+.qab-cv svg{width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+
+/* ---------- ٦) صفوف مفتاح/قيمة ---------- */
+.qab-kv{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:8px 0; border-bottom:1px solid var(--qab-line)}
+.qab-kv:last-child{border-bottom:0}
+.qab-kv span{font-size:11.5px; color:var(--qab-muted)}
+.qab-kv b{font-size:12px; font-weight:600; text-align:end; word-break:break-word}
+.qab-kv b.ltr{direction:ltr; font-variant-numeric:tabular-nums}
+
+/* ---------- ٧) المصادر ---------- */
+.qab-src{padding:9px 0; border-bottom:1px solid var(--qab-line)}
+.qab-src:last-child{border-bottom:0; padding-bottom:0}
+.qab-src b{display:block; font-size:12px; font-weight:600; line-height:1.6}
+.qab-src span{display:block; font-size:11px; color:var(--qab-muted); line-height:1.8; margin-top:1px; overflow-wrap:anywhere}
+.qab-src a{
+  color:var(--qab-acc); text-decoration:none;
+  border-bottom:1px dotted var(--qab-line2);
+  direction:ltr; unicode-bidi:embed; font-size:10.5px;
+  display:inline-block; margin-top:2px; max-width:100%; overflow-wrap:anywhere;
+}
+.qab-src a:active{opacity:.7}
+.qab-un{display:flex; gap:7px; align-items:flex-start; padding:6px 0; font-size:11.5px; line-height:1.8; color:var(--qab-muted)}
+.qab-un:before{content:"•"; color:var(--qab-acc); flex:0 0 auto; font-weight:700}
+
+/* ---------- ٨) الأسئلة الشائعة ---------- */
+.qab-faq{border-bottom:1px solid var(--qab-line)}
+.qab-faq:last-child{border-bottom:0}
+.qab-faq summary{
+  display:flex; align-items:flex-start; gap:8px; cursor:pointer;
+  padding:11px 0; font-size:12.5px; font-weight:600; line-height:1.7;
+  list-style:none; color:var(--qab-text);
+}
+.qab-faq summary::-webkit-details-marker{display:none}
+.qab-faq summary .qab-cv{margin-inline-start:auto; margin-top:4px; transition:transform .2s ease}
+.qab-faq[open] summary .qab-cv{transform:rotate(-90deg)}
+.qab-faq[open] summary{color:var(--qab-acc-d)}
+.qab-faq .qab-a{font-size:11.5px; line-height:1.95; color:var(--qab-muted); padding:0 0 12px 0; margin:0}
+.qab-faq .qab-a b{color:var(--qab-text); font-weight:700}
+
+/* ---------- ٩) الخطوات ---------- */
+.qab-step{display:flex; gap:10px; padding:11px 0; border-bottom:1px dashed var(--qab-line)}
+.qab-step:last-child{border-bottom:0}
+.qab-num{
+  flex:0 0 auto; width:23px; height:23px; border-radius:50%;
+  display:grid; place-items:center;
+  background:var(--qab-soft); border:1px solid var(--qab-line2);
+  color:var(--qab-acc-d); font-size:11px; font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+.qab-steptx b{display:block; font-size:12.5px; font-weight:600; line-height:1.6; margin-bottom:2px}
+.qab-steptx span{font-size:11.5px; color:var(--qab-muted); line-height:1.85}
+
+/* ---------- ١٠) أزرار ---------- */
+.qab-btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; padding:12px; margin-top:10px;
+  border-radius:13px; border:1px solid var(--qab-line2);
+  background:var(--qab-field); color:var(--qab-text);
+  font:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+}
+.qab-btn:first-child{margin-top:0}
+.qab-btn:active{transform:scale(.995)}
+.qab-btn.pri{
+  background:linear-gradient(180deg,#2E9A90,#14706A);
+  border-color:transparent; color:#F7FBF9;
+  box-shadow:0 10px 24px -14px rgba(20,112,106,.8);
+}
+.qab-btn svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.qab-btnrow{display:flex; gap:8px; margin-top:10px}
+.qab-btnrow .qab-btn{margin-top:0}
+
+/* ---------- ١١) نص البلاغ ---------- */
+.qab-pre{
+  background:var(--qab-field); border:1px solid var(--qab-line);
+  border-radius:12px; padding:10px 11px;
+  font-family:inherit; font-size:11px; line-height:1.95;
+  color:var(--qab-muted); white-space:pre-wrap; word-break:break-word;
+  max-height:190px; overflow:auto; margin:0;
+}
+.qab-pre b{color:var(--qab-text); font-weight:700}
+
+/* ---------- ١٢) غلاف التطبيق ---------- */
+.qab-app{display:flex; align-items:center; gap:12px; margin-bottom:12px}
+.qab-app img{
+  flex:0 0 auto; width:56px; height:56px; border-radius:15px;
+  border:1px solid var(--qab-line); background:var(--qab-field);
+}
+.qab-apptx b{display:block; font-size:15px; font-weight:700; line-height:1.4}
+.qab-apptx span{display:block; font-size:11px; color:var(--qab-muted); line-height:1.7; margin-top:2px}
+
+/* ---------- ١٣) ٣٢٠px ---------- */
+@media (max-width:340px){
+  .qab-body{padding:11px 11px calc(24px + env(safe-area-inset-bottom))}
+  .qab-top{padding:calc(9px + env(safe-area-inset-top)) 11px 9px; gap:8px}
+  .qab-card{padding:12px; border-radius:16px}
+  .qab-ico{width:32px; height:32px; border-radius:10px}
+  .qab-ico svg{width:16px; height:16px}
+  .qab-rowtx b{font-size:12.5px}
+  .qab-rowtx span{font-size:10.5px}
+  .qab-title{font-size:13px}
+  .qab-h{font-size:13px}
+  .qab-faq summary{font-size:12px}
+  .qab-btn{font-size:12px; padding:11px}
+  .qab-app img{width:48px; height:48px; border-radius:13px}
+}
+
+/* ---------- ١٤) حركة أقل ---------- */
+@media (prefers-reduced-motion:reduce){
+  .qab-faq summary .qab-cv{transition:none}
+  .qab-btn:active{transform:none}
+}
+
+/* ---------- ١٥) توست بديل (لو التطبيق مش موفّر واحد) ---------- */
+.qab-toast{
+  position:fixed; inset-inline:16px; z-index:80;
+  bottom:calc(24px + env(safe-area-inset-bottom));
+  background:var(--toastbg,#12403B); color:var(--text,#F2F0E6);
+  border:1px solid var(--line,rgba(46,154,144,.28)); border-radius:14px;
+  padding:11px 14px; font-size:12px; text-align:center; line-height:1.7;
+  font-family:"Cairo","SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif;
+  opacity:0; pointer-events:none; transition:opacity .2s ease;
+}
+.qab-toast.on{opacity:1}
+
+/* ---------- ١٦) كيبورد ---------- */
+.qab:focus{outline:none}
+.qab :focus-visible{outline:2px solid var(--qab-acc); outline-offset:2px; border-radius:10px}
