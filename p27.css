@@ -33,6 +33,9 @@
   border:1px solid var(--line);border-radius:99px;padding:3px 9px;flex:0 0 auto;
   font-variant-numeric:tabular-nums;white-space:nowrap
 }
+/* شارة «رقم + كلمة» (زي «6 أيام»): الرقم على الشمال زي ما بيتقرا
+   في العربي، بدل ما تطلع مقلوبة */
+.p27-badge.p27-num{direction:ltr;unicode-bidi:isolate}
 .p27-chev{width:15px;height:15px;flex:0 0 auto;color:var(--muted)}
 .p27-chev svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 

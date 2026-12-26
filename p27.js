@@ -66,6 +66,25 @@
   }
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
   function num(n) { return Number(n || 0).toLocaleString("en-US"); }
+  /* صيغ الجمع العربية: ١ · ٢ · ٣-١٠ · ١١+ */
+  function plural(n, one, two, few, many) {
+    n = Number(n) || 0;
+    if (n === 0) return "بدون " + few;
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return num(n) + " " + few;
+    return num(n) + " " + many;
+  }
+  function daysWord(n) {
+    n = Number(n) || 0;
+    if (!n) return "لسه مفيش بيانات";
+    return plural(n, "يوم واحد", "يومين", "أيام", "يوم");
+  }
+  function filesWord(n) { return plural(n, "ملف واحد", "ملفين", "ملفات", "ملف"); }
+  function keysWord(n) { return plural(n, "مفتاح واحد", "مفتاحين", "مفاتيح", "مفتاح"); }
+  function setsWord(n) { return plural(n, "إعداد واحد", "إعدادين", "إعدادات", "إعداد"); }
+  function surahsWord(n) { return plural(n, "سورة واحدة", "سورتين", "سور", "سورة"); }
+  function pagesWord(n) { return plural(n, "صفحة واحدة", "صفحتين", "صفحات", "صفحة"); }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function dayKey(d) {
     d = d || new Date();
@@ -645,8 +664,8 @@
       box.appendChild(mk("div", "p27-p", "ملف CSV فيه سطر لكل يوم: صفحات المصحف، الآيات، ورد اليوم، أذكار الصباح والمساء، ومرات التشغيل ودقايق الاستماع. بيفتح في Excel أو Google Sheets."));
       var tot = { pages: 0, ayahs: 0, wird: 0, adhM: 0, adhE: 0, plays: 0, mins: 0 };
       rows.forEach(function (r) { for (var k in tot) tot[k] += r[k]; });
-      var big = mk("div", "p27-big", num(tot.pages));
-      big.appendChild(mk("small", null, "صفحة · " + num(rows.length) + " يوم فيه بيانات"));
+      var big = mk("div", "p27-big", rows.length ? num(tot.pages) : "—");
+      big.appendChild(mk("small", null, (tot.pages ? pagesWord(tot.pages) + " · " : "") + (rows.length ? daysWord(rows.length) + " فيه بيانات" : "لسه مفيش بيانات")));
       box.appendChild(big);
 
       if (rows.length) {
@@ -670,7 +689,7 @@
         tb.appendChild(tbody);
         wrap.appendChild(tb);
         box.appendChild(wrap);
-        if (rows.length > 14) box.appendChild(mk("div", "p27-p", "معروض آخر 14 يوم — الملف فيه " + num(rows.length) + " يوم."));
+        if (rows.length > 14) box.appendChild(mk("div", "p27-p", "معروض آخر 14 يوم — الملف فيه " + daysWord(rows.length) + "."));
       } else {
         box.appendChild(mk("div", "p27-empty", "لسه مفيش بيانات. أول ما تفتح صفحة من المصحف أو تسمع حاجة، العدّاد يبدأ."));
       }
@@ -859,7 +878,7 @@
         inp.checked = true;
         var m = mk("div", "m");
         m.appendChild(mk("b", null, g.t));
-        m.appendChild(mk("span", null, g.d + " · " + num(c.keys) + " مفتاح · " + num(c.state) + " إعداد"));
+        m.appendChild(mk("span", null, g.d + " · " + keysWord(c.keys) + " · " + setsWord(c.state)));
         row.appendChild(inp); row.appendChild(m);
         inp.addEventListener("change", function () { picked[g.id] = inp.checked; });
         rows.push(row);
@@ -940,7 +959,7 @@
             picked[g.id] = true;
             var m = mk("div", "m");
             m.appendChild(mk("b", null, g.t));
-            m.appendChild(mk("span", null, num(c.keys) + " مفتاح · " + num(c.state) + " إعداد هيتضافوا للي عندك"));
+            m.appendChild(mk("span", null, keysWord(c.keys) + " · " + setsWord(c.state) + " هيتضافوا للي عندك"));
             row.appendChild(cb); row.appendChild(m);
             cb.addEventListener("change", function () { picked[g.id] = cb.checked; });
             host.appendChild(row);
@@ -1094,9 +1113,9 @@
         }).then(function (r) {
           big.textContent = "";
           big.appendChild(document.createTextNode(num(r.have)));
-          big.appendChild(mk("small", null, "من " + num(r.total) + " ملف محفوظ"));
+          big.appendChild(mk("small", null, "من " + filesWord(r.total) + " محفوظ"));
           bar.style.width = (r.total ? (r.have / r.total) * 100 : 0).toFixed(1) + "%";
-          a1.textContent = r.have === r.total ? "جاهز يفتح من غير نت" : "ناقص " + num(r.total - r.have) + " ملف";
+          a1.textContent = r.have === r.total ? "جاهز يفتح من غير نت" : "ناقص " + filesWord(r.total - r.have);
           a2.textContent = r.bytes ? fmtB(r.bytes) : "";
           miss.textContent = r.missing && r.missing.length
             ? "ناقص: " + r.missing.map(function (u) { return u.replace("./", ""); }).join(" · ") + (r.total - r.have > 6 ? " …" : "")
@@ -1117,14 +1136,14 @@
         downloadAll(info.urls, info.cache, function (d, t, b) {
           big.textContent = "";
           big.appendChild(document.createTextNode(num(d)));
-          big.appendChild(mk("small", null, "من " + num(t) + " ملف"));
+          big.appendChild(mk("small", null, "من " + filesWord(t)));
           bar.style.width = ((d / t) * 100).toFixed(1) + "%";
           a1.textContent = "بينزّل… " + fmtB(b);
         }).then(function (res) {
           go.disabled = false;
           go.textContent = "حدّث التنزيل";
           if (res.failed.length) {
-            toast("خلص مع " + num(res.failed.length) + " ملف فشل — جرّب تاني");
+            toast("خلص مع " + filesWord(res.failed.length) + " فشل — جرّب تاني");
           } else {
             toast("التطبيق جاهز للعمل بدون نت");
           }
@@ -1142,7 +1161,7 @@
       var m = mk("div", "m");
       m.appendChild(mk("b", null, "التلاوات (اختياري)"));
       m.appendChild(mk("span", null, p21
-        ? ("منزّل " + num(p21.cached()) + " سورة — التنزيل والتخزين في شاشة «التنزيلات»")
+        ? ("منزّل " + surahsWord(p21.cached()) + " — التنزيل والتخزين في شاشة «التنزيلات»")
         : "شاشة التنزيلات مش متاحة دلوقتي"));
       audioRow.appendChild(m);
       box.appendChild(mk("div", "p27-lbl", "الصوت"));
@@ -1232,11 +1251,9 @@
     var c = mk("div", "card p27-card");
     c.id = "p27Card";
     c.setAttribute("data-sh-sec", "data");
+    c.setAttribute("data-sx-adv", "");   /* يختفي في وضع الأطفال زي باقي الكروت المتقدمة */
     var h = mk("div", "shead");
     h.appendChild(mk("div", "stitle", "إعدادات متقدمة"));
-    var meta = mk("div", "smeta", "6 أدوات");
-    meta.id = "p27Meta";
-    h.appendChild(meta);
     c.appendChild(h);
     ROWS.forEach(function (r) {
       var b = mk("button", "p27-row");
@@ -1247,7 +1264,7 @@
       var tx = mk("div", "p27-tx");
       tx.appendChild(mk("b", null, r.t));
       tx.appendChild(mk("span", null, r.d));
-      var badge = mk("span", "p27-badge", "");
+      var badge = mk("span", "p27-badge" + (r.k === "csv" ? " p27-num" : ""), "");
       badge.id = "p27b-" + r.k;
       var ch = mk("span", "p27-chev");
       ch.appendChild(svg(IC.chev));
@@ -1271,7 +1288,7 @@
     var vis = 0;
     units.forEach(function (u) { if (hid.indexOf(u.k) < 0) vis++; });
     setBadge("home", units.length ? (num(vis) + " من " + num(units.length)) : "—");
-    setBadge("csv", num(csvData().length) + " يوم");
+    setBadge("csv", daysWord(csvData().length));
     setBadge("sync", "JSON");
     setBadge("refresh", "بدون مسح");
     setBadge("offline", offlineCache ? (num(offlineCache.have) + "/" + num(offlineCache.total)) : "…");
