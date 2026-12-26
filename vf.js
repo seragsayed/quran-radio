@@ -152,6 +152,7 @@
       pg.style.marginLeft = 'auto';
       pg.style.marginRight = 'auto';
 
+      var st0 = host.scrollTop;              /* v193: نحافظ على مكان السكرول بعد التخطيط */
       var cw = W - padX * 2;
       var ch = H - (padT + bandH) - padB;
       var lines0 = pg.querySelectorAll('.mline').length || 15;
@@ -284,6 +285,7 @@
       }
       fixPageNo(pg);
       fixSub(pg);
+      if (Math.abs(host.scrollTop - st0) > 1) host.scrollTop = st0;
       /* v191: ارتفاع الحاوية يقف فوق الشريط السفلي — عشان رقم الصفحة والزخرفة
          مايتغطوش، والصفحة الأطول من الشاشة تتسكرول جوّاها. */
       try {
@@ -368,12 +370,9 @@
       var r = el.getBoundingClientRect();
       if (r.height > 4 && r.top > 60 && r.top < lim) lim = r.top;
     });
-    if (o.pg.getBoundingClientRect().height > (lim - hs - 40) + 2) {
-      o.pg.style.removeProperty('--vf-pt');
-      o.pg.removeAttribute('data-vf');
-      fit();
-      return;
-    }
+    /* v193: الصفحة بقت أطول من الشاشة عن قصد (full-bleed)، فشرط «الصفحة أطول
+       من المساحة» كان بيتحقق دايمًا وبيعيد التخطيط كل ٤٠٠ms — وده اللي كان
+       بيرجّع السكرول لأعلى ويمنع الوصول لآخر الصفحة. اتشال. */
     fixPageNo(o.pg);
     fixSub(o.pg);
   }
