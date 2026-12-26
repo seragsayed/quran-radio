@@ -1,0 +1,81 @@
+/* ============================================================================
+   badges.css — شارات الإنجازات (بند ١٤٧)
+   ----------------------------------------------------------------------------
+   ألوان الهوية بس: --gold / --gold-soft / --accent-rgb / --card / --line2.
+   مفيش أي لون برّه متغيرات التطبيق، عشان يشتغل في الفاتح والغامق زي باقي الشاشات.
+   الأرقام لاتينية، والاتجاه RTL زي التطبيق.
+   ============================================================================ */
+
+/* ---------- الهيدر: العدد + الشريط ---------- */
+.bg-hero{
+  margin:0 2px 14px;padding:14px 14px 12px;border-radius:16px;
+  border:1px solid var(--line2);background:var(--card);
+  box-shadow:0 8px 20px -18px var(--shadow);
+}
+.bg-hero-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bg-hero-top b{font-size:22px;font-weight:800;color:var(--gold-soft);letter-spacing:0}
+.bg-hero-top span{font-size:11.5px;color:var(--muted)}
+.bg-bar{height:6px;border-radius:99px;background:var(--line2);overflow:hidden;margin:10px 0 8px}
+.bg-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--gold);transition:width .35s ease}
+.bg-hero-foot{margin:0;font-size:11.5px;line-height:1.75;color:var(--muted)}
+
+/* ---------- شبكة الشارات ---------- */
+.bg-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(134px,1fr));
+  gap:10px;margin:0 2px 18px;
+}
+.bg-card{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  padding:14px 9px 12px;border-radius:16px;text-align:center;
+  border:1px solid var(--line2);background:var(--card2);
+}
+.bg-card.on{border-color:var(--line);background:linear-gradient(180deg,rgba(var(--accent-rgb),.09),rgba(var(--accent-rgb),0) 70%)}
+.bg-medal{
+  width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  border:1.5px dashed var(--line2);color:var(--muted2);flex:0 0 auto;
+}
+.bg-card.on .bg-medal{
+  border:1.5px solid var(--gold);color:var(--gold-soft);
+  background:rgba(var(--accent-rgb),.12);
+  box-shadow:0 8px 18px -14px var(--shadow);
+}
+.bg-medal svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bg-name{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.4}
+.bg-card.on .bg-name{color:var(--gold-soft)}
+.bg-prog{font-size:11px;color:var(--muted);line-height:1.5}
+.bg-card.on .bg-prog{color:var(--muted)}
+.bg-card .bg-date{font-size:10.5px;color:var(--muted2)}
+.bg-mini{height:3px;width:100%;border-radius:99px;background:var(--line2);overflow:hidden}
+.bg-mini i{display:block;height:100%;width:0;background:var(--muted2)}
+.bg-card.on .bg-mini i{background:var(--gold)}
+
+/* ---------- ملاحظة أسفل الشاشة ---------- */
+.bg-note{
+  margin:0 2px 8px;padding:12px 13px;border-radius:14px;
+  border:1px solid var(--line2);background:var(--fieldbg);
+  font-size:11.5px;line-height:1.85;color:var(--muted);
+}
+.bg-note b{color:var(--gold-soft);font-weight:700}
+
+/* ---------- زرار الدخول في كارت الإحصائيات ---------- */
+.bg-entry{
+  display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;
+  padding:11px 12px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(var(--accent-rgb),.07);color:var(--text);
+  font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.bg-entry:active{transform:scale(.99)}
+.bg-entry b{margin-inline-start:auto;font-size:11.5px;font-weight:600;color:var(--gold-soft)}
+.bg-entry svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;color:var(--gold-soft)}
+
+/* ---------- 320px ---------- */
+@media (max-width:340px){
+  .bg-grid{grid-template-columns:1fr 1fr;gap:8px}
+  .bg-card{padding:12px 7px 10px}
+  .bg-medal{width:46px;height:46px}
+  .bg-medal svg{width:21px;height:21px}
+  .bg-name{font-size:11.5px}
+  .bg-prog{font-size:10.5px}
+  .bg-hero-top b{font-size:19px}
+}

@@ -90,9 +90,9 @@
       return '<span class="' + (streak >= n ? "on" : "") + '">' + n + " يوم</span>";
     }).join("");
     var foot = streak >= CH ? "٣٠ يوم ورا بعض — ثبتهم بورد كل يوم." :
-      streak ? ("فاضل " + (CH - streak) + " يوم على الشارة. أطول سلسلة عندك: " + best + " يوم.") :
+      streak ? ("فاضل " + (CH - streak) + " يوم وتوصل 30 يوم متتابع. أطول سلسلة عندك: " + best + " يوم.") :
       "افتح صفحة من المصحف النهاردة، وأول مربّع هيولّع.";
-    return '<div class="q24-chal-h"><div class="q24-chal-t">شارة الأيام المتتالية</div>' +
+    return '<div class="q24-chal-h"><div class="q24-chal-t">أيام متتابعة</div>' +
       '<div class="q24-chal-b' + (streak >= CH ? " win" : "") + '">' + esc(badge) + "</div></div>" +
       '<div class="q24-ms">' + ms + "</div>" +
       '<div class="q24-chal-f">' + esc(foot) + "</div>" +

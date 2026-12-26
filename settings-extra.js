@@ -1098,7 +1098,7 @@
   var MOREGROUPS = [
     { t: "الاستماع", k: ["ax:recitations", "ax:queue", "ax:compare", "view:reciters", "p21:dl"] },
     { t: "العبادات والذكر", k: ["sx:tasbih", "view:adhkar", "view:qibla", "sx:last5", "sgo:duas", "names", "q24:khatma", "worship"] },
-    { t: "القرآن والورد", k: ["sgo:verse", "sgo:challenge", "sgo:share", "view:stories", "cal", "sgo:ask"] },
+    { t: "القرآن والورد", k: ["sgo:verse", "sgo:challenge", "sgo:badges", "sgo:share", "view:stories", "cal", "sgo:ask"] },
     { t: "التطبيق", k: ["kids", "sx:report", "sx:share", "sx:about", "view:settings"] }
   ];
   function rowKey(b) {

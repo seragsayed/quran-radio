@@ -732,20 +732,8 @@
     });
     chart.innerHTML = html;
 
-    var tot = totals(d), st = streak(d);
-    var badges = [
-      { t: 'أول صفحة', ok: tot.pages >= 1 },
-      { t: '7 أيام متتابعة', ok: st >= 7 },
-      { t: '30 يوم متتابع', ok: st >= 30 },
-      { t: '100 صفحة', ok: tot.pages >= 100 },
-      { t: '300 صفحة', ok: tot.pages >= 300 },
-      { t: 'ختمة كاملة', ok: tot.pages >= 604 },
-      { t: '1000 آية', ok: tot.ayahs >= 1000 }
-    ];
-    var bd = $('vfBadges');
-    if (bd) bd.innerHTML = badges.map(function (b) {
-      return '<span class="vf-badge' + (b.ok ? ' on' : '') + '">' + (b.ok ? '✓ ' : '') + b.t + '</span>';
-    }).join('');
+    /* الشارات اتنقلت لشاشة «الشارات» (badges.js) — نظام واحد بس في التطبيق.
+       هنا فضل رسم القراءة على مدار الأيام لوحده. */
   }
 
   function buildDesign() {
@@ -812,7 +800,7 @@
       st.id = 'vfStats';
       st.innerHTML = '<div class="hd"><b>القراءة على مدار الأيام</b>' +
         '<div class="seg"><button type="button" data-r="7" class="on">أسبوع</button><button type="button" data-r="30">شهر</button></div></div>' +
-        '<div class="vf-chart" id="vfChart"></div><div class="vf-badges" id="vfBadges"></div>';
+        '<div class="vf-chart" id="vfChart"></div>';
       foot.parentNode.appendChild(st);
       st.querySelector('.seg').addEventListener('click', function (e) {
         var b = e.target.closest('[data-r]');

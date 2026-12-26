@@ -721,7 +721,7 @@
         S.adhkar = {}; S.notified = {}; S.last = {};
         if (S.quran) { S.quran.surah = 1; S.quran.ayah = 0; }
         ["qr_resume_v1", "qr_x_tasbih", "qr_x_last5", "qr_f_marks", "qr_f_notes", "qr_f_memo",
-          "qr_f_quarters", "qr_f_prefs", "qr_s_chal", "qr_s_verse", "qr_axq_v1", "qr_axcmp_v1",
+          "qr_f_quarters", "qr_f_prefs", "qr_s_chal", "qr_s_verse", "qr_badges", "qr_axq_v1", "qr_axcmp_v1",
           "qr_axrate_v1", "qr_axsleep_v1"].forEach(rm);
       }
     }
