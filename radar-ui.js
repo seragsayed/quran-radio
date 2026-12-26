@@ -139,14 +139,33 @@
   function progressScreen() {
     return sheet("بننزّل موديل التعرّف", function (body) {
       body.appendChild(el("p", "radar-p", "أول مرة بس — حوالي <b>" + MODEL_MB + " ميجا</b>. سيب الصفحة مفتوحة."));
+      var net = "";
+      try {
+        var c = navigator.connection || {};
+        if (c.type === "cellular" || c.effectiveType === "2g" || c.effectiveType === "3g") net = "أنت على شبكة موبايل — التحميل ده كبير، الأفضل واي فاي.";
+        else if (c.type && c.type !== "wifi" && c.type !== "ethernet") net = "مش متأكد إنك على واي فاي — التحميل ده كبير.";
+      } catch (e) {}
+      if (net) body.appendChild(el("p", "radar-p radar-warn", net));
       var bar = el("div", "radar-barwrap", '<b class="radar-bar" style="width:0%"></b>');
       body.appendChild(bar);
       var lab = el("div", "radar-plab", "0%");
       body.appendChild(lab);
-      window.__radarProg = function (p) {
+      var row = el("div", "radar-row");
+      var cancel = el("button", "radar-btn", "إلغاء");
+      cancel.type = "button";
+      cancel.addEventListener("click", function () {
+        window.__radarCancelled = true;
+        closeAll();
+        toast("اتلغى — مش هنكمل");
+      });
+      row.appendChild(cancel);
+      body.appendChild(row);
+      window.__radarProg = function (p, loaded, total) {
         var w = Math.max(0, Math.min(100, Math.round(p)));
         bar.firstChild.style.width = w + "%";
-        lab.textContent = w + "%";
+        var extra = "";
+        if (loaded && total) extra = " · " + (loaded / 1048576).toFixed(1) + " / " + (total / 1048576).toFixed(1) + " ميجا";
+        lab.textContent = w + "%" + extra;
       };
     });
   }
@@ -169,18 +188,22 @@
     });
   }
 
-  function resultScreen(r) {
-    var n = r.surah || 0, a = r.ayah || 0;
-    var name = "";
-    try { name = (window.QR && QR.surahName) ? QR.surahName(n) : ""; } catch (e) {}
-    sheet("النتيجة", function (body) {
+  function resultScreen(r, uncertain) {
+    var m = r.result || r;
+    var n = m.surah || 0, a = m.ayah || 0;
+    var name = m.surahName || "";
+    if (!name) { try { name = (window.QR && QR.surahName) ? QR.surahName(n) : String(n); } catch (e) { name = String(n); } }
+    var pct = Math.round((r.confidence || 0) * 100);
+    sheet(uncertain ? "نتيجة غير مؤكدة" : "النتيجة", function (body) {
+      if (uncertain) body.appendChild(el("p", "radar-p radar-warn",
+        "مش متأكد من الآية. دي أقرب حاجة سمعتها — راجعها بنفسك قبل ما تعتمد عليها."));
       var card = el("div", "radar-res");
-      card.appendChild(el("div", "radar-resname", "سورة " + (name || n)));
-      card.appendChild(el("div", "radar-resmeta", "آية " + a + " · الثقة " + Math.round((r.confidence || 0) * 100) + "%"));
-      if (r.text) card.appendChild(el("div", "radar-restext", r.text));
+      card.appendChild(el("div", "radar-resname", "سورة " + name));
+      card.appendChild(el("div", "radar-resmeta", "آية " + a + (m.page ? " · صفحة " + m.page : "") + " · الثقة " + pct + "%"));
+      if (m.text) card.appendChild(el("div", "radar-restext", m.text));
       body.appendChild(card);
       var row = el("div", "radar-row");
-      var open = el("button", "radar-btn radar-on", "افتح في المصحف");
+      var open = el("button", "radar-btn radar-on", uncertain ? "افتح الصفحة دي وراجعها" : "افتح في المصحف");
       open.type = "button";
       open.addEventListener("click", function () {
         closeAll();
@@ -212,13 +235,15 @@
   function start() {
     if (busy) return;
     busy = true;
+    window.__radarCancelled = false;
     ensureRadar(function (p) {
-      if (p && p.phase === "corpus") { if (window.__radarProg) window.__radarProg(p.percent); return; }
-      if (p && p.phase === "model") { if (window.__radarProg) window.__radarProg(p.percent); return; }
-      if (p && p.phase === "model_ready") { if (window.__radarProg) window.__radarProg(100); }
+      if (!p) return;
+      if (p.phase === "model") { if (window.__radarProg) window.__radarProg(p.percent, p.loaded, p.total); return; }
+      if (window.__radarProg) window.__radarProg(p.percent || 0);
     })
       .then(function (rd) {
         closeAll();
+        if (window.__radarCancelled) { busy = false; return; }
         listenScreen();
         return record(30, function (v) { if (window.__radarLevel) window.__radarLevel(v); },
                           function (s) { if (window.__radarTick) window.__radarTick(s); })
@@ -229,8 +254,9 @@
             });
             return rd.fromAudio(rec.audio, rec.sampleRate).then(function (res) {
               closeAll();
-              if (res && res.ok && res.surah) resultScreen(res);
-              else noMatchScreen(res);
+              if (res && res.status === "match" && res.result) {
+                resultScreen(res, (res.confidence || 0) < 0.7);
+              } else noMatchScreen(res);
             });
           });
       })
