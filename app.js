@@ -1217,11 +1217,16 @@ $("reciterSel").addEventListener("change", function(e){
 
 function renderResume(){
   var box = $("resumeBox");
-  if(!S.quran.surah || !S.quran.ayah){ box.style.display = "none"; return; }
+  /* v202: بيانات قديمة/غريبة في localStorage ممكن تكون كائن مش رقم — نتحقق من النوع الأول
+     (كان بيطلع «سورة [object Object]» على الشاشة الرئيسية). */
+  var su = S.quran.surah, ay = S.quran.ayah;
+  if(su && typeof su !== "string" && typeof su !== "number") su = su.number || su.n || su.surah || su.id || 0;
+  if(ay && typeof ay !== "string" && typeof ay !== "number") ay = ay.number || ay.n || ay.ayah || 0;
+  su = Number(su) || 0; ay = Number(ay) || 0;
+  S.quran.surah = su; S.quran.ayah = ay;
+  if(!su || !ay){ box.style.display = "none"; return; }
   box.style.display = "block";
-  var name = "سورة "+S.quran.surah;
-  var m = surahMeta(S.quran.surah); if(m) name = m.name;
-  $("resumeText").textContent = "آخر وقفة: "+name+" — آية "+toAr(S.quran.ayah);
+  $("resumeText").textContent = "آخر وقفة: "+surahTitle(su)+" — آية "+toAr(ay);
 }
 $("resumeBtn").addEventListener("click", function(){ openSurah(S.quran.surah, S.quran.ayah); });
 
