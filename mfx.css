@@ -200,3 +200,6 @@ html[data-dark] .qgoin,html[data-theme="navy"] .qgoin{background:rgba(10,26,30,.
 .qgook{min-height:48px;border-radius:12px;font-size:16px;font-weight:700;margin-top:4px;
   background:#14706a;color:#fff;border:0}
 html[data-dark] .qgook,html[data-theme="navy"] .qgook{background:#1c8f86;color:#04181a}
+
+/* v215: تنبيه ورد اليوم */
+#wirdStreakBox.wird-nudge{box-shadow:0 0 0 2px #14706a,0 0 0 7px rgba(20,112,106,.16);transition:box-shadow .35s}

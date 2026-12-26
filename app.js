@@ -968,6 +968,44 @@ function wirdAdd(delta){
   if(sn && delta > 0){ sn.classList.add("pulse"); setTimeout(function(){ sn.classList.remove("pulse"); }, 160); }
   if(!was && n >= w.target) toast("تم ورد اليوم، تقبّل الله");
 }
+/* ===== v215: «ورد اليوم» بيفتح لوحده أول ما تفتح التطبيق (مرة واحدة في اليوم) ===== */
+(function wirdNudge(){
+  var tries = 0;
+  function wnOpen(){
+    var els = document.querySelectorAll('[id^="wn"],[class^="wn"],[class*=" wn"]');
+    for(var i=0;i<els.length;i++){
+      var el = els[i];
+      if(getComputedStyle(el).position !== "fixed") continue;
+      var r = el.getBoundingClientRect();
+      if(r.height > 200 && r.width > 200) return true;
+    }
+    return false;
+  }
+  function run(){
+    try{
+      /* لو شيت «إيه الجديد» فاتح، نستنى لحد ما يتقفل بدل ما التنبيه يروح تحته */
+      if(wnOpen() && tries < 30){ tries++; setTimeout(run, 1200); return; }
+      var w = S.wird || {}, target = Number(w.target) || 20;
+      var today = todayKey(), n = Number((w.days || {})[today] || 0);
+      var KEY = "qr_wird_nudge";
+      if(localStorage.getItem(KEY) === today) return;   /* اتفتح النهاردة خلاص */
+      if(n >= target) return;                            /* ورده خلص */
+      var rv = $("view-quran");
+      if(rv && rv.classList.contains("reading")) return; /* جوه المصحف — متقاطعوش */
+      localStorage.setItem(KEY, today);
+      showView("home");
+      var box = $("wirdStreakBox");
+      if(box){
+        box.scrollIntoView({block: "center", behavior: "smooth"});
+        box.classList.add("wird-nudge");
+        setTimeout(function(){ box.classList.remove("wird-nudge"); }, 2800);
+      }
+      toast("وردك النهاردة: " + toAr(n) + " من " + toAr(target));
+    }catch(e){}
+  }
+  setTimeout(run, 2400);
+})();
+
 $("wirdPlus").addEventListener("click", function(){ wirdAdd(1); });
 $("wirdMinus").addEventListener("click", function(){ wirdAdd(-1); });
 
@@ -1724,7 +1762,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "214";
+var APPVER = "215";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
