@@ -845,16 +845,46 @@
   }
 
   /* ================= زرار الدخول ================= */
+  /* الزرار في الشريط الفاضي تحت الصفحة: موضعه بيتحسب من نهاية الصفحة
+     وبداية صف الأدوات — عمره ما يغطي الصفحة ولا إطارها، ومقاس الصفحة
+     نفسه ما بيتغيّرش (vf.js بيحسبه من صف الأدوات، مش من الزرار). */
+  function placeFab() {
+    var b = $("dpFab");
+    if (!b) return;
+    var pg = document.querySelector("#qtext .mpage.mlines.qcf");
+    var fabs = $("fFabs");
+    if (!pg || !fabs) return;
+    var pr = pg.getBoundingClientRect();
+    var fr = fabs.getBoundingClientRect();
+    if (!pr.height || !fr.height) return;
+    /* بنبدأ من تحت رقم الصفحة (لو موجود) عشان الزرار ما يزحمهوش */
+    var pn = pg.parentNode ? pg.parentNode.querySelector(".mpageno") : null;
+    var base = pr.bottom;
+    if (pn) {
+      var nr = pn.getBoundingClientRect();
+      if (nr.height && nr.bottom > base) base = nr.bottom;
+    }
+    var strip = fr.top - base;                      /* المساحة الفاضية تحت الصفحة */
+    var h = Math.round(Math.min(24, Math.max(18, strip - 8)));
+    var top = Math.round(base + Math.max(2, (strip - h) / 2));
+    b.style.height = h + "px";
+    b.style.fontSize = (h <= 20 ? 10 : 11) + "px";
+    b.style.top = top + "px";
+    b.style.bottom = "auto";
+  }
   function buildFab() {
     var view = $("view-quran");
-    if (!view || $("dpFab")) return;
-    var b = mk("button");
-    b.id = "dpFab";
-    b.type = "button";
-    b.setAttribute("aria-label", "أدوات المصحف العميقة");
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h6.2v13H4.5z"/><path d="M13.3 6.5h6.2v13h-6.2z"/><path d="M8 3.6h8"/></svg><span>عميق</span>';
-    b.addEventListener("click", menuSheet);
-    view.appendChild(b);
+    if (!view) return;
+    if (!$("dpFab")) {
+      var b = mk("button");
+      b.id = "dpFab";
+      b.type = "button";
+      b.setAttribute("aria-label", "أدوات المصحف العميقة");
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6.5h6.2v13H4.5z"/><path d="M13.3 6.5h6.2v13h-6.2z"/><path d="M8 3.6h8"/></svg><span>أدوات أعمق</span>';
+      b.addEventListener("click", menuSheet);
+      view.appendChild(b);
+    }
+    placeFab();
   }
 
   /* ================= ربط الصفحة ================= */
@@ -887,10 +917,16 @@
     buildFab();
     wireTafPanel();
     watchPage();
+    window.addEventListener("resize", function () { setTimeout(placeFab, 200); });
+    window.addEventListener("orientationchange", function () { setTimeout(placeFab, 400); });
+    var qt0 = $("qtext");
+    if (qt0 && window.MutationObserver) {
+      new MutationObserver(function () { setTimeout(placeFab, 260); }).observe(qt0, { childList: true });
+    }
     settingsCard();
     var tries = 0;
     var iv = setInterval(function () {
-      buildFab(); wireTafPanel(); settingsCard(); watchPage();
+      buildFab(); wireTafPanel(); settingsCard(); watchPage(); placeFab();
       if (layerOn) {
         var p = curPage();
         if (p !== lastPageSeen) { lastPageSeen = p; renderLayer(); }

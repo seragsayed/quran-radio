@@ -17,16 +17,19 @@
 }
 
 /* ---------------- زر الدخول ---------------- */
+/* الزرار مكانه في الشريط الفاضي تحت الصفحة (بين رقم الصفحة وصف الأدوات)،
+   وموضعه بيتحسب من مقاس الصفحة نفسه في JS — مش بيتغطّى أي جزء من الصفحة
+   ولا إطارها، ومقاس الصفحة ما بيتغيّرش. */
 #dpFab{
-  position:fixed;left:10px;bottom:calc(var(--nav-h,64px) + 46px + env(safe-area-inset-bottom));
-  z-index:45;display:none;align-items:center;gap:6px;height:36px;padding:0 13px;
+  position:fixed;left:10px;top:0;bottom:auto;
+  z-index:45;display:none;align-items:center;gap:5px;height:24px;padding:0 9px;
   border-radius:999px;border:1px solid var(--gold);background:var(--card);color:var(--gold-soft);
-  font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:0;
-  box-shadow:0 10px 24px -14px var(--shadow);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font-family:inherit;font-size:11px;font-weight:700;letter-spacing:0;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
 #view-quran.reading #dpFab{display:flex}
 #dpFab:active{transform:scale(.97)}
-#dpFab svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dpFab svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.dp-speak #dpFab{display:none!important}
 
 /* ---------------- طبقة النص ---------------- */
