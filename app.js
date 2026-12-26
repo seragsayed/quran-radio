@@ -1207,13 +1207,25 @@ $("qPlayBtn").addEventListener("click", function(){
   if(playIdx > -1 && !qAudio.paused){ stopQuranAudio(); return; }
   userLetGo();
   if(selIdx > -1 && selKey){ playSelAyah(); return; }
-  var i = 0;
-  if(S.quran.surah === curSurah.number && S.quran.ayah > 0) i = indexOfAyah(S.quran.ayah);
-  if(playIdx > -1) i = playIdx;
+  /* v180: الأولوية للآية المعلّمة في الصفحة (اللي المستخدم فتحها) مش لأول آية في الصفحة */
+  var i = -1;
+  if(CUR_MARK){
+    for(var kk = 0; kk < curAyahs.length; kk++){
+      if((curAyahs[kk].surah + ":" + curAyahs[kk].numberInSurah) === CUR_MARK){ i = kk; break; }
+    }
+  }
+  if(i < 0 && playIdx > -1) i = playIdx;
+  if(i < 0 && S.quran.surah === curSurah.number && S.quran.ayah > 0) i = indexOfAyah(S.quran.ayah);
+  if(i < 0) i = 0;
   playAyah(i);
 });
 /* السابق/التالي في صفحة المصحف: بيحركوا موضع القراءة نفسه، مش التشغيل بس */
 function readerIndex(){
+  if(CUR_MARK){
+    for(var kk2 = 0; kk2 < curAyahs.length; kk2++){
+      if((curAyahs[kk2].surah + ":" + curAyahs[kk2].numberInSurah) === CUR_MARK) return kk2;
+    }
+  }
   if(playIdx > -1) return playIdx;
   if(S.quran.surah === curSurah.number && S.quran.ayah > 0) return indexOfAyah(S.quran.ayah);
   return -1;
@@ -1709,7 +1721,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "120";
+var APPVER = "121";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -2910,6 +2922,8 @@ function openSurah(n, startAyah){
 }
 function renderPage(n, markAyah, markSurah){
   if(!PAGE_STARTS){ loadPageData(function(){ renderPage(n, markAyah, markSurah); }); return; }
+  /* v180: لو الفتح على سورة من القايمة من غير آية، نعتبر أول آية فيها — عشان التشغيل يبدأ منها مش من أول الصفحة */
+  if(!markAyah && markSurah) markAyah = 1;
   showView("quran");
   $("surahListView").style.display = "none";
   $("readerView").style.display = "block";
@@ -3763,6 +3777,11 @@ window.addEventListener("resize", function(){ setTimeout(fitPage, 120); });
 
 /* موضع القراءة: لازم يطابق السورة والآية مع بعض (الصفحة ممكن تكون فيها أكتر من سورة) */
 function readerIndex(){
+  if(CUR_MARK){
+    for(var kk2 = 0; kk2 < curAyahs.length; kk2++){
+      if((curAyahs[kk2].surah + ":" + curAyahs[kk2].numberInSurah) === CUR_MARK) return kk2;
+    }
+  }
   if(playIdx > -1) return playIdx;
   if(S.quran.ayah > 0){
     for(var i=0;i<curAyahs.length;i++){
