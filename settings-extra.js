@@ -1095,8 +1095,8 @@
   /* الأقسام — كل سطر بيتعرف بمفتاح ثابت، فالترتيب بيمشي لو أي ملف
      تاني (صوت/اجتماعي/أسماء/تقويم/ختمة) ضاف سطر بعدنا. */
   var MOREGROUPS = [
-    { t: "الاستماع", k: ["ax:recitations", "ax:queue", "ax:compare", "view:reciters"] },
-    { t: "العبادات والذكر", k: ["sx:tasbih", "view:adhkar", "view:qibla", "sx:last5", "sgo:duas", "names", "q24:khatma"] },
+    { t: "الاستماع", k: ["ax:recitations", "ax:queue", "ax:compare", "view:reciters", "p21:dl"] },
+    { t: "العبادات والذكر", k: ["sx:tasbih", "view:adhkar", "view:qibla", "sx:last5", "sgo:duas", "names", "q24:khatma", "worship"] },
     { t: "القرآن والورد", k: ["sgo:verse", "sgo:challenge", "sgo:share", "view:stories", "cal", "sgo:ask"] },
     { t: "التطبيق", k: ["kids", "sx:report", "sx:share", "sx:about", "view:settings"] }
   ];
@@ -1105,6 +1105,8 @@
     if (b.hasAttribute("data-q24")) return "q24:" + b.getAttribute("data-q24");
     if (b.hasAttribute("data-px-cal")) return "cal";
     if (b.hasAttribute("data-px-names")) return "names";
+    if (b.hasAttribute("data-px-worship")) return "worship";
+    if (b.hasAttribute("data-p21")) return "p21:" + b.getAttribute("data-p21");
     if (b.hasAttribute("data-sgo")) return "sgo:" + b.getAttribute("data-sgo");
     if (b.hasAttribute("data-sx")) {
       var v = b.getAttribute("data-sx");
@@ -1171,6 +1173,29 @@
     });
   }
 
+  /* home-extra.js بيعمل sortMore(): بياخد كل أزرار «المزيد» وبيعيد ترتيبها
+     حسب الاستخدام وبيرميها كلها في آخر القايمة — فالعناوين تفضل فوق لوحدها
+     والقايمة تتلخبط تاني بعد أي ضغطة. عشان مفيش صراع: بنبني قايمة واحدة
+     بإيدنا، بننقلها كل الأزرار بنفس عناصرها (نفس المستمعين)، وأي سطر ييجي
+     بعد كده من الملفات اللي كانت ماسكة القايمة القديمة بيتنقل هنا. */
+  function isolateMore() {
+    var old = document.querySelector("#view-more .morelist");
+    if (!old || !old.parentNode) return;
+    var fresh = mk("div", "morelist");
+    fresh.id = "sxMoreList";
+    old.parentNode.insertBefore(fresh, old);
+    while (old.firstChild) fresh.appendChild(old.firstChild);
+    if (old.parentNode) old.parentNode.removeChild(old);
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!old.children.length) return;
+        Array.prototype.slice.call(old.children).forEach(function (c) { fresh.appendChild(c); });
+        organizeMore();
+      }).observe(old, { childList: true });
+    }
+    organizeMore();
+  }
+
   function installMore() {
     var more = document.querySelector("#view-more .morelist");
     if (!more || more.querySelector("[data-sx]")) return;
@@ -1195,6 +1220,7 @@
     about.setAttribute("data-sx", "about");
     rows.concat([about]).forEach(function (r) { more.appendChild(r); });
     dedupe22();
+    isolateMore();
     organizeMore();
   }
 
@@ -1262,6 +1288,8 @@
     setTimeout(markAdvanced, 2800);
     setTimeout(organizeMore, 900);
     setTimeout(organizeMore, 2200);
+    setTimeout(function () { isolateMore(); organizeMore(); }, 3000);
+    setTimeout(function () { isolateMore(); organizeMore(); }, 4500);
     setTimeout(function () { buildKidsCard(); }, 1600);
     if (KIDS.on) setTimeout(function () { go("kids"); }, 260);
     /* متابعة موضع القراءة لـ«آخر ٥ آيات» */
