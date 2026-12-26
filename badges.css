@@ -42,10 +42,10 @@
 .bg-medal svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .bg-name{font-size:12.5px;font-weight:700;color:var(--text);line-height:1.4}
 .bg-card.on .bg-name{color:var(--gold-soft)}
-.bg-prog{font-size:11px;color:var(--muted);line-height:1.5}
+.bg-prog{font-size:13.5px;color:var(--muted);line-height:1.6;font-variant-numeric:tabular-nums}
 .bg-card.on .bg-prog{color:var(--muted)}
 .bg-card .bg-date{font-size:10.5px;color:var(--muted2)}
-.bg-mini{height:3px;width:100%;border-radius:99px;background:var(--line2);overflow:hidden}
+.bg-mini{height:5px;width:100%;border-radius:99px;background:var(--line2);overflow:hidden;margin-top:6px}
 .bg-mini i{display:block;height:100%;width:0;background:var(--muted2)}
 .bg-card.on .bg-mini i{background:var(--gold)}
 
@@ -76,6 +76,6 @@
   .bg-medal{width:46px;height:46px}
   .bg-medal svg{width:21px;height:21px}
   .bg-name{font-size:11.5px}
-  .bg-prog{font-size:10.5px}
+  .bg-prog{font-size:12.5px}
   .bg-hero-top b{font-size:19px}
 }

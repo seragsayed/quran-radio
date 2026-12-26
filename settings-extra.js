@@ -923,7 +923,7 @@
       r.appendChild(mk("b", null, val));
       card.appendChild(r);
     }
-    arow("النسخة", appVersion());
+    arow("النسخة", "v" + appVersion());   /* رقم النسخة لاتيني (استثناء مقصود) */
     arow("الجهاز", deviceLine());
     arow("الرابط", appUrl().replace(/^https?:\/\//, "").replace(/\/$/, ""));
     v.body.appendChild(card);

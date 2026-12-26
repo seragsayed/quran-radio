@@ -1707,7 +1707,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "115";
+var APPVER = "116";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3327,6 +3327,9 @@ function paintQcf(d, n){
   document.getElementById("view-quran").classList.add("reading");
   var cnt = 0;
   (d.surahs || []).forEach(function(s){ cnt += Math.max(0, (s.verse_end - s.verse_start + 1)); });
+  /* الآيات بتتحسب لما الصفحة تتفتح أول مرة في اليوم — قبل كده العدّاد كان بيفضل صفر
+     إلا لو المستخدم شغّل آية بالصوت، فكان بيبان إنه بايظ */
+  if(PAGE_IS_NEW){ PAGE_IS_NEW = false; statsAyahAdd(cnt); }
   var subEl = $("readerSub");
   if(subEl) subEl.textContent = "صفحة " + pno + (cnt ? " · " + cnt + " آية" : "");
   /* العلامة بتفضل على الآية لو المستخدم قلب ورجع في نفس الجلسة */
@@ -4209,9 +4212,16 @@ function statsDay(){
   if(!d[k].ayahs) d[k].ayahs = 0;
   return d[k];
 }
+var PAGE_IS_NEW = false;                 /* الصفحة دي أول مرة تتفتح النهاردة؟ */
 function statsPage(n){
   var d = statsDay();
-  if(d.pages.indexOf(n) === -1){ d.pages.push(n); save(); renderStats(); }
+  if(d.pages.indexOf(n) === -1){ d.pages.push(n); save(); renderStats(); PAGE_IS_NEW = true; return; }
+  PAGE_IS_NEW = false;
+}
+function statsAyahAdd(k){
+  k = Math.max(0, Math.round(+k || 0));
+  if(!k) return;
+  var d = statsDay(); d.ayahs = (d.ayahs || 0) + k; save(); renderStats();
 }
 function statsAyah(){
   var d = statsDay(); d.ayahs = (d.ayahs || 0) + 1; save(); renderStats();
