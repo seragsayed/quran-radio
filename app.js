@@ -1724,7 +1724,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "140";
+var APPVER = "213";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3023,6 +3023,7 @@ function openSurah(n, startAyah){
 function renderPage(n, markAyah, markSurah){
   if(!PAGE_STARTS){ loadPageData(function(){ renderPage(n, markAyah, markSurah); }); return; }
   /* v180: لو الفتح على سورة من القايمة من غير آية، نعتبر أول آية فيها — عشان التشغيل يبدأ منها مش من أول الصفحة */
+  var userMark = markAyah;              /* v213: مفيش تظليل تلقائي لأول آية — بس لو جاي من قصد (بحث/فتح آية) */
   if(!markAyah && markSurah) markAyah = 1;
   showView("quran");
   $("surahListView").style.display = "none";
@@ -3057,7 +3058,7 @@ function renderPage(n, markAyah, markSurah){
       if(qd && qd.lines && qd.lines.length){
         paintQcf(qd, n);
         /* الرسم بيبني الصفحة من جديد، فالعلامة لازم تتحط بعده مش قبله */
-        if(markAyah) markCur((markSurah || fromS) + ":" + markAyah);
+        if(userMark) markCur((markSurah || fromS) + ":" + userMark);
         return;
       }
       /* مفيش بيانات للصفحة: نقولها بوضوح — ممنوع نرجع للتخطيط القديم المؤطّر */
@@ -3070,8 +3071,8 @@ function renderPage(n, markAyah, markSurah){
       var ms = markSurah || fromS;
       var i = -1;
       for(var k=0;k<out.length;k++) if(out[k].surah === ms && out[k].numberInSurah === markAyah){ i = k; break; }
-      if(i > -1){ highlight(i); }
-      markCur(ms + ":" + markAyah);       /* احتياطي للتخطيط القديم (مش QCF) */
+      if(i > -1 && userMark){ highlight(i); }   /* v213: مفيش تظليل تلقائي */
+      if(userMark) markCur(ms + ":" + userMark);   /* v213: بس بتظليل مقصود */
     }
   }).catch(function(){
     host.innerHTML = '<div class="empty">تعذّر تحميل نص المصحف من نسخة التطبيق.<br>حدّث الصفحة وحاول تاني.</div>';
@@ -3786,6 +3787,7 @@ function selSetByKey(key){
   selPaint();
   var clr = $("qSelClear"), lbl = $("qSelLbl");
   if(selIdx > -1){
+    try{ markCur(key); }catch(e){}          /* v213: الدوسة على آية هي اللي بتظللها */
     var a = curAyahs[selIdx];
     if(lbl) lbl.textContent = "الآية " + a.numberInSurah;
     if(clr) clr.style.display = "";

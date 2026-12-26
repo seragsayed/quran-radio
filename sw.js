@@ -1,5 +1,6 @@
 /* إذاعة القرآن الكريم — service worker v3 */
-const CACHE = "quran-radio-v212";
+const CACHE = "quran-radio-v213";
+const AUDIO = "quran-radio-audio-v1";
 const SHELL = [
   "./",
   "./index.html",
@@ -22,7 +23,6 @@ const SHELL = [
   "./v9.css",
   "./b10.css",
   "./stories.js",
-  "./audio/stories/adam.mp3",
   "./quran/pages.json",
   "./app.js",
   "./audio-extra.js",
@@ -157,6 +157,25 @@ self.addEventListener("fetch", (e) => {
         }});
       });
     }));
+    return;
+  }
+
+  // قصص الأنبياء: تحميل-عند-الطلب — الصوت بيتخزّن أول مرة يتشغّل بس،
+  // والطلب اللي فيه Range (تقديم/تأخير) بيروح للشبكة زي ما هو عشان الـseek ميتكسرش.
+  if (url.origin === location.origin && /\/audio\/stories\/[^/]+\.mp3$/.test(url.pathname)) {
+    const ranged = req.headers.get("range");
+    e.respondWith(
+      (ranged ? Promise.resolve(null) : caches.open(AUDIO).then((c) => c.match(req))).then((hit) => {
+        if (hit) return hit;
+        return fetch(req).then((res) => {
+          if (!ranged && res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(AUDIO).then((c) => c.put(req, copy));
+          }
+          return res;
+        });
+      })
+    );
     return;
   }
 

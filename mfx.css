@@ -151,3 +151,31 @@ html[data-dark] #mfxPage .mpage.mlines.qcf .mhead,
 html[data-dark] #mfxPage > .mpageno {
   color: #d9c48c;
 }
+
+/* v213: تظليل واحد متصل ورا نص الآية — شريط رفيع على قد الكلام،
+   من غير دواير، ورقم الآية فوق الشريط وباين بلونه العادي. */
+#mfxPage .qrun.cur,
+#mfxPage .qcfnum.cur{
+  background: linear-gradient(rgba(20,112,106,.16),rgba(20,112,106,.16)) no-repeat 0 52% / 100% 1.42em !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  padding: 0 2px !important;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+#mfxPage .qcfnum.cur{
+  color: #123f42 !important;
+  -webkit-text-fill-color: #123f42 !important;
+  position: relative !important; z-index: 2 !important;
+  font-weight: normal !important;
+}
+/* السطور متمركزة مش justified: الـjustify كان بيوسّع المسافات جوه سبان الآية
+   فيخلّي الشريط يكمّل بعد آخر كلمة. */
+#view-quran.reading #qtext .mpage.mlines.qcf .mline{
+  text-align: center !important; text-align-last: center !important;
+  word-spacing: normal !important;
+}
+/* لو الصفحة أقل من ١٥ سطر، الفراغ يتوزّع بين السطور مش يتكدّس تحت */
+#view-quran.reading #qtext .mpage.mlines.qcf{
+  display: flex !important; flex-direction: column !important;
+  justify-content: space-between !important;
+}
