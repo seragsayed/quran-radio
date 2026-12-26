@@ -545,6 +545,9 @@
   function sortMore() {
     var list = document.querySelector("#view-more .morelist");
     if (!list) return;
+    /* «المزيد» متقسّم أقسام من settings-extra.js (مسار ٢٣): عناوين .secttl
+       مربوطة بسطورها. ترتيب الأزرار هنا بيكسرها، فبنسيبه لأصحابه. */
+    if (list.querySelector(".secttl[data-sx-sec]")) return;
     var btns = all("button", list);
     if (btns.length < 2) return;
     var arr = btns.map(function (b, i) {
