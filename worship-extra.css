@@ -1,0 +1,87 @@
+/* worship-extra.css — المسار ١٦: عبادات يومية (صيام · قيام · دعاء اليوم · زكاة · ميراث)
+   بيستخدم متغيّرات الثيم الموجودة (--card --text --muted --gold --line) عشان يمشي مع كل الثيمات. */
+
+#view-worship{padding-bottom:44px}
+
+/* شريط التابات */
+#view-worship .seg{margin-bottom:12px}
+#view-worship .seg button{font-size:12px;padding:9px 0}
+html[data-theme="teal"] #view-worship .seg button.on{color:#fff}
+
+/* لوحة */
+.px-wp{display:none}
+.px-wp.on{display:block}
+
+/* ------------- تقويم الصيام ------------- */
+.px-wcalhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.px-wcalhead b{font-size:14.5px;color:var(--gold-soft);font-weight:600}
+.px-wnav{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--fieldbg);
+  color:var(--text);display:grid;place-items:center;cursor:pointer;flex:0 0 auto}
+.px-wnav:active{transform:scale(.96)}
+.px-wnav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.px-wcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.px-wd{text-align:center;font-size:10.5px;color:var(--muted2);padding-bottom:2px}
+.px-wday{position:relative;aspect-ratio:1/1;border-radius:11px;border:1px solid var(--line2);background:var(--fieldbg);
+  color:var(--text);font-size:13px;font-family:inherit;display:grid;place-items:center;cursor:pointer;
+  font-variant-numeric:tabular-nums;transition:.15s}
+.px-wday.blank{background:none;border-color:transparent;cursor:default}
+.px-wday.on{background:var(--gold);border-color:var(--gold);color:#12211f;font-weight:700}
+.px-wday.today{box-shadow:0 0 0 2px var(--gold) inset}
+.px-wday.future{opacity:.34;cursor:default}
+.px-wday .px-wdot{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55}
+
+/* ------------- سجل ------------- */
+.px-wstat{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--accentsoft);
+  border:1px solid var(--line);border-radius:14px;padding:11px 13px;font-size:12.5px;color:var(--text);margin-bottom:12px}
+.px-wstat b{color:var(--gold-soft);font-size:15px;font-variant-numeric:tabular-nums}
+.px-wnote{font-size:11.5px;line-height:1.9;color:var(--muted2);margin:14px 2px 0}
+.px-wsub{display:block;font-size:10.5px;color:var(--muted2);margin-top:2px}
+.px-wlist .srow2 label{font-size:13px;line-height:1.5}
+.px-wlist .sw.on{background:var(--gold);border-color:var(--gold)}
+.px-wlist .sw.on i{background:#fff}
+
+/* ------------- دعاء اليوم ------------- */
+.px-wdua{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;
+  padding:15px 15px 13px;margin-bottom:10px}
+.px-wduahead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.px-wbadge{font-size:10.5px;color:var(--gold-soft);background:var(--accentsoft2);border:1px solid var(--line);
+  border-radius:99px;padding:4px 10px}
+.px-wdate{font-size:11px;color:var(--muted2)}
+.px-wtext{font-size:16.5px;line-height:2.05;color:var(--text);text-align:right}
+.px-wtext.q{font-family:'Amiri Quran','Amiri',serif;font-size:20px;line-height:2.4;text-align:right;direction:rtl;word-spacing:.06em;text-wrap:balance}
+.px-wsrc{font-size:10.5px;color:var(--muted2);margin-top:11px;padding-top:9px;border-top:1px solid var(--line2)}
+.px-wactions{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.px-wactions .chip{font-size:11.5px;padding:8px 12px}
+.px-wcount{font-size:11px;color:var(--muted2);text-align:center;margin-bottom:4px;font-variant-numeric:tabular-nums}
+
+/* ------------- الحاسبات ------------- */
+.px-wfield{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--line2)}
+.px-wfield:last-of-type{border-bottom:none}
+.px-wfield label{font-size:12.5px;color:var(--text);line-height:1.5}
+.px-wfield input{width:118px;text-align:end;background:var(--fieldbg);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:9px 10px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
+.px-wfield input:focus{outline:none;border-color:var(--gold)}
+.px-wres{margin-top:12px;border-radius:14px;padding:12px 13px;border:1px solid var(--line);background:var(--accentsoft)}
+.px-wres .r{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0}
+.px-wres .r b{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--text)}
+.px-wres .big{margin-top:8px;padding-top:9px;border-top:1px solid var(--line2);font-size:13.5px}
+.px-wres .big b{color:var(--gold-soft);font-size:19px}
+.px-wres .no{color:var(--muted);font-size:12.5px;line-height:1.8}
+.px-wfine{font-size:11px;line-height:1.85;color:var(--muted2);margin-top:12px}
+
+/* ------------- الميراث ------------- */
+.px-wmir{font-size:12.5px;line-height:1.95;color:var(--text)}
+.px-wmir p{margin:0 0 10px}
+.px-wmir ul{margin:0 0 10px;padding-inline-start:18px;color:var(--muted)}
+.px-wmir li{margin-bottom:5px;font-size:12px;line-height:1.8}
+.px-wheirs{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}
+.px-wh{font-size:11.5px;padding:8px 11px;border-radius:99px;border:1px solid var(--line);background:var(--fieldbg);
+  color:var(--text);cursor:pointer}
+.px-wh.sel{background:var(--gold);border-color:var(--gold);color:#12211f;font-weight:700}
+.px-wrow2{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.px-wrow2 .chip{font-size:11.5px;padding:8px 12px}
+
+/* بلاطة الرئيسية */
+.v2-t .px-wi{background:linear-gradient(160deg,#7fb6a0,#3d8a72)}
+.v2-t .px-wi span{font-size:15px;color:#fff;line-height:1}
