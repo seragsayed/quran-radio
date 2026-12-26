@@ -1044,12 +1044,12 @@
 
   function openTools() {
     openSheet("أدوات المصحف", function (body) {
+      toolRow(body, IC_TAS, "المسبحة", "عدّاد التسبيح — نفس عدّاد المزيد", function () { openTasbih(); });
       toolRow(body, IC_RAND, "آية عشوائية", "تفتح آية من أي مكان في المصحف", function () { closeSheet(); randomAyah(); });
       toolRow(body, IC_LAST, "آخر ٥ آيات", (function () {
         var n = lastList().length;
         return n ? (n + " مواضع محفوظة — ترجع لواحد منهم") : "لسه مفيش مواضع — بتتسجّل لوحدها";
       })(), function () { openLast5(); });
-      toolRow(body, IC_TAS, "المسبحة", "عدّاد التسبيح — نفس عدّاد المزيد", function () { openTasbih(); });
       toolRow(body, IC_FOCUS, "وضع التركيز", "مفيش حاجة على الشاشة غير الصفحة", function () { closeSheet(); focusToggle(); });
       toggleRow(body, IC_MOON, "قراءة ليل", function () {
         return document.body.classList.contains("m24-night");

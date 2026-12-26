@@ -14,7 +14,8 @@ body.m22-focus .qbar.fixedbar,
 body.m22-focus .f-fabs,
 body.m22-focus .mini,
 body.m22-focus .viewhead,
-body.m22-focus .toast{display:none!important}
+body.m22-focus .toast,
+body.m22-focus #dpFab{display:none!important}
 /* app.js بيحط display:block إنلاين على #readerView، فبنرجّعه flex هنا
    عشان الصفحة تتوسّط رأسيًا في الشاشة كلها */
 body.m22-focus #readerView{height:100vh!important;height:100dvh!important;padding:0!important;
