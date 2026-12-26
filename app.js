@@ -1701,7 +1701,7 @@ if($("homeResume")) $("homeResume").addEventListener("click", function(){
 /* ---------------- self-update ----------------
    An installed copy must never stay on an old build. We compare the version the
    server serves with the one running, and reload once - never mid-playback. */
-var APPVER = "124";
+var APPVER = "125";
 /* ===== جسر features.js — نقطة الربط الوحيدة ===== */
 /* ================= أرقام الواجهة عربي-هندي ================= */
 /* قرار المستخدم (v174): كل رقم في واجهة التطبيق عربي-هندي — التاريخ، الشارات،
@@ -3561,31 +3561,16 @@ document.addEventListener("touchend", unlockAudio, {passive:true});
 document.addEventListener("mousedown", unlockAudio, {passive:true});
 
 var flipAt = 0;
+/* v188: تقليب فوري — مفيش أنيميشن ولا صوت ولا قفل بين تقليبتين.
+   طلب سراج: «التنقل أو السحب من صفحة لصفحة بدون أي تأثيرات، سحب جانبي عادي». */
 function flipPage(d, playAfter){
-  var now = Date.now();
-  if(now - flipAt < 600) return;          /* قفل: السحب أو الضغطة الواحدة = صفحة واحدة */
   var t = pageNo + d;
   if(t < 1){ toast("دي أول صفحة"); return; }
   if(t > 604){ toast("دي آخر صفحة"); return; }
-  flipAt = now;
-  playFlipSound();
-  /* تقليب ورق حقيقي: الصفحة القديمة تدور وتخرج، والجديدة تدخل من الجهة التانية.
-     RTL: التالي من الشمال، والسابق من اليمين. لو المستخدم قافل الحركة: تبديل فوري. */
   var host = $("qtext");
-  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  if(reduce || !host || !host.querySelector(".mpage")){ renderPage(t, 0); edgeAfter(t, d, !!playAfter); return; }
-  var out = d > 0 ? "flip-out-next" : "flip-out-prev";
-  var inn = d > 0 ? "flip-in-next" : "flip-in-prev";
-  host.classList.remove("flip-out-next","flip-out-prev","flip-in-next","flip-in-prev");
-  void host.offsetWidth;
-  host.classList.add(out);
-  setTimeout(function(){
-    renderPage(t, 0);
-    edgeAfter(t, d, !!playAfter);
-    host.classList.remove(out);
-    host.classList.add(inn);
-    setTimeout(function(){ host.classList.remove(inn); }, 300);
-  }, 180);
+  if(host) host.classList.remove("flip-out-next","flip-out-prev","flip-in-next","flip-in-prev");
+  renderPage(t, 0);
+  edgeAfter(t, d, !!playAfter);
 }
 
 /* التشغيل: نفس منطق التطبيق لكن بيسجّل السورة الصح لو الصفحة فيها أكتر من سورة */
@@ -4380,20 +4365,14 @@ setTimeout(function(){ try{ plRestore(); }catch(e){} }, 1200);
    قبل كده الرئيسية كانت بتكتب «سورة 1» بدل «سورة الفاتحة». */
 setTimeout(function(){ try{ if(!surahList) loadSurahList(); }catch(e){} }, 0);
 
-/* ===== تقليب تفاعلي: الصفحة تتبع الصباع وترجع مكانها لو رفع قبل الحد ===== */
-(function dragFlip(){
+/* ===== v188: سحب جانبي عادي لتقليب الصفحة — بدون أي حركة أو 3D أو صوت =====
+   الصفحة مابتتبعش الصباع (مفيش transform خالص)؛ لما السحب يعدي مسافة معقولة
+   أو يكون خاطف، الصفحة بتتغير فورًا. ===== */
+(function swipeFlip(){
   var host = $("qtext");
   if(!host) return;
   var active = false, decided = false, sx = 0, sy = 0, dx = 0, lastX = 0, lastT = 0, vel = 0;
-  function pageEl(){ return host.querySelector(".mpage"); }
   function live(){ var v = document.getElementById("view-quran"); return !!(v && v.classList.contains("reading")); }
-  function setT(deg){
-    var mp = pageEl(); if(!mp) return;
-    mp.style.transform = deg ? "rotateY(" + deg + "deg)" : "";
-    mp.style.transformOrigin = deg < 0 ? "left center" : "right center";
-    host.classList.toggle("dragging", !!deg);
-  }
-  function reset(){ var mp = pageEl(); if(mp){ mp.style.transform = ""; mp.style.transformOrigin = ""; mp.style.transition = ""; } host.classList.remove("dragging"); }
   document.addEventListener("touchstart", function(e){
     if(!live() || e.touches.length !== 1) return;
     var t = e.touches[0];
@@ -4411,45 +4390,26 @@ setTimeout(function(){ try{ if(!surahList) loadSurahList(); }catch(e){} }, 0);
       decided = true;
       if(Math.abs(dx) <= Math.abs(dy)){ active = false; return; }
     }
-    if(e.cancelable) e.preventDefault();
-    var w = host.getBoundingClientRect().width || 344;
-    var ang = Math.max(-92, Math.min(92, (dx / w) * 150));
-    setT(ang);
+    if(e.cancelable) e.preventDefault();          /* مفيش تمرير رأسي وسط السحب الأفقي */
     var now = Date.now();
     if(now - lastT > 16){ vel = (t.clientX - lastX) / Math.max(1, now - lastT); lastX = t.clientX; lastT = now; }
   }, {passive:false, capture:true});
   function finish(commit){
+    if(!commit || !decided){ active = false; return; }
     var w = host.getBoundingClientRect().width || 344;
-    var far = Math.abs(dx) >= w * 0.35;
-    var fast = Math.abs(vel) > 0.8 && Math.abs(dx) >= w * 0.25;
-    var go = commit && (far || fast);
+    var far = Math.abs(dx) >= w * 0.25;
+    var fast = Math.abs(vel) > 0.8 && Math.abs(dx) >= w * 0.12;
+    if(!far && !fast){ active = false; return; }
     var dir = dx < 0 ? 1 : -1;
-    var mp = pageEl();
-    if(!go){
-      if(mp){
-        mp.style.transition = "transform .2s ease-out";
-        mp.style.transform = "rotateY(0deg)";
-        setTimeout(function(){ reset(); }, 220);
-      } else reset();
-      return false;
-    }
-    playFlipSound();
-    if(mp){
-      mp.style.transition = "transform .2s ease-in";
-      mp.style.transform = "rotateY(" + (dir > 0 ? -92 : 92) + "deg)";
-      mp.style.transformOrigin = dir > 0 ? "left center" : "right center";
-    }
-    setTimeout(function(){ reset(); flipPage(dir); }, 200);
-    return true;
+    active = false;
+    flipPage(dir);                                 /* فوري: مفيش setTimeout ولا حركة */
   }
   document.addEventListener("touchend", function(e){
     if(!active) return;
-    active = false;
-    if(!decided) return;
     finish(true);
-    e.stopPropagation();
+    if(decided) e.stopPropagation();
   }, {passive:true, capture:true});
-  document.addEventListener("touchcancel", function(){ if(active){ active = false; finish(false); } }, {passive:true, capture:true});
+  document.addEventListener("touchcancel", function(){ active = false; }, {passive:true, capture:true});
 })();
 
 /* بعض أقسام الرئيسية بتترسم قبل ما تعريفاتها تتنفّذ (كان بيطلع «0 من 0» و«undefined») */
