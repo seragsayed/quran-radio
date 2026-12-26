@@ -147,6 +147,11 @@
   }
 
   function fit() {
+    if (window.__mfxOn) {   /* v210: التخطيط الثابت (mfx.js) هو المسؤول عن مقاس صفحة المصحف */
+      /* زرار «أدوات» كان بيتزرع من هنا في كل تخطيط — لازم يفضل يتزرع */
+      try { toolsBtn(); } catch (e) { }
+      return;
+    }
     lockView();
     var o = pageParts();
     if (!o) return;

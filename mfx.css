@@ -1,0 +1,153 @@
+/* ============================================================================
+   mfx.css — تخطيط صفحة المصحف الثابت (مقاس تصميم واحد + transform: scale)
+   كل المقاسات هنا ثوابت تصميم. الصفحة بتتخطّط على ٤٣٠×٨٠٢px وبعدين تتكبّر
+   كوحدة واحدة على قد الشاشة، فالنص والصفحة ورقم الصفحة كلهم بنفس النسبة.
+   ============================================================================ */
+
+#mfxStage {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+  /* الصفحة متخطّطة على ٤٣٠px ومصغّرة بـtransform، فصندوقها الأصلي أوسع من المسرح.
+     من غير القصّ ده المتصفح بيوسّع عرض الصفحة وبيزيح شريط التحكم. */
+  overflow: hidden;
+}
+
+#mfxPage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 430px;
+  height: 802px;
+  transform-origin: 0 0;
+  will-change: transform;
+  background: transparent;
+}
+
+#mfxPage #qtext {
+  position: absolute;
+  inset: 0;
+  width: 430px;
+  height: 802px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  --qsize: 23px !important;
+  --mpitch: 49.45px !important;
+}
+
+/* الصفحة: مقاس التصميم بالظبط، والحشو ثابت */
+#view-quran.reading #mfxPage #qtext .mpage.mlines.qcf {
+  position: absolute;
+  inset: 0;
+  width: 430px !important;
+  max-width: none !important;
+  height: 802px !important;
+  margin: 0 !important;
+  padding: 36px 8px 24px !important;
+  box-sizing: border-box;
+}
+
+/* السطور: مقاس واحد وإيقاع واحد، ومفيش تمديد ولا حساب خط */
+#view-quran.reading #mfxPage #qtext .mpage.mlines.qcf .mline {
+  font-size: 23px;
+  line-height: 2.15;
+  text-align: center;
+  text-align-last: center;
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+}
+
+/* الترويسة: الجزء يمين + خط رفيع تحت زي المطبوع */
+#mfxPage .mpage.mlines.qcf .mhead {
+  position: absolute !important;
+  top: 6px !important;
+  left: 8px !important;
+  right: 8px !important;
+  height: 30px !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  font-family: 'Cairo', sans-serif;
+  font-size: 11px;
+  color: #0a5c61;
+  opacity: .95;
+  border-bottom: 1px solid rgba(194, 173, 120, .28);
+  pointer-events: none;
+}
+
+/* رقم الصفحة: جوه الصفحة تحت السطور — بيتكبّر معاها وميتقصّش */
+#mfxPage > .mpageno {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  bottom: 3px;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center;
+  font-family: 'Amiri Quran', 'Cairo', serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0a5c61;
+  letter-spacing: 0;
+}
+
+#mfxPage > .mpageno::before,
+#mfxPage > .mpageno::after {
+  content: "◆";
+  font-size: 6px;
+  color: #c2ad78;
+  vertical-align: middle;
+  margin: 0 7px;
+  opacity: .9;
+}
+
+/* الشاشة بتتظبط من فوق: البطاقة تبدأ تحت شريط القارئ مباشرة، والصفحة تاخد الباقي */
+#view-quran.reading #readerView {
+  justify-content: flex-start !important;
+}
+
+/* على ٣٢٠: شريط القارئ سطر واحد بدل ٣ سطور — الصفحة تكبر */
+@media (max-width: 360px) {
+  #view-quran.reading #readerView .readerbar {
+    flex-wrap: nowrap !important;
+    row-gap: 0 !important;
+    gap: 6px !important;
+    padding: 6px 8px !important;
+  }
+  #view-quran.reading #readerView .readerbar .ttl {
+    flex: 1 1 auto !important;
+    order: 0 !important;
+    min-width: 0 !important;
+    overflow: hidden;
+  }
+  #view-quran.reading #readerView .readerbar .ttl b,
+  #view-quran.reading #readerView .readerbar .ttl span {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #view-quran.reading #readerView .readerbar select {
+    max-width: 86px !important;
+    padding: 4px 2px !important;
+    font-size: 10.5px !important;
+  }
+}
+
+/* الوضع الليلي */
+body.m24-night #mfxPage .mpage.mlines.qcf .mhead,
+body.m24-night #mfxPage > .mpageno {
+  color: #d9c48c;
+}
+
+html[data-dark] #mfxPage .mpage.mlines.qcf .mhead,
+html[data-dark] #mfxPage > .mpageno {
+  color: #d9c48c;
+}

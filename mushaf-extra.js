@@ -1069,6 +1069,7 @@
   }
 
   function refine() {
+    if (window.__mfxOn) return;   /* v210: التخطيط الثابت (mfx.js) هو المسؤول عن مقاس صفحة المصحف */
     var o = pageEl();
     if (!o) return;
     if (document.body.classList.contains("m24-noframe")) { relayoutNoFrame(o); return; }

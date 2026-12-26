@@ -3270,6 +3270,7 @@ function evenBands(host){
   rows.forEach(function(r){ r.style.transform = ""; });
 }
 function sizePage(host){
+  if(window.__mfxOn) return;   /* v210: التخطيط الثابت (mfx.js) هو المسؤول عن مقاس صفحة المصحف */
   var pg = host && host.querySelector(".mpage.mlines");
   if(!pg) return;
   var pgTop = pg.getBoundingClientRect().top;
