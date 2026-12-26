@@ -1,0 +1,408 @@
+/* ============================================================================
+   p25.css — مسار ٢٥: الرئيسية والمشغل (ملف مستقل)
+   كل الألوان من متغيرات التطبيق (var(--...)) — مفيش لون مكتوب بالكود، فالثيمات
+   والوضع الغامق بيشتغلوا لوحدهم. الأرقام في الواجهة لاتينية (0-9).
+   ========================================================================== */
+
+/* ===== ١) صف أدوات «ذكر اليوم» على الرئيسية ===== */
+.p25-dhrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -6px 0 12px;
+}
+.p25-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--fieldbg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.p25-btn > svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p25-btn:active { transform: scale(.97); }
+.p25-btn.p25-on {
+  background: var(--accentsoft2);
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+.p25-btn .p25-num {
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  opacity: .9;
+}
+.p25-btn.p25-mini {
+  padding: 0 12px;
+  font-size: 14px;
+}
+.p25-btn.p25-mini > svg { width: 15px; height: 15px; }
+.p25-btn[disabled] { opacity: .45; }
+
+/* زرار «نص جاهز» في كارت الورد (نفس شكل أزرار مسار ٢٦) */
+#p25WirdTxt { margin-top: 8px; }
+
+/* ===== ٢) الشيت العام (يستخدمه المسار في أكتر من مكان) ===== */
+.p25-back {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  background: rgba(0, 0, 0, .5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+.p25-back.on { opacity: 1; pointer-events: auto; }
+.p25-sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 90;
+  max-height: 86vh;
+  display: none;
+  flex-direction: column;
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -18px 40px var(--shadow);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.p25-sheet.on { display: flex; animation: p25up .2s ease-out; }
+@keyframes p25up { from { transform: translateY(14px); opacity: .4; } to { transform: none; opacity: 1; } }
+.p25-sh-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line2);
+}
+.p25-sh-hd b { font-size: 14px; color: var(--text); flex: 1; min-width: 0; }
+.p25-x {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--fieldbg);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+.p25-sh-body {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 12px 16px 18px;
+}
+.p25-note {
+  font-size: 11.5px;
+  line-height: 1.85;
+  color: var(--text);
+  margin-top: 10px;
+}
+.p25-rowbtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 13px;
+  margin-bottom: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--fieldbg);
+  color: var(--text);
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+.p25-rowbtn .p25-rb {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+.p25-rowbtn b { font-size: 13px; font-weight: 700; }
+.p25-rowbtn span { font-size: 11px; color: var(--text); }
+.p25-rowbtn .p25-chev { color: var(--text); font-size: 17px; line-height: 1; }
+.p25-rowbtn:active { transform: scale(.995); }
+
+/* النص الجاهز للمشاركة */
+.p25-ready {
+  font-size: 13px;
+  line-height: 2;
+  color: var(--text);
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  margin-bottom: 12px;
+}
+.p25-actions { display: flex; gap: 8px; }
+.p25-actions .p25-btn { flex: 1; justify-content: center; }
+
+/* ===== ٣) وضع المقارنة (آية / ترجمة / تفسير جنب بعض) ===== */
+.p25-cmp {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: none;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  --p25-fs: 13px;
+}
+.p25-cmp.on { display: flex; }
+.p25-cmp-hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+}
+.p25-cmp-x {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--fieldbg);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+}
+.p25-cmp-ttl { flex: 1; min-width: 0; }
+.p25-cmp-ttl b { display: block; font-size: 13px; color: var(--text); }
+.p25-cmp-ttl span { display: block; font-size: 10.5px; color: var(--text); }
+.p25-cmp-sync {
+  height: 40px;
+  flex: 0 0 auto;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--fieldbg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.p25-cmp-sync > svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.p25-cmp-sync.on {
+  background: var(--accentsoft2);
+  border-color: var(--gold);
+  color: var(--gold-soft);
+}
+.p25-cols {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.16fr 1fr 1.12fr;
+  gap: 6px;
+  padding: 8px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.p25-cols.p25-z1 { grid-template-columns: repeat(3, minmax(200px, 1fr)); }
+.p25-cols.p25-z2 { grid-template-columns: repeat(3, minmax(260px, 1fr)); }
+.p25-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+  overflow: hidden;
+}
+.p25-col-h {
+  flex: 0 0 auto;
+  padding: 7px 6px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  color: var(--gold-soft);
+  background: var(--card2);
+  border-bottom: 1px solid var(--line);
+}
+.p25-pane {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 7px 7px 12px;
+}
+.p25-v {
+  position: relative;
+  padding: 0 0 9px;
+  margin-bottom: 9px;
+  border-bottom: 1px solid var(--line2);
+  cursor: pointer;
+}
+.p25-v:last-child { border-bottom: 0; margin-bottom: 0; }
+.p25-k {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--accentsoft);
+  border-radius: 6px;
+  padding: 1px 5px;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.p25-txt {
+  margin: 0;
+  font-size: var(--p25-fs);
+  line-height: 1.95;
+  color: var(--text);
+  word-break: break-word;
+}
+.p25-pane[data-c="q"] .p25-txt {
+  font-family: "Amiri Quran", "Amiri", serif;
+  font-size: calc(var(--p25-fs) + 1.5px);
+  line-height: 2.15;
+}
+.p25-pane[data-c="t"] .p25-txt {
+  direction: ltr;
+  text-align: left;
+  font-size: calc(var(--p25-fs) - 1.5px);
+  line-height: 1.7;
+  color: var(--text);
+}
+.p25-pane[data-c="f"] .p25-txt { font-size: calc(var(--p25-fs) - 1px); line-height: 1.85; }
+.p25-cmp-ft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--card);
+}
+.p25-cmp-ft .p25-ft-lbl { font-size: 11px; color: var(--text); }
+.p25-cmp-ft .p25-ft-note {
+  flex: 1;
+  min-width: 0;
+  font-size: 9.5px;
+  color: var(--text);
+  text-align: end;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.p25-fs {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--fieldbg);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+.p25-fs[disabled] { opacity: .4; }
+.p25-cmp-load {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  font-size: 12.5px;
+  line-height: 2;
+  color: var(--muted);
+  background: var(--bg);
+  z-index: 2;
+}
+.p25-cmp-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
+
+/* بطاقة الآية في شيت التكبير */
+.p25-vbox { margin-bottom: 14px; }
+.p25-vbox h4 {
+  margin: 0 0 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+.p25-vbox .p25-ayah {
+  font-family: "Amiri Quran", "Amiri", serif;
+  font-size: 18px;
+  line-height: 2.2;
+  color: var(--text);
+  margin: 0;
+}
+.p25-vbox .p25-en {
+  direction: ltr;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--text);
+  margin: 0;
+}
+.p25-vbox .p25-tf {
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: var(--text);
+  margin: 0;
+}
+.p25-vnav { display: flex; gap: 8px; margin-top: 4px; }
+.p25-vnav .p25-btn { flex: 1; justify-content: center; }
+
+/* ===== ٤) علامة السجدة على الآية في صفحة المصحف =====
+   تلوين + خط تحت بس — مفيش padding ولا border عشان مقاس السطر ما يتغيّرش
+   (vf.js بيظبط الصفحة على الارتفاع المتاح). */
+#qtext [data-ayah].p25-sj {
+  background: rgba(var(--accent-rgb), .16);
+  border-radius: 5px;
+  box-shadow: inset 0 -2px 0 rgba(var(--accent-rgb), .62);
+}
+
+/* منع تمرير الخلفية والشيت مفتوح */
+body.p25-lock { overflow: hidden; }
+
+@media (max-width: 359px) {
+  .p25-btn { padding: 0 11px; font-size: 12px; }
+  .p25-cmp-ttl b { font-size: 12px; }
+  .p25-cmp-sync { padding: 0 9px; font-size: 11px; }
+  .p25-cmp-ft .p25-ft-note { display: none; }
+  .p25-cols { gap: 4px; padding: 6px; }
+  .p25-pane { padding: 6px 5px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p25-sheet.on { animation: none; }
+  .p25-btn:active, .p25-rowbtn:active { transform: none; }
+}
