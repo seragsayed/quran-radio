@@ -246,7 +246,16 @@
     var plus = $("wirdPlus");
     if (!plus) return;
     var card = plus.closest ? plus.closest(".card") : null;
-    if (!card || $("p25WirdTxt")) return;
+    if (!card) return;
+    /* الكارت مكانه الرئيسية تحت شريط المواقيت — بننقل نفس الـDOM node
+       (نفس الـIDs والكلاسات) ومنسيبش نسخة في شاشة الإذاعة. */
+    var home = $("view-home");
+    if (home && card.parentElement !== home) {
+      var strip = home.querySelector(".v2-strip");
+      if (strip && strip.parentElement === home) home.insertBefore(card, strip.nextSibling);
+      else home.insertBefore(card, home.firstChild);
+    }
+    if ($("p25WirdTxt")) return;
     var b = mk("button", "s-btn");
     b.id = "p25WirdTxt";
     b.type = "button";
