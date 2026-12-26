@@ -598,7 +598,7 @@
       var view = $(h.view);
       if (!view) return;
       if (view.querySelector("[data-hn-search]")) return;
-      var b = mk("button", "hsearch", SEARCH_HTML);
+      var b = mk("button", "hsearch hsearch-stick", SEARCH_HTML);
       b.setAttribute("data-hn-search", "1");
       b.type = "button";
       b.setAttribute("aria-label", "بحث");
@@ -612,6 +612,11 @@
     var rd = $("readerView");
     var v = $("view-quran");
     return !!((rd && rd.style.display !== "none") || (v && v.classList.contains("reading")));
+  }
+  /* البحث ثابت فوق — الكلاس جاي من مسار ١ (design-system.css)، ولو لسه مش موجود مش بيحصل حاجة */
+  function stickyHome() {
+    var b = $("homeSearchBtn");
+    if (b && b.className.indexOf("hsearch-stick") < 0) b.className += " hsearch-stick";
   }
   function paintSearch() {
     var kids = document.documentElement.classList.contains("kids-on");
@@ -645,6 +650,7 @@
     hookPlays();
     renderMost();
     addSearchBars();
+    stickyHome();
     watchSearch();
     bindMore();
     watchViews();
