@@ -1490,6 +1490,18 @@
   /* ---------------- تشغيل ---------------- */
   function init() {
     injectEntries();
+    /* v192: أزرار الرجوع بتتبني من جديد مع كل رسم للشاشة (innerHTML)، فالربط مرة
+       واحدة كان بيضيع — بقى فيه مستمع واحد على المستند بيغطي كل الأزرار الحالية
+       واللي هتترسم بعدين. */
+    if (!window.__sBackBound) {
+      window.__sBackBound = 1;
+      document.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-sback]") : null;
+        if (!b) return;
+        e.preventDefault();
+        sGo(b.getAttribute("data-sback"));
+      }, true);
+    }
     var seg = (location.hash || "").replace(/^#/, "").split("/");
     var h = seg[0];
     if (h && BUILDERS[h]) {

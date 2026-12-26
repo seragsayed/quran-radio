@@ -109,3 +109,18 @@ body.m24-night #qtext .mpage.mlines.qcf{box-shadow:none!important}
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),rgba(0,0,0,.05) 100%);
   mask-image:linear-gradient(to bottom,#000 calc(100% - 20px),rgba(0,0,0,.05) 100%);
 }
+
+/* ===== v192: البسملة ماتكبرش — لا مع عرض الصفحة ولا مع iOS text autosizing ===== */
+/* آيفون بيكبّر النص في البلوكات العريضة القصيرة (text autosizing) — ده اللي كان
+   بيخلي جليف البسملة يطلع ٣ أضعاف حجمه ويفيض برة الصفحة. */
+html, body, #qtext{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important}
+/* سطر الترويسة (اسم السورة + البسملة): حجم خط ثابت بالبكسل — مش نسبة من عرض الحاوية */
+#qtext .mpage.mlines.qcf .mline.hdr .qrun,
+#qtext .mpage.mlines.qcf .mline.hdr .mbasm{
+  font-size:16px!important;line-height:1.2!important;
+}
+#qtext .mpage.mlines.qcf .mband2 .bnm .bw{font-size:16px!important;line-height:1!important}
+/* التظليل: يفضل جوه سطر الآية، ميعلىش فوق السطر اللي قبله (وكان بيغطي زخرفة البسملة) */
+#qtext .mpage.mlines.qcf .ayah.cur{padding:1px 2px!important;margin:0!important}
+/* v192: منع pinch-zoom جوه صفحة المصحف — b10.css كان بيسمح بيها فبتفضل عالقة */
+#view-quran.reading #qtext{touch-action:pan-y!important}

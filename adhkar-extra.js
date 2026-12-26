@@ -137,6 +137,20 @@ function appProgressCard(){
   var list = $("adhkarList");
   return list && list.previousElementSibling ? list.previousElementSibling : null;
 }
+/* v192: تاب واحد مفعّل دايمًا في صف الأذكار — مستمع واحد في آخر السلسلة بيفرض
+   الحالة الصح مهما اشتغل من كود تاني. */
+if (!window.__pxSegBound) {
+  window.__pxSegBound = 1;
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("#view-adhkar .seg button") : null;
+    if (!b) return;
+    var per = b.getAttribute("data-period");
+    var bs = document.querySelectorAll("#view-adhkar .seg button");
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i] === b);
+    if (per && per !== "post") { try { adhPeriod = per; } catch (err) { } }
+  }, false);
+}
+
 function setPost(on){
   postOn = !!on;
   var list = $("adhkarList"), pc = appProgressCard(), mine = $("pxPostWrap");
@@ -145,10 +159,13 @@ function setPost(on){
   if(mine) mine.style.display = on ? "" : "none";
   var chip = $("adhkarChip");
   if(chip) chip.textContent = on ? "بعد الصلاة" : "الصباح والمساء";
+  /* v192: تاب واحد بس مفعّل. قبل كده كان بيفعّل «الصباح» و«المساء» مع بعض
+     لأن الشرط كان "أي تاب مش post" — فبقى بيفعّل تاب الفترة الحالية بس. */
+  var cur = (typeof adhPeriod === "string" && adhPeriod) ? adhPeriod : "morning";
   var btns = document.querySelectorAll("#view-adhkar .seg button");
   for(var i = 0; i < btns.length; i++){
-    btns[i].classList.toggle("on", on ? btns[i].getAttribute("data-period") === "post"
-                                      : btns[i].getAttribute("data-period") !== "post");
+    var per = btns[i].getAttribute("data-period");
+    btns[i].classList.toggle("on", on ? per === "post" : per === cur);
   }
   var rem = $("pxRemCard");
   if(rem) rem.style.display = on ? "none" : "";

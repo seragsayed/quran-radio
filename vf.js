@@ -240,6 +240,28 @@
         }
       });
 
+      /* v192: البسملة — لو جليفها طلع أوسع أو أطول من سطرها (فرق فونت بين الأجهزة،
+         زي آيفون)، بنصغّر حجم خطها لحد ما تدخل السطر. مفيش أي قصّ للنص. */
+      lines.forEach(function (l) {
+        if (!/(^|\s)hdr(\s|$)/.test(l.className) || l.querySelector('.mband2')) return;
+        var run = l.querySelector('.qrun') || l.querySelector('.mbasm');
+        if (!run) return;
+        run.style.transform = '';
+        run.style.display = '';
+        run.style.removeProperty('font-size');
+        void l.offsetWidth;
+        var maxW = cw - 4, maxH = pitch * 1.25;
+        for (var it = 0; it < 3; it++) {
+          var rr = run.getBoundingClientRect();
+          if (!rr.width || !rr.height) break;
+          var k = Math.min(1, maxW / rr.width, maxH / rr.height);
+          if (k > 0.985) break;
+          var fs = parseFloat(getComputedStyle(run).fontSize) || 16;
+          run.style.setProperty('font-size', (Math.floor(fs * k * 0.97 * 100) / 100) + 'px', 'important');
+          void l.offsetWidth;
+        }
+      });
+
       /* آخر سطر نص في الصفحة: لو مش مالي العرض يتمركز زي المطبوع */
       var textLines = lines.filter(function (l) { return !/hdr|band/.test(l.className); });
       var lastL = textLines[textLines.length - 1];
