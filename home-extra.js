@@ -615,8 +615,36 @@
   }
   /* البحث ثابت فوق — الكلاس جاي من مسار ١ (design-system.css)، ولو لسه مش موجود مش بيحصل حاجة */
   function stickyHome() {
-    var b = $("homeSearchBtn");
-    if (b && b.className.indexOf("hsearch-stick") < 0) b.className += " hsearch-stick";
+    var bars = all("[data-hn-search]");
+    var home = $("homeSearchBtn");
+    if (home && bars.indexOf(home) < 0) bars.push(home);
+    bars.forEach(function (b) {
+      if (b.className.indexOf("hsearch-stick") < 0) b.className += " hsearch-stick";
+    });
+    guardTopEdge(bars);
+  }
+  /* شريط «مفيش نت» (#offbar) قاعد فوق بـ z-index 95 وظلّه بينزل على أول ~34px من الصفحة حتى
+     وهو مسحوب بره الشاشة، فبيتقصّ على شريط البحث لما يلتصق. البار مش قادر يغطّيه برفع z-index
+     لأن #view-home عليها transform (stacking context)، فبنخفي الشريط وظلّه وقت ما بار البحث
+     لاصق فوق بس، وأول ما الشريط يظهر (.on) أو البار يرجع مكانه بنرجّع كل حاجة زي ما كانت. */
+  function guardTopEdge(bars) {
+    var off = $("offbar");
+    if (!off || !bars.length) return;
+    var sync = function () {
+      var shown = !!(off.classList && off.classList.contains("on"));
+      var stuck = false;
+      for (var i = 0; i < bars.length; i++) {
+        var r = bars[i].getBoundingClientRect();
+        if (r.height > 0 && r.top <= 0.5 && r.bottom > 0) { stuck = true; break; }
+      }
+      var v = (!shown && stuck) ? "hidden" : "";
+      if (off.style.visibility !== v) off.style.visibility = v;
+    };
+    sync();
+    on(window, "scroll", sync, { passive: true });
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(off, { attributes: true, attributeFilter: ["class"] });
+    }
   }
   function paintSearch() {
     var kids = document.documentElement.classList.contains("kids-on");
