@@ -1,0 +1,182 @@
+/* ============================================================================
+   p26.css — المسار ٢٦ (أذكار الحج/الطعام والنوم/السفر · ختم القرآن · مواقيت الجمع)
+
+   شاشة الأذكار «ورق كريمي» في الوضع الفاتح والغامق الاتنين (body.paper)،
+   فكل ألوان التبويبات والكروت مكتوبة صريحة على الكريمي/الأبيض:
+     نص أساسي  #14332a على #ffffff  ≈ 13.6:1
+     نص ثانوي  #55655d على #ffffff  ≈ 6.1:1
+     نص صغير   #5f6f67 على #ffffff  ≈ 5.3:1
+   كارت الجمعة في شاشة الراديو بياخد ألوان الثيم، وله قيم صريحة للوضع الغامق:
+     #F2F0E6 / #B9CDC8 على كارت #0E3330–#12403B
+   ========================================================================== */
+
+/* ---------- إظهار/إخفاء تبويب «أذكار أخرى» ---------- */
+#p26Wrap{display:none}
+#view-adhkar.p26-on #p26Wrap{display:block}
+#view-adhkar.p26-on #adhkarList,
+#view-adhkar.p26-on .p26-hide{display:none !important}
+
+/* ---------- مدخل «أذكار أخرى» تحت شريط الأذكار ---------- */
+body.paper #p26Portal{
+  display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;
+  font-family:inherit;text-align:start;min-height:56px;
+  background:#fff;border:1px solid #e3d9c3;border-radius:16px;
+  padding:11px 14px;margin:0 0 12px;
+  box-shadow:0 16px 34px -32px rgba(20,51,42,.5)
+}
+body.paper #p26Portal:active{transform:scale(.995)}
+body.paper #p26Portal .p26-portal-x{flex:1 1 auto;min-width:0}
+body.paper #p26Portal .p26-portal-t{
+  display:block;font-size:13px;font-weight:700;color:#14332a;white-space:nowrap
+}
+body.paper #p26Portal .p26-portal-s{
+  display:block;font-size:11px;line-height:1.6;color:#55655d;margin-top:3px
+}
+body.paper #p26Portal .p26-portal-c{
+  flex:0 0 auto;margin-inline-start:auto;width:22px;height:22px;display:grid;place-items:center;color:#1c5c46
+}
+body.paper #p26Portal .p26-portal-c svg{
+  width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round
+}
+
+/* ---------- رأس تبويبات «أذكار أخرى» ---------- */
+body.paper #p26Wrap .p26-top{
+  display:flex;align-items:center;gap:10px;margin:0 0 12px
+}
+body.paper #p26Wrap .p26-back{
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-family:inherit;
+  background:#fff;border:1px solid #e3d9c3;border-radius:99px;
+  padding:7px 12px 7px 8px;min-height:40px;color:#1c5c46;font-size:12px
+}
+body.paper #p26Wrap .p26-back svg{
+  width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1)
+}
+body.paper #p26Wrap .p26-top-t{font-size:13.5px;font-weight:700;color:#14332a}
+html[data-dark] #p26Wrap .p26-top-t{color:#F2F0E6}
+
+/* ---------- تبويبات الأذكار الأخرى ---------- */
+#p26Wrap .p26-tabs{
+  display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;
+  margin:0 0 12px;padding-bottom:2px;-webkit-overflow-scrolling:touch
+}
+#p26Wrap .p26-tabs::-webkit-scrollbar{display:none}
+body.paper #p26Wrap .p26-tab{
+  flex:0 0 auto;white-space:nowrap;cursor:pointer;font-family:inherit;
+  font-size:11.5px;padding:9px 10px;border-radius:99px;min-height:40px;
+  background:#fff;border:1px solid #e3d9c3;color:#55655d
+}
+body.paper #p26Wrap .p26-tab.on{
+  background:linear-gradient(160deg,#2b7a5e,#1c5c46);border-color:#1c5c46;color:#f7f3e8;font-weight:600
+}
+body.paper #p26Wrap .p26-hd{
+  font-size:11.5px;line-height:1.9;color:#55655d;margin:0 2px 12px
+}
+/* في الوضع الغامق خلفية شاشة الأذكار نفسها غامقة، فالسطر ده بياخد لون فاتح */
+html[data-dark] #p26Wrap .p26-hd{color:#B9CDC8}
+
+/* ---------- كارت الذكر ---------- */
+body.paper #p26Wrap .p26-card{
+  background:#fff;border:1px solid #e3d9c3;border-radius:20px;padding:16px;
+  margin-bottom:12px;box-shadow:0 16px 34px -30px rgba(20,51,42,.5)
+}
+body.paper #p26Wrap .p26-t{
+  font-family:'Amiri Quran',serif;font-size:19px;line-height:2.05;text-align:center;
+  color:#14332a;margin:0
+}
+body.paper #p26Wrap .p26-rep{
+  font-size:11.5px;line-height:1.8;color:#55655d;text-align:center;margin-top:10px
+}
+body.paper #p26Wrap .p26-src{
+  font-size:10.5px;line-height:1.7;color:#5f6f67;text-align:center;
+  margin-top:10px;padding-top:9px;border-top:1px solid #efe7d6
+}
+
+/* ---------- تبويب ختم القرآن ---------- */
+body.paper #p26Wrap .p26-note{
+  background:#fff;border:1px solid #e3d9c3;border-radius:16px;padding:13px 14px;
+  font-size:12px;line-height:1.95;color:#14332a;margin-bottom:12px
+}
+body.paper #p26Wrap .p26-note b{font-weight:700}
+body.paper #p26Wrap .p26-note-src{
+  display:block;margin-top:6px;font-size:10.5px;color:#5f6f67
+}
+body.paper #p26Wrap .p26-kcard{padding:16px}
+body.paper #p26Wrap .p26-krow{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  font-size:12px;color:#14332a;margin:2px 0 6px
+}
+body.paper #p26Wrap .p26-klb{color:#55655d}
+body.paper #p26Wrap .p26-kv{font-variant-numeric:tabular-nums;font-weight:700}
+body.paper #p26Wrap .p26-bar{
+  height:8px;border-radius:99px;background:#e9dfc9;overflow:hidden;margin-bottom:12px
+}
+body.paper #p26Wrap .p26-bar i{
+  display:block;height:100%;background:#1c5c46;border-radius:99px;transition:width .3s
+}
+body.paper #p26Wrap .p26-kfoot{
+  font-size:11px;line-height:1.85;color:#5f6f67;margin-top:2px
+}
+body.paper #p26Wrap .p26-kbtns{display:flex;gap:8px;margin-top:12px}
+body.paper #p26Wrap .p26-btn{
+  flex:1;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:600;
+  padding:11px 8px;min-height:44px;border-radius:12px;border:0;
+  background:linear-gradient(160deg,#2b7a5e,#1c5c46);color:#f7f3e8
+}
+body.paper #p26Wrap .p26-btn.ghost{
+  background:#fff;border:1px solid #d9cdb4;color:#1c5c46;font-weight:500
+}
+body.paper #p26Wrap .p26-btn:active{transform:scale(.99)}
+
+/* ============================ مواقيت الجمع ============================ */
+.p26-jumu .p26-j-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px
+}
+.p26-jumu .p26-j-time b{
+  display:block;font-size:26px;line-height:1.25;font-weight:700;
+  color:var(--text);font-variant-numeric:tabular-nums
+}
+.p26-jumu .p26-j-time small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.p26-jumu .p26-j-cd{
+  font-size:12px;line-height:1.7;color:var(--muted);text-align:end;
+  font-variant-numeric:tabular-nums;max-width:52%
+}
+.p26-jumu .p26-j-row{
+  display:flex;align-items:center;gap:10px;padding:10px 0;
+  border-top:1px solid var(--line2)
+}
+.p26-jumu .p26-j-row label{flex:1;font-size:12.5px;color:var(--text)}
+.p26-jumu .p26-sel{
+  background:var(--fieldbg);border:1px solid var(--line);color:var(--text);
+  border-radius:10px;padding:8px 10px;font:inherit;font-size:12.5px;
+  min-height:40px;min-width:104px;cursor:pointer
+}
+.p26-jumu .p26-sel:focus{outline:none;border-color:var(--gold)}
+.p26-jumu .p26-j-state{font-size:11.5px;color:var(--muted);margin-top:2px}
+#p26Jumu .smeta{color:var(--muted)}
+/* مفتاح التنبيه: حد أوضح عشان يبان (3:1 على الأقل) */
+html[data-theme="teal"] #p26Jumu .sw{border:2px solid #14706A}
+html[data-theme="navy"] #p26Jumu .sw,
+html[data-theme="green"] #p26Jumu .sw{border:2px solid #2E9A90}
+html[data-dark] #p26Jumu .sw{border:2px solid #8FD8CF}
+.p26-jumu .p26-j-note{font-size:11px;line-height:1.85;color:var(--muted);margin-top:8px}
+.p26-jumu .p26-j-src{
+  font-size:10.5px;line-height:1.7;color:var(--muted);
+  margin-top:9px;padding-top:8px;border-top:1px solid var(--line2)
+}
+
+/* الوضع الغامق: قيم صريحة مقيسة (نص 4.5:1 / عناصر 3:1) */
+html[data-dark] .p26-jumu .p26-j-time b{color:#F2F0E6}
+html[data-dark] .p26-jumu .p26-j-time small,
+html[data-dark] .p26-jumu .p26-j-cd,
+html[data-dark] .p26-jumu .p26-j-state,
+html[data-dark] .p26-jumu .p26-j-note,
+html[data-dark] .p26-jumu .p26-j-src{color:#B9CDC8}
+html[data-dark] .p26-jumu .p26-j-row label{color:#F2F0E6}
+html[data-dark] .p26-jumu .p26-sel{
+  color:#F2F0E6;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18)
+}
+html[data-dark] #p26Jumu .smeta{color:#B9CDC8}
+html[data-dark] .p26-jumu .p26-j-row{border-top-color:rgba(255,255,255,.10)}
+html[data-dark] .p26-jumu .p26-j-src{border-top-color:rgba(255,255,255,.10)}
