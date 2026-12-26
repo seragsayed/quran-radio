@@ -106,8 +106,10 @@
   function ensureRadar(onProgress) {
     if (radar) return Promise.resolve(radar);
     return import("./radar.js").then(function (mod) {
-      radar = mod.createRadar({ corpusUrl: "./quran-uthmani.json" });
-      return radar.prepare(onProgress).then(function () { return radar; });
+      return Promise.resolve(mod.createRadar({ corpusUrl: "./quran-uthmani.json" })).then(function (r) {
+        radar = r;
+        return radar.prepare(onProgress).then(function () { return radar; });
+      });
     });
   }
 
