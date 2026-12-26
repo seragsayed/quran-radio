@@ -132,11 +132,13 @@
       var avail = limit - hostTop - (rail ? 26 : 40);   /* ٤٠ = رقم الصفحة + هامشه */
       if (avail < 240) avail = 240;
       var availW = host.clientWidth || 340;
-      var W = Math.min(availW, Math.floor(avail / RATIO));
+      /* v190 (طلب سراج): الصفحة تاخد عرض الشاشة كامل — النص ميملاش نص الشاشة.
+         الارتفاع يتبع نسبة المصحف، فالصفحة بتبقى أطول من الشاشة وبتتسكرول. */
+      var W = availW;
       if (W < 180) W = 180;
       var H = Math.round(W * RATIO);
 
-      var padX = Math.max(8, Math.round(W * 0.048));
+      var padX = Math.max(4, Math.round(W * 0.014));
       var padT = Math.max(5, Math.round(H * 0.016));
       var bandH = Math.max(20, Math.round(H * 0.052));
       var padB = Math.max(6, Math.round(H * 0.024));
@@ -197,7 +199,7 @@
       H = pageH;
 
       /* كل سطر بياخد عرض محتوى الصفحة كامل، والتمديد بيملاه من الحد للحد */
-      var padLine = 4;
+      var padLine = 2;
       lines.forEach(function (l) {
         if (l.classList.contains('hdr') || l.classList.contains('band')) return;
         l.style.paddingLeft = px(padLine); l.style.paddingRight = px(padLine);

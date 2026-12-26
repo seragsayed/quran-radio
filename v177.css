@@ -40,7 +40,9 @@
 .kbd-row-btn{display:flex;align-items:center;justify-content:space-between;width:100%;
   min-height:46px;padding:0 12px;margin:10px 0 0;border-radius:14px;border:1px solid var(--line2);
   background:var(--fieldbg);color:var(--text);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.kbd-row-btn b{color:var(--gold-soft)}
+/* v190: علامة «؟» كانت بتتكبس لـ٥px فبانت مقصوصة عند حرف الكارت */
+.kbd-row-btn b{color:var(--gold-soft);flex:0 0 auto;min-width:22px;text-align:center}
+.kbd-row-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---------- شاشة المساعدة ---------- */
 .kbd-back{position:fixed;inset:0;z-index:120;background:rgba(8,20,18,.55);
@@ -73,3 +75,23 @@
   #readerView .readerbar .ttl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #readerView .readerbar .ttl span{display:block;white-space:nowrap}
 }
+
+/* ===== v190: صفحة المصحف — بلا إطار داخلي، النص بعرض الصفحة، والسطور مضبوطة على العرض ===== */
+#qtext .mpage.mlines.qcf{
+  box-shadow:none!important;border:0!important;outline:0!important;
+  padding-left:var(--mpad-x-in,10px);padding-right:var(--mpad-x-in,10px);
+}
+/* الكارت اللي حوالين الصفحة: أقل حشو ممكن عشان النص ياخد العرض */
+#view-quran.reading #readerView .card{padding:2px}
+/* السطور تتوزّع على العرض بالعدل — مش متوسطة ولا مركونة على اليمين */
+#qtext .mpage.mlines.qcf .mline{text-align:justify!important;text-align-last:justify!important}
+#qtext .mpage.mlines.qcf .mline.hdr,
+#qtext .mpage.mlines.qcf .mline.band,
+#qtext .mpage.mlines.qcf .mline.end{text-align:center!important;text-align-last:center!important}
+@media (max-width:340px){
+  #qtext .mpage.mlines.qcf{--mpad-x-in:6px}
+  #view-quran.reading #readerView .card{padding:1px}
+}
+
+/* v190: الصفحة بقت أطول من الشاشة (عشان تاخد العرض كامل) — لازم تتسكرول بدل ما تتقص */
+#view-quran.reading #qtext{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
