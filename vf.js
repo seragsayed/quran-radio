@@ -143,7 +143,10 @@
       var bandH = Math.max(20, Math.round(H * 0.052));
       var padB = Math.max(6, Math.round(H * 0.024));
 
-      pg.style.width = W + 'px';
+      /* v195: العرض بنسبة من الحاوية (١٠٠٪) مش رقم ثابت — لو التخطيط اشتغل والحاوية
+         لسه بمقاس قديم، الصفحة مكانت بتطلع أوسع من الشاشة وبتتقصّ من الشمال في RTL. */
+      pg.style.width = '100%';
+      pg.style.maxWidth = '100%';
       pg.style.height = H + 'px';
       pg.style.setProperty('--vf-pt', px(padT + bandH));
       pg.style.setProperty('--vf-px', px(padX));
@@ -379,6 +382,14 @@
 
   function boot() {
     var h0 = $('qtext');
+    /* v195: لو عرض الحاوية اتغيّر بعد الرسم (شريط تمرير، تدوير، شريط أدوات)، نعيد التخطيط */
+    if (h0 && window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        clearTimeout(ro._t);
+        ro._t = setTimeout(function () { fit(); }, 120);
+      });
+      try { ro.observe(h0); } catch (e) { }
+    }
     if (h0) h0.addEventListener('scroll', function () { bleed(); }, { passive: true });
     wrap('sizePage');
     wrap('fitPage');
