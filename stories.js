@@ -2814,7 +2814,7 @@ var STORIES = [
   "state": "live",
   "badge": "جديد",
   "audio": "./audio/stories/ismail-1.mp3",
-  "duration": "٥:٠٩",
+  "duration": "٤:٤١",
   "blocks": [
    {
     "t": "h",
@@ -2960,7 +2960,7 @@ var STORIES = [
   "state": "live",
   "badge": "جديد",
   "audio": "./audio/stories/ismail-1.mp3",
-  "duration": "٥:٠٩",
+  "duration": "٤:٤١",
   "blocks": [
    {
     "t": "h",
